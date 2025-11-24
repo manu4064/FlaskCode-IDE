@@ -10,42 +10,71 @@ from typing import Dict, List, Any
 
 class ErrorAnalyzer:
     """Analyseur d'erreurs Python"""
-    
-    def __init__(self):
+
+    def __init__(self, config: Dict = None):
         self.errors = []
         self.warnings = []
-    
+        self.config = config or self._get_default_config()
+
+    def _get_default_config(self):
+        """Retourne la configuration par défaut"""
+        return {
+            'enabled': True,
+            'check_syntax': True,
+            'check_ast': True,
+            'check_patterns': True,
+            'check_imports': True,
+            'severity': ['error', 'warning'],
+        }
+
     def analyze_code(self, code: str, filename: str = '<string>') -> Dict[str, Any]:
         """
         Analyse le code Python et retourne les erreurs et avertissements
-        
+
         Args:
             code: Code Python à analyser
             filename: Nom du fichier (optionnel)
-        
+
         Returns:
             Dict avec les erreurs et avertissements
         """
         self.errors = []
         self.warnings = []
-        
+
+        if not self.config.get('enabled', True):
+            return {
+                'success': True,
+                'errors': [],
+                'warnings': [],
+                'error_count': 0,
+                'warning_count': 0
+            }
+
         # 1. Vérifier les erreurs de syntaxe
-        self._check_syntax(code, filename)
-        
+        if self.config.get('check_syntax', True):
+            self._check_syntax(code, filename)
+
         # 2. Analyser avec AST si pas d'erreur de syntaxe
-        if not self.errors:
+        if self.config.get('check_ast', True) and not self.errors:
             try:
                 tree = ast.parse(code, filename)
                 self._analyze_ast(tree, code)
             except SyntaxError:
                 pass  # Déjà géré dans _check_syntax
-        
+
         # 3. Vérifier les patterns problématiques
-        self._check_patterns(code)
-        
+        if self.config.get('check_patterns', True):
+            self._check_patterns(code)
+
         # 4. Vérifier les imports
-        self._check_imports(code)
-        
+        if self.config.get('check_imports', True):
+            self._check_imports(code)
+
+        # 5. Filtrer les résultats par sévérité
+        enabled_severity = self.config.get('severity', ['error', 'warning'])
+        self.errors = [e for e in self.errors if e.get('severity') in enabled_severity]
+        self.warnings = [w for w in self.warnings if w.get('severity') in enabled_severity]
+
         return {
             'success': True,
             'errors': self.errors,
@@ -53,7 +82,7 @@ class ErrorAnalyzer:
             'error_count': len(self.errors),
             'warning_count': len(self.warnings)
         }
-    
+
     def _check_syntax(self, code: str, filename: str):
         """Vérifie les erreurs de syntaxe"""
         try:
@@ -85,33 +114,33 @@ class ErrorAnalyzer:
                 'severity': 'error',
                 'text': ''
             })
-    
+
     def _analyze_ast(self, tree: ast.AST, code: str):
         """Analyse l'arbre syntaxique abstrait"""
         lines = code.split('\n')
-        
+
         for node in ast.walk(tree):
             # Vérifier les variables non définies
             if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Load):
                 # Note: Détection basique, peut avoir des faux positifs
                 pass
-            
+
             # Vérifier les fonctions sans return
             if isinstance(node, ast.FunctionDef):
                 self._check_function(node, lines)
-            
+
             # Vérifier les classes
             if isinstance(node, ast.ClassDef):
                 self._check_class(node, lines)
-            
+
             # Vérifier les try/except
             if isinstance(node, ast.Try):
                 self._check_try_except(node, lines)
-            
+
             # Vérifier les comparaisons
             if isinstance(node, ast.Compare):
                 self._check_comparison(node, lines)
-    
+
     def _check_function(self, node: ast.FunctionDef, lines: List[str]):
         """Vérifie les problèmes dans les fonctions"""
         # Vérifier les arguments mutables par défaut
@@ -125,7 +154,7 @@ class ErrorAnalyzer:
                     'severity': 'warning',
                     'text': lines[node.lineno - 1] if node.lineno <= len(lines) else ''
                 })
-        
+
         # Vérifier si la fonction est vide
         if len(node.body) == 1 and isinstance(node.body[0], ast.Pass):
             self.warnings.append({
@@ -136,7 +165,7 @@ class ErrorAnalyzer:
                 'severity': 'info',
                 'text': lines[node.lineno - 1] if node.lineno <= len(lines) else ''
             })
-    
+
     def _check_class(self, node: ast.ClassDef, lines: List[str]):
         """Vérifie les problèmes dans les classes"""
         # Vérifier si la classe est vide
@@ -149,7 +178,7 @@ class ErrorAnalyzer:
                 'severity': 'info',
                 'text': lines[node.lineno - 1] if node.lineno <= len(lines) else ''
             })
-    
+
     def _check_try_except(self, node: ast.Try, lines: List[str]):
         """Vérifie les blocs try/except"""
         for handler in node.handlers:
@@ -163,7 +192,7 @@ class ErrorAnalyzer:
                     'severity': 'warning',
                     'text': lines[handler.lineno - 1] if handler.lineno <= len(lines) else ''
                 })
-            
+
             # Except vide avec pass
             if len(handler.body) == 1 and isinstance(handler.body[0], ast.Pass):
                 self.warnings.append({
@@ -174,13 +203,13 @@ class ErrorAnalyzer:
                     'severity': 'warning',
                     'text': lines[handler.lineno - 1] if handler.lineno <= len(lines) else ''
                 })
-    
+
     def _check_comparison(self, node: ast.Compare, lines: List[str]):
         """Vérifie les comparaisons"""
         # Vérifier "is" avec des littéraux
         for op, comparator in zip(node.ops, node.comparators):
             if isinstance(op, (ast.Is, ast.IsNot)):
-                if isinstance(comparator, (ast.Constant, ast.Num, ast.Str)):
+                if isinstance(comparator, ast.Constant):
                     if not (isinstance(comparator, ast.Constant) and comparator.value is None):
                         self.warnings.append({
                             'type': 'IsWithLiteral',
@@ -190,30 +219,30 @@ class ErrorAnalyzer:
                             'severity': 'warning',
                             'text': lines[node.lineno - 1] if node.lineno <= len(lines) else ''
                         })
-    
+
     def _check_patterns(self, code: str):
         """Vérifie les patterns problématiques avec regex"""
         lines = code.split('\n')
-        
+
         patterns = [
             # eval, exec, compile
             (r'\beval\s*\(', 'eval()', 'Utilisation de eval() - Risque de sécurité', 'error'),
             (r'\bexec\s*\(', 'exec()', 'Utilisation de exec() - Risque de sécurité', 'error'),
-            
+
             # Comparaison avec None
             (r'==\s*None|None\s*==', '== None', 'Utilisez "is None" au lieu de "== None"', 'warning'),
             (r'!=\s*None|None\s*!=', '!= None', 'Utilisez "is not None" au lieu de "!= None"', 'warning'),
-            
+
             # Print sans parenthèses (Python 2)
             (r'^\s*print\s+[^(]', 'print', 'print sans parenthèses (Python 2)', 'error'),
-            
+
             # Import *
             (r'from\s+\w+\s+import\s+\*', 'import *', 'Import * déconseillé', 'warning'),
-            
+
             # Variables non utilisées (basique)
             (r'^\s*_\w+\s*=', 'Variable _', 'Variable privée non utilisée?', 'info'),
         ]
-        
+
         for i, line in enumerate(lines, 1):
             for pattern, name, message, severity in patterns:
                 if re.search(pattern, line):
@@ -225,11 +254,11 @@ class ErrorAnalyzer:
                         'severity': severity,
                         'text': line.strip()
                     })
-    
+
     def _check_imports(self, code: str):
         """Vérifie les imports"""
         lines = code.split('\n')
-        
+
         for i, line in enumerate(lines, 1):
             # Import non standard en début de ligne
             if re.match(r'^\s*import\s+', line) or re.match(r'^\s*from\s+\w+\s+import', line):
@@ -248,17 +277,17 @@ class ErrorAnalyzer:
 def analyze_file(file_path: str) -> Dict[str, Any]:
     """
     Analyse un fichier Python
-    
+
     Args:
         file_path: Chemin du fichier
-    
+
     Returns:
         Dict avec les erreurs et avertissements
     """
     try:
         with open(file_path, 'r', encoding='utf-8') as f:
             code = f.read()
-        
+
         analyzer = ErrorAnalyzer()
         return analyzer.analyze_code(code, file_path)
     except FileNotFoundError:
@@ -280,25 +309,25 @@ def analyze_file(file_path: str) -> Dict[str, Any]:
 def get_error_summary(errors: List[Dict], warnings: List[Dict]) -> Dict[str, Any]:
     """
     Génère un résumé des erreurs et avertissements
-    
+
     Args:
         errors: Liste des erreurs
         warnings: Liste des avertissements
-    
+
     Returns:
         Dict avec le résumé
     """
     error_types = {}
     warning_types = {}
-    
+
     for error in errors:
         error_type = error.get('type', 'Unknown')
         error_types[error_type] = error_types.get(error_type, 0) + 1
-    
+
     for warning in warnings:
         warning_type = warning.get('type', 'Unknown')
         warning_types[warning_type] = warning_types.get(warning_type, 0) + 1
-    
+
     return {
         'total_errors': len(errors),
         'total_warnings': len(warnings),
