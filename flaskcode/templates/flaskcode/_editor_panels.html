@@ -1,0 +1,329 @@
+<!-- Panneau Terminal -->
+<div id="terminal-panel" style="display: none; position: fixed; bottom: 0; left: 0; right: 0; height: 300px; background: #1e1e1e; border-top: 2px solid var(--color-teal); z-index: 1000;">
+    <div style="background: #2d2d2d; padding: 8px; border-bottom: 1px solid #444;">
+        <strong style="color: #10b981;"><i class="fa fa-terminal"></i> Terminal</strong>
+        <div class="pull-right">
+            <button class="btn btn-xs btn-default" id="terminal-clear">
+                <i class="fa fa-eraser"></i> Clear
+            </button>
+            <button class="btn btn-xs btn-danger" id="terminal-close">
+                <i class="fa fa-times"></i>
+            </button>
+        </div>
+    </div>
+    <div id="terminal-output" style="height: 220px; overflow-y: auto; padding: 10px; font-family: 'Courier New', monospace; font-size: 13px; color: #d4d4d4;">
+        <div class="terminal-info">Terminal prêt. Tapez vos commandes ci-dessous.</div>
+    </div>
+    <div style="padding: 8px; background: #252525; border-top: 1px solid #444;">
+        <div class="input-group">
+            <span class="input-group-addon" style="background: #333; color: #10b981; border: none;">$</span>
+            <input type="text" id="terminal-input" class="form-control" placeholder="Entrez une commande..." style="background: #1e1e1e; color: #d4d4d4; border: none;">
+        </div>
+    </div>
+</div>
+
+<!-- Panneau Erreurs Professionnel -->
+<div id="errors-panel" class="panel panel-default" style="margin-top: 15px;">
+    <div class="panel-heading" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none;">
+        <i class="fa fa-bug"></i> <strong>Analyse d'Erreurs</strong>
+        <div class="pull-right">
+            <button class="btn btn-xs" id="analyze-project-btn" style="background: rgba(255,255,255,0.2); color: white; border: none; margin-right: 5px;">
+                <i class="fa fa-search"></i> Analyser Tout
+            </button>
+            <button class="btn btn-xs" id="refresh-errors" style="background: rgba(255,255,255,0.2); color: white; border: none;">
+                <i class="fa fa-refresh"></i>
+            </button>
+        </div>
+    </div>
+    <div class="panel-body" style="padding: 0; background: #f8f9fa;">
+        <!-- Barre de statistiques -->
+        <div id="errors-stats" style="display: none; padding: 10px; background: white; border-bottom: 1px solid #dee2e6;">
+            <div class="row">
+                <div class="col-xs-3 text-center">
+                    <div style="padding: 8px; background: #fee; border-radius: 6px;">
+                        <div style="font-size: 24px; font-weight: bold; color: #dc3545;" id="errors-count">0</div>
+                        <div style="font-size: 11px; color: #6c757d;">Erreurs</div>
+                    </div>
+                </div>
+                <div class="col-xs-3 text-center">
+                    <div style="padding: 8px; background: #fff3cd; border-radius: 6px;">
+                        <div style="font-size: 24px; font-weight: bold; color: #ffc107;" id="warnings-count">0</div>
+                        <div style="font-size: 11px; color: #6c757d;">Avertissements</div>
+                    </div>
+                </div>
+                <div class="col-xs-3 text-center">
+                    <div style="padding: 8px; background: #d1ecf1; border-radius: 6px;">
+                        <div style="font-size: 24px; font-weight: bold; color: #17a2b8;" id="files-count">0</div>
+                        <div style="font-size: 11px; color: #6c757d;">Fichiers</div>
+                    </div>
+                </div>
+                <div class="col-xs-3 text-center">
+                    <div style="padding: 8px; background: #d4edda; border-radius: 6px;">
+                        <div style="font-size: 24px; font-weight: bold; color: #28a745;" id="total-issues">0</div>
+                        <div style="font-size: 11px; color: #6c757d;">Total</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Filtres -->
+        <div id="errors-filters" style="display: none; padding: 10px; background: white; border-bottom: 1px solid #dee2e6;">
+            <div class="btn-group btn-group-sm" role="group">
+                <button type="button" class="btn btn-default active" data-filter="all">
+                    <i class="fa fa-list"></i> Tous
+                </button>
+                <button type="button" class="btn btn-danger" data-filter="error">
+                    <i class="fa fa-times-circle"></i> Erreurs
+                </button>
+                <button type="button" class="btn btn-warning" data-filter="warning">
+                    <i class="fa fa-exclamation-triangle"></i> Avertissements
+                </button>
+            </div>
+            <div class="pull-right">
+                <button class="btn btn-sm btn-default" id="expand-all-errors">
+                    <i class="fa fa-plus-square-o"></i> Tout Déplier
+                </button>
+                <button class="btn btn-sm btn-default" id="collapse-all-errors">
+                    <i class="fa fa-minus-square-o"></i> Tout Replier
+                </button>
+            </div>
+        </div>
+        
+        <!-- Liste des erreurs avec scrollbar -->
+        <div id="errors-list" style="max-height: 450px; overflow-y: auto; overflow-x: hidden; padding: 15px;">
+            <div class="text-center" style="padding: 40px 20px; color: #6c757d;">
+                <i class="fa fa-search fa-3x" style="opacity: 0.3;"></i>
+                <p style="margin-top: 15px; font-size: 14px;">Cliquez sur <strong>"Analyser Tout"</strong> pour scanner votre projet</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Panneau Sécurité Professionnel -->
+<div id="security-panel" class="panel panel-default" style="margin-top: 15px;">
+    <div class="panel-heading" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white; border: none;">
+        <i class="fa fa-shield"></i> <strong>Analyse de Sécurité</strong>
+        <div class="pull-right">
+            <button class="btn btn-xs" id="show-security-tips" style="background: rgba(255,255,255,0.2); color: white; border: none; margin-right: 5px;">
+                <i class="fa fa-lightbulb-o"></i> Conseils
+            </button>
+            <button class="btn btn-xs" id="analyze-security" style="background: rgba(255,255,255,0.2); color: white; border: none;">
+                <i class="fa fa-search"></i> Analyser
+            </button>
+        </div>
+    </div>
+    <div class="panel-body" style="padding: 0; background: #f8f9fa;">
+        <!-- Barre de statistiques -->
+        <div id="security-stats" style="display: none; padding: 10px; background: white; border-bottom: 1px solid #dee2e6;">
+            <div class="row">
+                <div class="col-xs-3 text-center">
+                    <div style="padding: 8px; background: #fee; border-radius: 6px;">
+                        <div style="font-size: 24px; font-weight: bold; color: #dc3545;" id="critical-count">0</div>
+                        <div style="font-size: 11px; color: #6c757d;">Critique</div>
+                    </div>
+                </div>
+                <div class="col-xs-3 text-center">
+                    <div style="padding: 8px; background: #fff3cd; border-radius: 6px;">
+                        <div style="font-size: 24px; font-weight: bold; color: #ffc107;" id="high-count">0</div>
+                        <div style="font-size: 11px; color: #6c757d;">Élevé</div>
+                    </div>
+                </div>
+                <div class="col-xs-3 text-center">
+                    <div style="padding: 8px; background: #d1ecf1; border-radius: 6px;">
+                        <div style="font-size: 24px; font-weight: bold; color: #17a2b8;" id="medium-count">0</div>
+                        <div style="font-size: 11px; color: #6c757d;">Moyen</div>
+                    </div>
+                </div>
+                <div class="col-xs-3 text-center">
+                    <div style="padding: 8px; background: #d4edda; border-radius: 6px;">
+                        <div style="font-size: 24px; font-weight: bold; color: #28a745;" id="security-total">0</div>
+                        <div style="font-size: 11px; color: #6c757d;">Total</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Filtres -->
+        <div id="security-filters" style="display: none; padding: 10px; background: white; border-bottom: 1px solid #dee2e6;">
+            <div class="btn-group btn-group-sm" role="group">
+                <button type="button" class="btn btn-default active" data-filter="all">
+                    <i class="fa fa-list"></i> Tous
+                </button>
+                <button type="button" class="btn btn-danger" data-filter="critical">
+                    <i class="fa fa-exclamation-circle"></i> Critique
+                </button>
+                <button type="button" class="btn btn-warning" data-filter="high">
+                    <i class="fa fa-exclamation-triangle"></i> Élevé
+                </button>
+                <button type="button" class="btn btn-info" data-filter="medium">
+                    <i class="fa fa-info-circle"></i> Moyen
+                </button>
+                <button type="button" class="btn btn-default" data-filter="low">
+                    <i class="fa fa-check-circle"></i> Faible
+                </button>
+            </div>
+            <div class="pull-right">
+                <button class="btn btn-sm btn-default" id="expand-all-security">
+                    <i class="fa fa-plus-square-o"></i> Tout Déplier
+                </button>
+                <button class="btn btn-sm btn-default" id="collapse-all-security">
+                    <i class="fa fa-minus-square-o"></i> Tout Replier
+                </button>
+            </div>
+        </div>
+        
+        <!-- Liste des problèmes avec scrollbar -->
+        <div id="security-issues" style="max-height: 450px; overflow-y: auto; overflow-x: hidden; padding: 15px;">
+            <div class="text-center" style="padding: 40px 20px; color: #6c757d;">
+                <i class="fa fa-shield fa-3x" style="opacity: 0.3;"></i>
+                <p style="margin-top: 15px; font-size: 14px;">Cliquez sur <strong>"Analyser"</strong> pour scanner la sécurité de votre projet</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Conseils de Sécurité -->
+<div class="modal fade" id="securityTipsModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
+                <h4 class="modal-title"><i class="fa fa-shield"></i> Bonnes Pratiques de Sécurité</h4>
+            </div>
+            <div class="modal-body" id="security-tips-content">
+                <p class="text-center"><i class="fa fa-spinner fa-spin"></i> Chargement...</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Fermer</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.terminal-command {
+    color: #10b981;
+    font-weight: bold;
+}
+.terminal-stdout {
+    color: #d4d4d4;
+    white-space: pre-wrap;
+}
+.security-issue {
+    padding: 12px;
+    margin-bottom: 10px;
+    border-left: 4px solid;
+    border-radius: 4px;
+    background: white;
+}
+.security-issue.critical {
+    border-left-color: #dc3545;
+    background: #fff5f5;
+}
+.security-issue.high {
+    border-left-color: #ffc107;
+    background: #fffbf0;
+}
+.security-issue.medium {
+    border-left-color: #17a2b8;
+    background: #f0f9ff;
+}
+.security-issue.low {
+    border-left-color: #6c757d;
+    background: #f8f9fa;
+}
+.security-issue-title {
+    font-weight: bold;
+    margin-bottom: 5px;
+}
+.security-issue-line {
+    color: #666;
+    font-size: 12px;
+}
+.security-issue-recommendation {
+    margin-top: 8px;
+    padding: 8px;
+    background: #f8f9fa;
+    border-radius: 4px;
+    font-size: 13px;
+}
+.security-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 3px;
+    font-size: 11px;
+    font-weight: bold;
+    margin-right: 5px;
+}
+.security-badge.critical {
+    background: #dc3545;
+    color: white;
+}
+.security-badge.high {
+    background: #ffc107;
+    color: #333;
+}
+.security-badge.medium {
+    background: #17a2b8;
+    color: white;
+}
+.security-badge.low {
+    background: #6c757d;
+    color: white;
+}
+.terminal-stderr {
+    color: #ef4444;
+    white-space: pre-wrap;
+}
+.terminal-error {
+    color: #f59e0b;
+}
+.terminal-info {
+    color: #6b7280;
+    font-style: italic;
+}
+.error-item {
+    background: white;
+    border-left: 4px solid #ef4444;
+    padding: 12px;
+    margin-bottom: 10px;
+    border-radius: 4px;
+}
+.error-type {
+    display: inline-block;
+    padding: 2px 8px;
+    background: #fee2e2;
+    color: #991b1b;
+    border-radius: 3px;
+    font-size: 11px;
+    font-weight: bold;
+    text-transform: uppercase;
+    margin-bottom: 5px;
+}
+.error-message {
+    font-weight: bold;
+    color: #1f2937;
+    margin-bottom: 5px;
+}
+.error-time {
+    font-size: 12px;
+    color: #6b7280;
+    margin-bottom: 5px;
+}
+.error-details {
+    font-size: 12px;
+    color: #4b5563;
+    background: #f9fafb;
+    padding: 8px;
+    border-radius: 4px;
+    font-family: 'Courier New', monospace;
+}
+.folder-toggle {
+    cursor: pointer;
+    margin-right: 5px;
+    color: var(--color-teal);
+}
+.folder-toggle:hover {
+    color: var(--color-emerald);
+}
+</style>

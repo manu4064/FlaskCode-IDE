@@ -1,0 +1,12 @@
+{
+  "security_level": "low",
+  "scan_frequency": "on_save",
+  "notify_critical": false,
+  "notify_high": false,
+  "notify_medium": false,
+  "notify_low": false,
+  "block_on_critical": true,
+  "block_on_high": false,
+  "generate_reports": true,
+  "report_format": "html"
+}

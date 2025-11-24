@@ -1,0 +1,114 @@
+{
+  "rules": [
+    {
+      "id": "B101",
+      "name": "Assert used",
+      "severity": "low",
+      "pattern": "\\bassert\\s+",
+      "description": "Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.",
+      "recommendation": "Use proper exception handling instead of assert statements",
+      "cwe": "CWE-703",
+      "owasp": "A04:2021",
+      "source": "bandit"
+    },
+    {
+      "id": "B102",
+      "name": "Exec used",
+      "severity": "critical",
+      "pattern": "\\bexec\\s*\\(",
+      "description": "Use of exec detected. This is dangerous as it allows arbitrary code execution.",
+      "recommendation": "Avoid using exec(). Consider safer alternatives like ast.literal_eval()",
+      "cwe": "CWE-95",
+      "owasp": "A03:2021",
+      "source": "bandit"
+    },
+    {
+      "id": "B103",
+      "name": "Bad file permissions",
+      "severity": "high",
+      "pattern": "os\\.chmod\\s*\\([^,]+,\\s*0o?[0-7]{3,4}\\)",
+      "description": "Chmod setting a permissive mask on file or directory",
+      "recommendation": "Use restrictive file permissions (e.g., 0o600 for files, 0o700 for directories)",
+      "cwe": "CWE-732",
+      "owasp": "A01:2021",
+      "source": "bandit"
+    },
+    {
+      "id": "B104",
+      "name": "Hardcoded bind all interfaces",
+      "severity": "medium",
+      "pattern": "bind\\s*\\(['\"]0\\.0\\.0\\.0['\"]",
+      "description": "Binding to all network interfaces can expose the service unnecessarily",
+      "recommendation": "Bind to specific interfaces (e.g., 127.0.0.1 for localhost only)",
+      "cwe": "CWE-200",
+      "owasp": "A05:2021",
+      "source": "bandit"
+    },
+    {
+      "id": "B105",
+      "name": "Hardcoded password string",
+      "severity": "critical",
+      "pattern": "(password|passwd|pwd)\\s*=\\s*['\"][^'\"]{3,}['\"]",
+      "description": "Possible hardcoded password detected",
+      "recommendation": "Store passwords in environment variables or secure vaults",
+      "cwe": "CWE-798",
+      "owasp": "A07:2021",
+      "source": "bandit"
+    },
+    {
+      "id": "B106",
+      "name": "Hardcoded password funcarg",
+      "severity": "critical",
+      "pattern": "def\\s+\\w+\\([^)]*password\\s*=\\s*['\"][^'\"]+['\"]",
+      "description": "Possible hardcoded password in function argument",
+      "recommendation": "Never hardcode passwords in function defaults",
+      "cwe": "CWE-798",
+      "owasp": "A07:2021",
+      "source": "bandit"
+    },
+    {
+      "id": "B107",
+      "name": "Hardcoded password default",
+      "severity": "critical",
+      "pattern": "password\\s*=\\s*['\"][^'\"]+['\"]",
+      "description": "Possible hardcoded password in default argument",
+      "recommendation": "Use None as default and require password input",
+      "cwe": "CWE-798",
+      "owasp": "A07:2021",
+      "source": "bandit"
+    },
+    {
+      "id": "B108",
+      "name": "Hardcoded tmp directory",
+      "severity": "medium",
+      "pattern": "(/tmp/|/var/tmp/|C:\\\\\\\\temp\\\\\\\\)",
+      "description": "Probable insecure usage of temp file/directory",
+      "recommendation": "Use tempfile.mkstemp() or tempfile.TemporaryDirectory()",
+      "cwe": "CWE-377",
+      "owasp": "A04:2021",
+      "source": "bandit"
+    },
+    {
+      "id": "B110",
+      "name": "Try except pass",
+      "severity": "low",
+      "pattern": "except.*:\\s*pass",
+      "description": "Try, Except, Pass detected. This can hide errors.",
+      "recommendation": "Log exceptions or handle them appropriately",
+      "cwe": "CWE-391",
+      "owasp": "A09:2021",
+      "source": "bandit"
+    },
+    {
+      "id": "B112",
+      "name": "Try except continue",
+      "severity": "low",
+      "pattern": "except.*:\\s*continue",
+      "description": "Try, Except, Continue detected. This can hide errors.",
+      "recommendation": "Log exceptions before continuing",
+      "cwe": "CWE-391",
+      "owasp": "A09:2021",
+      "source": "bandit"
+    }
+  ]
+}

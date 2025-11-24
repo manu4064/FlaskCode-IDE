@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Filtrage Simple</title>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+</head>
+<body>
+    <h1>Test du Filtrage d'Analyse</h1>
+    
+    <div id="results"></div>
+    
+    <script>
+        // Simuler UnifiedAnalysisConfig
+        window.UnifiedAnalysisConfig = {
+            current: {
+                security: {
+                    enabled: true,
+                    severity: {
+                        critical: true,
+                        high: true,
+                        medium: false,  // DÉSACTIVÉ
+                        low: false,     // DÉSACTIVÉ
+                        info: false
+                    }
+                }
+            }
+        };
+        
+        // Fonction de filtrage (copie de code-analyzer.js)
+        function filterSecurityResults(results) {
+            if (!window.UnifiedAnalysisConfig || !results || results.length === 0) {
+                console.log('⚠️ Pas de filtrage');
+                return results;
+            }
+            
+            const config = window.UnifiedAnalysisConfig.current;
+            console.log(`🔍 Filtrage de ${results.length} résultats...`);
+            
+            const filtered = results.filter(issue => {
+                if (!config.security.enabled) {
+                    return false;
+                }
+                
+                const severity = (issue.severity || 'low').toString().toLowerCase();
+                
+                if (!config.security.severity[severity]) {
+                    console.log(`❌ Filtrage ${issue.id}: sévérité ${severity} désactivée`);
+                    return false;
+                }
+                
+                console.log(`✅ Conservé ${issue.id}: sévérité ${severity}`);
+                return true;
+            });
+            
+            console.log(`✅ Résultats: ${filtered.length}/${results.length}`);
+            return filtered;
+        }
+        
+        // Résultats de test
+        const testResults = [
+            {id: 'SEC-001', severity: 'critical', name: 'SQL Injection'},
+            {id: 'SEC-002', severity: 'high', name: 'XSS'},
+            {id: 'SEC-003', severity: 'medium', name: 'CSRF'},
+            {id: 'SEC-004', severity: 'low', name: 'Info Disclosure'},
+            {id: 'SEC-005', severity: 'critical', name: 'RCE'},
+            {id: 'SEC-006', severity: 'medium', name: 'Weak Crypto'}
+        ];
+        
+        console.log('=== TEST DE FILTRAGE ===');
+        console.log('Résultats bruts:', testResults.length);
+        console.log('Configuration:', window.UnifiedAnalysisConfig.current.security.severity);
+        
+        const filtered = filterSecurityResults(testResults);
+        
+        console.log('=== RÉSULTAT ===');
+        console.log('Filtrés:', filtered.length);
+        console.log('Détail:', filtered);
+        
+        // Affichage
+        let html = '<h2>Résultats Bruts (' + testResults.length + ')</h2><ul>';
+        testResults.forEach(r => {
+            html += '<li>' + r.id + ' - ' + r.severity + ' - ' + r.name + '</li>';
+        });
+        html += '</ul>';
+        
+        html += '<h2>Résultats Filtrés (' + filtered.length + ')</h2><ul>';
+        filtered.forEach(r => {
+            html += '<li style="color: green;">' + r.id + ' - ' + r.severity + ' - ' + r.name + '</li>';
+        });
+        html += '</ul>';
+        
+        html += '<h3>Attendu: 2 résultats (critical + high)</h3>';
+        html += '<h3>Obtenu: ' + filtered.length + ' résultats</h3>';
+        
+        if (filtered.length === 2) {
+            html += '<p style="color: green; font-size: 24px;">✅ TEST RÉUSSI</p>';
+        } else {
+            html += '<p style="color: red; font-size: 24px;">❌ TEST ÉCHOUÉ</p>';
+        }
+        
+        $('#results').html(html);
+    </script>
+</body>
+</html>

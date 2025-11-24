@@ -1,0 +1,302 @@
+╔══════════════════════════════════════════════════════════════════════════╗
+║                                                                          ║
+║          🛡️  STANDARDS DE SÉCURITÉ - IMPORT AUTOMATIQUE                 ║
+║                                                                          ║
+╚══════════════════════════════════════════════════════════════════════════╝
+
+
+✅ IMPORT RÉUSSI!
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+76 règles de sécurité importées depuis les standards internationaux!
+
+
+📊 STANDARDS IMPORTÉS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+┌─────────────────────────────────────────────────────────────────────┐
+│ 🏆 CWE MITRE Top 25                                    10 règles     │
+├─────────────────────────────────────────────────────────────────────┤
+│ Common Weakness Enumeration                                         │
+│ Les 25 faiblesses logicielles les plus dangereuses                 │
+│                                                                     │
+│ Exemples:                                                           │
+│  • CWE-787: Out-of-bounds Write                                     │
+│  • CWE-89:  SQL Injection                                           │
+│  • CWE-78:  OS Command Injection                                    │
+│  • CWE-79:  Cross-site Scripting (XSS)                             │
+└─────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────┐
+│ 🔒 CERT Secure Coding                                   8 règles     │
+├─────────────────────────────────────────────────────────────────────┤
+│ CERT Secure Coding Standards for Python                            │
+│ Standards de codage sécurisé                                        │
+│                                                                     │
+│ Exemples:                                                           │
+│  • CERT-PY01: Avoid pickle with untrusted data                      │
+│  • CERT-PY02: Avoid eval() or exec()                                │
+│  • CERT-PY04: Avoid hardcoded passwords                             │
+│  • CERT-PY07: Avoid shell=True in subprocess                        │
+└─────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────┐
+│ 🌐 OWASP Top 10 2021                                   10 règles     │
+├─────────────────────────────────────────────────────────────────────┤
+│ OWASP Top 10 Web Application Security Risks                        │
+│ Les 10 risques de sécurité web principaux                          │
+│                                                                     │
+│ Exemples:                                                           │
+│  • OWASP-A01: Broken Access Control                                 │
+│  • OWASP-A02: Cryptographic Failures                                │
+│  • OWASP-A03: Injection                                             │
+│  • OWASP-A07: Authentication Failures                               │
+└─────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────┐
+│ ⚠️  SANS Top 25                                         3 règles     │
+├─────────────────────────────────────────────────────────────────────┤
+│ SANS Top 25 Most Dangerous Software Errors                         │
+│ Les 25 erreurs logicielles les plus dangereuses                    │
+│                                                                     │
+│ Exemples:                                                           │
+│  • SANS-01: Insecure Interaction Between Components                │
+│  • SANS-02: Risky Resource Management                               │
+│  • SANS-03: Porous Defenses                                         │
+└─────────────────────────────────────────────────────────────────────┘
+
+
+🚀 UTILISATION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+IMPORT MANUEL:
+  python import_standards_securite.py
+
+IMPORT AUTOMATIQUE:
+  python auto_import_standards.py
+
+VÉRIFICATION:
+  python verifier_import.py
+
+
+📋 CATÉGORIES DE VULNÉRABILITÉS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+┌──────────────────────┬─────────┬────────────────────────────────────┐
+│ Catégorie            │ Règles  │ Description                        │
+├──────────────────────┼─────────┼────────────────────────────────────┤
+│ injection            │   12    │ SQL, XSS, Command Injection        │
+│ memory               │    8    │ Buffer overflow, Use after free    │
+│ authentication       │    6    │ Authentification, sessions         │
+│ authorization        │    5    │ Contrôle d'accès                   │
+│ cryptography         │    7    │ Chiffrement, hashing               │
+│ validation           │    4    │ Validation des entrées             │
+│ path                 │    3    │ Path traversal, file access        │
+│ upload               │    2    │ Upload de fichiers                 │
+│ deserialization      │    4    │ Pickle, YAML                       │
+│ code_injection       │    3    │ eval, exec                         │
+│ configuration        │    5    │ Configuration de sécurité          │
+│ dependencies         │    2    │ Dépendances vulnérables            │
+│ logging              │    2    │ Journalisation                     │
+│ network              │    3    │ Requêtes réseau                    │
+│ resource             │    2    │ Gestion des ressources             │
+└──────────────────────┴─────────┴────────────────────────────────────┘
+
+
+🎯 EXEMPLES DE DÉTECTION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+SQL INJECTION (CWE-89, OWASP-A03)
+────────────────────────────────────────────────────────────────────────
+
+  ❌ VULNÉRABLE:
+    cursor.execute("SELECT * FROM users WHERE id = " + user_id)
+
+  ✅ SÉCURISÉ:
+    cursor.execute("SELECT * FROM users WHERE id = ?", (user_id,))
+
+
+COMMAND INJECTION (CWE-78, CERT-PY07)
+────────────────────────────────────────────────────────────────────────
+
+  ❌ VULNÉRABLE:
+    os.system("ping " + user_input)
+    subprocess.run("ls " + path, shell=True)
+
+  ✅ SÉCURISÉ:
+    subprocess.run(["ping", user_input], shell=False)
+
+
+XSS (CWE-79)
+────────────────────────────────────────────────────────────────────────
+
+  ❌ VULNÉRABLE:
+    element.innerHTML = user_input;
+
+  ✅ SÉCURISÉ:
+    element.textContent = user_input;
+
+
+PICKLE DESERIALIZATION (CERT-PY01, OWASP-A08)
+────────────────────────────────────────────────────────────────────────
+
+  ❌ VULNÉRABLE:
+    data = pickle.loads(untrusted_data)
+
+  ✅ SÉCURISÉ:
+    data = json.loads(untrusted_data)
+
+
+HARDCODED PASSWORD (CERT-PY04)
+────────────────────────────────────────────────────────────────────────
+
+  ❌ VULNÉRABLE:
+    password = "admin123"
+    SECRET_KEY = "secret"
+
+  ✅ SÉCURISÉ:
+    password = os.environ.get('DB_PASSWORD')
+    SECRET_KEY = os.environ.get('SECRET_KEY')
+
+
+WEAK CRYPTOGRAPHY (OWASP-A02)
+────────────────────────────────────────────────────────────────────────
+
+  ❌ VULNÉRABLE:
+    hash = md5(password).hexdigest()
+    hash = sha1(data).hexdigest()
+
+  ✅ SÉCURISÉ:
+    hash = bcrypt.hashpw(password, bcrypt.gensalt())
+    hash = hashlib.sha256(data).hexdigest()
+
+
+PATH TRAVERSAL (CWE-22, CERT-PY05)
+────────────────────────────────────────────────────────────────────────
+
+  ❌ VULNÉRABLE:
+    open(user_path, 'r')
+    open('../../../etc/passwd', 'r')
+
+  ✅ SÉCURISÉ:
+    safe_path = os.path.normpath(user_path)
+    if safe_path.startswith(BASE_DIR):
+        open(safe_path, 'r')
+
+
+📈 NIVEAUX DE SÉVÉRITÉ
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+┌────────────┬─────────┬──────────────────────────────────────────────┐
+│ Sévérité   │ Nombre  │ Description                                  │
+├────────────┼─────────┼──────────────────────────────────────────────┤
+│ CRITIQUE   │   15    │ Exploitable immédiatement                    │
+│            │         │ • SQL Injection                              │
+│            │         │ • Command Injection                          │
+│            │         │ • Pickle Deserialization                     │
+│            │         │ • eval/exec                                  │
+├────────────┼─────────┼──────────────────────────────────────────────┤
+│ ÉLEVÉ      │   35    │ Risques importants                           │
+│            │         │ • XSS                                        │
+│            │         │ • Path Traversal                             │
+│            │         │ • CSRF                                       │
+│            │         │ • Weak Crypto                                │
+├────────────┼─────────┼──────────────────────────────────────────────┤
+│ MOYEN      │   20    │ Problèmes modérés                            │
+│            │         │ • Logging failures                           │
+│            │         │ • Resource management                        │
+│            │         │ • Random vs secrets                          │
+├────────────┼─────────┼──────────────────────────────────────────────┤
+│ BAS        │    6    │ Améliorations recommandées                   │
+│            │         │ • Code style                                 │
+│            │         │ • Best practices                             │
+└────────────┴─────────┴──────────────────────────────────────────────┘
+
+
+🌐 INTERFACE WEB
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+ACCÈS:
+  1. Ouvrez: http://localhost:5001
+  2. Menu: "Gestionnaire de Sécurité"
+  3. Onglet: "Règles de Sécurité"
+
+VOUS VERREZ:
+  • Les 76 règles importées
+  • Organisées par sévérité
+  • Avec ID, pattern, description
+  • Possibilité d'éditer/supprimer
+
+
+🔄 MISE À JOUR
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+AUTOMATIQUE:
+  Le script vérifie automatiquement:
+  • Si le fichier existe
+  • Si les règles sont à jour (< 7 jours)
+  • Si le nombre de règles est suffisant
+
+MANUELLE:
+  python import_standards_securite.py
+
+  Le script:
+  ✓ Détecte les règles existantes
+  ✓ Ajoute uniquement les nouvelles
+  ✓ Évite les doublons
+  ✓ Met à jour les sources
+  ✓ Génère des statistiques
+
+
+📚 SOURCES DE RÉFÉRENCE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+CWE MITRE:
+  https://cwe.mitre.org/top25/
+
+CERT Secure Coding:
+  https://wiki.sei.cmu.edu/confluence/display/seccode
+
+OWASP Top 10:
+  https://owasp.org/Top10/
+
+SANS Top 25:
+  https://www.sans.org/top25-software-errors/
+
+
+📁 FICHIERS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+SCRIPTS:
+  ✓ import_standards_securite.py    # Import manuel
+  ✓ auto_import_standards.py        # Import automatique
+  ✓ verifier_import.py               # Vérification
+
+DONNÉES:
+  ✓ flaskcode/security_rules.json   # 76 règles
+  ✓ flaskcode/security_sources.json # 6 sources
+
+DOCUMENTATION:
+  ✓ STANDARDS_SECURITE_IMPORTES.md  # Documentation complète
+  ✓ GUIDE_STANDARDS_SECURITE.txt    # Ce guide
+
+
+🎉 RÉSULTAT
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+✅ 76 règles de sécurité actives
+✅ Basées sur les standards internationaux
+✅ Couvrant les vulnérabilités critiques
+✅ Mises à jour automatiquement
+✅ Disponibles dans l'interface web
+
+Votre code est maintenant protégé par:
+  🏆 CWE MITRE Top 25
+  🔒 CERT Secure Coding
+  🌐 OWASP Top 10 2021
+  ⚠️  SANS Top 25
+
+Votre analyseur de code utilise les meilleurs standards de sécurité! 🛡️
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

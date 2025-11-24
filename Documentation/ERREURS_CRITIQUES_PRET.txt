@@ -1,0 +1,305 @@
+╔══════════════════════════════════════════════════════════════════════════╗
+║                                                                          ║
+║          🔴 ERREURS CRITIQUES - DÉTECTION IMPORTÉE!                      ║
+║                                                                          ║
+╚══════════════════════════════════════════════════════════════════════════╝
+
+
+🎉 IMPORT RÉUSSI!
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+133 patterns d'analyse dont 30 nouvelles règles d'erreurs critiques
+
+
+📊 RÈGLES IMPORTÉES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+┌─────────────────────────────────────────────────────────────────────┐
+│ 🔴 IMPORT ERRORS (5 règles) - CRITIQUE                              │
+├─────────────────────────────────────────────────────────────────────┤
+│ • IMPORT-E001: Undefined Name Usage                                │
+│   Utilisation d'un nom non défini (fonction non importée)          │
+│                                                                     │
+│ • IMPORT-E002: Import from Non-existent Module                     │
+│   Import depuis un module inexistant                               │
+│                                                                     │
+│ • IMPORT-E003: Circular Import                                     │
+│   Import circulaire (from . import)                                │
+│                                                                     │
+│ • IMPORT-E004: Import Inside Function                              │
+│   Import à l'intérieur d'une fonction                              │
+│                                                                     │
+│ • IMPORT-E005: Shadowing Built-in                                  │
+│   Redéfinition d'un built-in (list, dict, str, etc.)               │
+└─────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────┐
+│ 🔴 ATTRIBUTE ERRORS (2 règles) - CRITIQUE                           │
+├─────────────────────────────────────────────────────────────────────┤
+│ • ATTR-E001: Undefined Attribute Access                            │
+│   Accès à un attribut non défini                                   │
+│                                                                     │
+│ • ATTR-E002: Accessing Private Attribute                           │
+│   Accès à un attribut privé (__name)                               │
+└─────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────┐
+│ 🔴 TYPE ERRORS (4 règles) - CRITIQUE                                │
+├─────────────────────────────────────────────────────────────────────┤
+│ • TYPE-E001: None Type Operation                                   │
+│   Opération sur None (AttributeError garanti)                      │
+│                                                                     │
+│ • TYPE-E002: String Concatenation with Non-String                  │
+│   Concaténation string + non-string                                │
+│                                                                     │
+│ • TYPE-E003: Division by Zero Risk                                 │
+│   Division par zéro                                                │
+│                                                                     │
+│ • TYPE-E004: Modulo by Zero Risk                                   │
+│   Modulo par zéro                                                  │
+└─────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────┐
+│ 🔴 SYNTAX ERRORS (4 règles) - CRITIQUE                              │
+├─────────────────────────────────────────────────────────────────────┤
+│ • SYNTAX-E001: Missing Colon                                       │
+│   Deux-points manquant (if, def, class, etc.)                      │
+│                                                                     │
+│ • SYNTAX-E002: Unmatched Parentheses                               │
+│   Parenthèse non fermée                                            │
+│                                                                     │
+│ • SYNTAX-E003: Unmatched Brackets                                  │
+│   Crochet non fermé                                                │
+│                                                                     │
+│ • SYNTAX-E004: Unmatched Braces                                    │
+│   Accolade non fermée                                              │
+└─────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────┐
+│ 🔴 VARIABLE ERRORS (3 règles) - CRITIQUE                            │
+├─────────────────────────────────────────────────────────────────────┤
+│ • VAR-E001: Undefined Variable                                     │
+│   Variable non définie                                             │
+│                                                                     │
+│ • VAR-E002: Variable Used Before Assignment                        │
+│   Variable utilisée avant assignation (+=, -=)                     │
+│                                                                     │
+│ • VAR-E003: Unused Variable                                        │
+│   Variable définie mais jamais utilisée                            │
+└─────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────┐
+│ 🔴 FUNCTION ERRORS (3 règles)                                       │
+├─────────────────────────────────────────────────────────────────────┤
+│ • FUNC-E001: Missing Return Statement                              │
+│   Return manquant avec type hint                                   │
+│                                                                     │
+│ • FUNC-E002: Unreachable Code                                      │
+│   Code inaccessible après return                                   │
+│                                                                     │
+│ • FUNC-E003: Recursive Function Without Base Case                  │
+│   Récursion infinie (pas de cas de base)                           │
+└─────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────┐
+│ 🔴 LOOP ERRORS (2 règles) - CRITIQUE                                │
+├─────────────────────────────────────────────────────────────────────┤
+│ • LOOP-E001: Infinite Loop Risk                                    │
+│   Boucle infinie (while True sans break)                           │
+│                                                                     │
+│ • LOOP-E002: Modifying List During Iteration                       │
+│   Modification d'une liste pendant l'itération                     │
+└─────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────┐
+│ 🔴 FILE ERRORS (2 règles)                                           │
+├─────────────────────────────────────────────────────────────────────┤
+│ • FILE-E001: File Not Closed                                       │
+│   Fichier non fermé (fuite de ressources)                          │
+│                                                                     │
+│ • FILE-E002: File Path Not Validated                               │
+│   Chemin de fichier non validé                                     │
+└─────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────┐
+│ 🔴 DICT ERRORS (2 règles)                                           │
+├─────────────────────────────────────────────────────────────────────┤
+│ • DICT-E001: KeyError Risk                                         │
+│   Accès à une clé sans vérification                                │
+│                                                                     │
+│ • DICT-E002: Mutable Key in Dict                                   │
+│   Clé mutable dans un dictionnaire                                 │
+└─────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────┐
+│ 🔴 COMPARISON ERRORS (3 règles)                                     │
+├─────────────────────────────────────────────────────────────────────┤
+│ • COMP-E001: Assignment in Condition                               │
+│   Assignation dans une condition (= au lieu de ==)                 │
+│                                                                     │
+│ • COMP-E002: Comparing with 'is' Instead of '=='                   │
+│   Comparaison avec 'is' au lieu de '=='                            │
+│                                                                     │
+│ • COMP-E003: Comparing with 'is' for Numbers                       │
+│   Comparaison de nombres avec 'is'                                 │
+└─────────────────────────────────────────────────────────────────────┘
+
+
+🎯 EXEMPLES DE DÉTECTION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+IMPORT ERRORS:
+────────────────────────────────────────────────────────────────────────
+
+  ❌ CRITIQUE - IMPORT-E001
+    result = MyFunction()  # MyFunction non importée!
+    
+  ✅ CORRECT:
+    from mymodule import MyFunction
+    result = MyFunction()
+
+  ❌ CRITIQUE - IMPORT-E005
+    list = [1, 2, 3]  # Redéfinit le built-in list!
+    
+  ✅ CORRECT:
+    my_list = [1, 2, 3]
+
+
+TYPE ERRORS:
+────────────────────────────────────────────────────────────────────────
+
+  ❌ CRITIQUE - TYPE-E001
+    result = None
+    result.append(1)  # AttributeError garanti!
+    
+  ✅ CORRECT:
+    result = []
+    result.append(1)
+
+  ❌ CRITIQUE - TYPE-E003
+    result = 10 / 0  # ZeroDivisionError!
+    
+  ✅ CORRECT:
+    if divisor != 0:
+        result = 10 / divisor
+
+
+VARIABLE ERRORS:
+────────────────────────────────────────────────────────────────────────
+
+  ❌ CRITIQUE - VAR-E002
+    counter += 1  # counter non initialisé!
+    
+  ✅ CORRECT:
+    counter = 0
+    counter += 1
+
+
+LOOP ERRORS:
+────────────────────────────────────────────────────────────────────────
+
+  ❌ CRITIQUE - LOOP-E001
+    while True:  # Boucle infinie!
+        process()
+    
+  ✅ CORRECT:
+    while True:
+        if should_stop():
+            break
+        process()
+
+  ❌ CRITIQUE - LOOP-E002
+    for item in my_list:
+        my_list.remove(item)  # Modifie pendant itération!
+    
+  ✅ CORRECT:
+    for item in my_list.copy():
+        my_list.remove(item)
+
+
+DICT ERRORS:
+────────────────────────────────────────────────────────────────────────
+
+  ❌ ÉLEVÉ - DICT-E001
+    value = my_dict['key']  # KeyError si 'key' n'existe pas!
+    
+  ✅ CORRECT:
+    value = my_dict.get('key', default_value)
+    # ou
+    if 'key' in my_dict:
+        value = my_dict['key']
+
+
+COMPARISON ERRORS:
+────────────────────────────────────────────────────────────────────────
+
+  ❌ CRITIQUE - COMP-E001
+    if x = 5:  # SyntaxError! (= au lieu de ==)
+        pass
+    
+  ✅ CORRECT:
+    if x == 5:
+        pass
+
+  ❌ MOYEN - COMP-E002
+    if name is "John":  # Mauvaise comparaison!
+        pass
+    
+  ✅ CORRECT:
+    if name == "John":
+        pass
+
+
+FILE ERRORS:
+────────────────────────────────────────────────────────────────────────
+
+  ❌ ÉLEVÉ - FILE-E001
+    f = open('file.txt')  # Fichier non fermé!
+    data = f.read()
+    
+  ✅ CORRECT:
+    with open('file.txt') as f:
+        data = f.read()
+
+
+📊 STATISTIQUES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Total de patterns:      133
+  Nouvelles règles:        30
+  
+  Règles critiques:        18
+  Règles élevées:           8
+  Règles moyennes:          4
+
+
+🚀 UTILISATION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+IMPORT MANUEL:
+  python import_critical_errors.py
+
+INTERFACE WEB:
+  1. Ouvrez un fichier Python
+  2. Les erreurs critiques sont détectées automatiquement
+  3. Elles apparaissent en rouge avec priorité haute
+  4. Corrigez immédiatement pour éviter les crashes
+
+
+🎉 RÉSULTAT
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+✅ 133 patterns d'analyse totaux
+✅ 30 règles d'erreurs critiques
+✅ Détection des imports manquants
+✅ Détection des modules inexistants
+✅ Détection des erreurs de type
+✅ Détection des erreurs de syntaxe
+✅ Détection des boucles infinies
+✅ Détection des divisions par zéro
+✅ Détection des variables non définies
+
+Votre code est maintenant protégé contre les erreurs critiques! 🔴
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

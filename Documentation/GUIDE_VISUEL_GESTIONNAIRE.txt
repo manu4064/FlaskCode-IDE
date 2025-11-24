@@ -1,0 +1,363 @@
+╔══════════════════════════════════════════════════════════════════════════╗
+║                                                                          ║
+║        🎯 GUIDE VISUEL - GESTIONNAIRE D'IMPORT COMPLET                   ║
+║                                                                          ║
+╚══════════════════════════════════════════════════════════════════════════╝
+
+
+📍 ACCÈS AU GESTIONNAIRE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. Ouvrez votre navigateur
+2. Allez sur: http://localhost:5001
+3. Cliquez sur "Gestionnaire de Sécurité" dans le menu
+
+
+🗂️ ONGLETS DISPONIBLES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+┌─────────────────────────────────────────────────────────────────────┐
+│ 🛡️  Règles de Sécurité                                              │
+├─────────────────────────────────────────────────────────────────────┤
+│ • Voir toutes les règles de sécurité (45 actuellement)             │
+│ • Ajouter une nouvelle règle                                        │
+│ • Éditer une règle existante                                        │
+│ • Supprimer une règle                                               │
+│ • Importer depuis un fichier JSON                                   │
+└─────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────┐
+│ 🐛 Règles d'Analyse                                                 │
+├─────────────────────────────────────────────────────────────────────┤
+│ • Voir tous les patterns d'analyse (68 actuellement)               │
+│ • Ajouter un nouveau pattern                                        │
+│ • Éditer un pattern existant                                        │
+│ • Supprimer un pattern                                              │
+│ • Importer depuis un fichier JSON                                   │
+└─────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────┐
+│ ⚙️  Configuration Sécurité                                          │
+├─────────────────────────────────────────────────────────────────────┤
+│ • Niveau de sécurité (Bas, Moyen, Élevé, Paranoïaque)             │
+│ • Fréquence d'analyse (Manuel, Sauvegarde, Horaire, Quotidien)    │
+│ • Notifications (Critique, Élevé, Moyen)                           │
+│ • Blocage de déploiement                                            │
+│ • Génération de rapports                                            │
+└─────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────┐
+│ 🐍 Versions Python                                                  │
+├─────────────────────────────────────────────────────────────────────┤
+│ • Voir les versions Python supportées                              │
+│ • Identifier les versions obsolètes                                │
+│ • Voir les vulnérabilités connues                                  │
+└─────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────┐
+│ ☁️  Sources Web                                                     │
+├─────────────────────────────────────────────────────────────────────┤
+│ • Import rapide depuis URL                                          │
+│ • Gérer les sources configurées (5 actuellement)                   │
+│ • Ajouter une nouvelle source                                       │
+│ • Éditer une source                                                 │
+│ • Activer/Désactiver une source                                     │
+│ • Supprimer une source                                              │
+│ • Importer depuis une source                                        │
+└─────────────────────────────────────────────────────────────────────┘
+
+
+📥 IMPORTER DES RÈGLES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+MÉTHODE 1: Import Rapide depuis URL
+────────────────────────────────────────────────────────────────────────
+
+1. Onglet "Sources Web"
+2. Section "Mise à Jour Rapide depuis URL"
+3. Entrez l'URL du fichier JSON
+4. Choisissez le type (Sécurité ou Analyse)
+5. Cliquez sur "Télécharger"
+
+   ┌──────────────────────────────────────────────────────────────┐
+   │ URL du fichier JSON                                          │
+   │ ┌──────────────────────────────────────────────────────────┐ │
+   │ │ https://example.com/rules.json                           │ │
+   │ └──────────────────────────────────────────────────────────┘ │
+   │                                                              │
+   │ Type: [Sécurité ▼]  [📥 Télécharger]                        │
+   └──────────────────────────────────────────────────────────────┘
+
+
+MÉTHODE 2: Import depuis Fichier Local
+────────────────────────────────────────────────────────────────────────
+
+1. Onglet "Règles de Sécurité" ou "Règles d'Analyse"
+2. Cliquez sur le bouton "Importer"
+3. Sélectionnez votre fichier JSON
+4. Les règles sont automatiquement importées
+
+   [🛡️ Règles de Sécurité]  [➕ Ajouter]  [📥 Importer]
+
+
+MÉTHODE 3: Import depuis Source Configurée
+────────────────────────────────────────────────────────────────────────
+
+1. Onglet "Sources Web"
+2. Trouvez la source dans la liste
+3. Cliquez sur "Importer"
+
+   ┌──────────────────────────────────────────────────────────────┐
+   │ 🌐 Bandit Security Rules (Local)                             │
+   │ Type: security                                               │
+   │ ✓ Activé                                                     │
+   │                                                              │
+   │ [📥 Importer] [✏️ Éditer] [⏸️ Désactiver] [🗑️ Supprimer]    │
+   └──────────────────────────────────────────────────────────────┘
+
+
+🌐 GÉRER LES SOURCES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+AJOUTER UNE SOURCE
+────────────────────────────────────────────────────────────────────────
+
+1. Onglet "Sources Web"
+2. Cliquez sur "Ajouter une Source"
+3. Remplissez le formulaire:
+
+   ┌──────────────────────────────────────────────────────────────┐
+   │ ☁️ Ajouter une Source                                        │
+   ├──────────────────────────────────────────────────────────────┤
+   │                                                              │
+   │ Nom de la source *                                           │
+   │ ┌──────────────────────────────────────────────────────────┐ │
+   │ │ OWASP Top 10                                             │ │
+   │ └──────────────────────────────────────────────────────────┘ │
+   │                                                              │
+   │ Type *                                                       │
+   │ [Sécurité ▼]                                                 │
+   │                                                              │
+   │ URL (optionnel)                                              │
+   │ ┌──────────────────────────────────────────────────────────┐ │
+   │ │ https://owasp.org/rules.json                             │ │
+   │ └──────────────────────────────────────────────────────────┘ │
+   │                                                              │
+   │ Description *                                                │
+   │ ┌──────────────────────────────────────────────────────────┐ │
+   │ │ Règles de sécurité OWASP Top 10                          │ │
+   │ └──────────────────────────────────────────────────────────┘ │
+   │                                                              │
+   │ ☑ Source activée                                             │
+   │                                                              │
+   │              [Annuler]  [💾 Sauvegarder]                     │
+   └──────────────────────────────────────────────────────────────┘
+
+4. Cliquez sur "Sauvegarder"
+
+
+ÉDITER UNE SOURCE
+────────────────────────────────────────────────────────────────────────
+
+1. Trouvez la source dans la liste
+2. Cliquez sur "Éditer"
+3. Modifiez les informations
+4. Cliquez sur "Sauvegarder"
+
+
+ACTIVER/DÉSACTIVER UNE SOURCE
+────────────────────────────────────────────────────────────────────────
+
+• Cliquez sur "Activer" ou "Désactiver"
+• Les sources désactivées ne peuvent pas être importées
+• Elles restent configurées pour une réactivation ultérieure
+
+
+SUPPRIMER UNE SOURCE
+────────────────────────────────────────────────────────────────────────
+
+1. Cliquez sur "Supprimer"
+2. Confirmez la suppression
+3. La source est définitivement supprimée
+
+
+🗑️ SUPPRIMER DES RÈGLES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+SUPPRESSION INDIVIDUELLE
+────────────────────────────────────────────────────────────────────────
+
+1. Onglet "Règles de Sécurité" ou "Règles d'Analyse"
+2. Trouvez la règle à supprimer
+3. Cliquez sur "Supprimer"
+4. Confirmez
+
+   ┌──────────────────────────────────────────────────────────────┐
+   │ [CRITIQUE] Utilisation de eval()                             │
+   │ ID: SEC-001                                                  │
+   │ Pattern: eval\(                                              │
+   │                                                              │
+   │                              [✏️ Éditer] [🗑️ Supprimer]      │
+   └──────────────────────────────────────────────────────────────┘
+
+
+SUPPRESSION VIA API
+────────────────────────────────────────────────────────────────────────
+
+Utilisez curl ou un autre client HTTP:
+
+# Supprimer une règle de sécurité
+curl -X DELETE http://localhost:5001/api/security/rules/SEC-001
+
+# Supprimer un pattern d'analyse
+curl -X DELETE http://localhost:5001/api/analysis/patterns/ANA-001
+
+
+➕ AJOUTER DES RÈGLES MANUELLEMENT
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+AJOUTER UNE RÈGLE DE SÉCURITÉ
+────────────────────────────────────────────────────────────────────────
+
+1. Onglet "Règles de Sécurité"
+2. Cliquez sur "Ajouter une Règle"
+3. Remplissez le formulaire:
+
+   ┌──────────────────────────────────────────────────────────────┐
+   │ 🛡️ Ajouter une Règle de Sécurité                            │
+   ├──────────────────────────────────────────────────────────────┤
+   │                                                              │
+   │ ID de la règle *                                             │
+   │ ┌──────────────────────────────────────────────────────────┐ │
+   │ │ SEC-100                                                  │ │
+   │ └──────────────────────────────────────────────────────────┘ │
+   │                                                              │
+   │ Nom *                                                        │
+   │ ┌──────────────────────────────────────────────────────────┐ │
+   │ │ Injection SQL                                            │ │
+   │ └──────────────────────────────────────────────────────────┘ │
+   │                                                              │
+   │ Sévérité *                                                   │
+   │ [Critique ▼]                                                 │
+   │                                                              │
+   │ Pattern (regex) *                                            │
+   │ ┌──────────────────────────────────────────────────────────┐ │
+   │ │ execute\(.*\+.*\)                                        │ │
+   │ └──────────────────────────────────────────────────────────┘ │
+   │                                                              │
+   │ Description *                                                │
+   │ ┌──────────────────────────────────────────────────────────┐ │
+   │ │ Détecte les injections SQL potentielles                 │ │
+   │ └──────────────────────────────────────────────────────────┘ │
+   │                                                              │
+   │ Recommandation *                                             │
+   │ ┌──────────────────────────────────────────────────────────┐ │
+   │ │ Utilisez des requêtes paramétrées                        │ │
+   │ └──────────────────────────────────────────────────────────┘ │
+   │                                                              │
+   │              [Annuler]  [💾 Sauvegarder]                     │
+   └──────────────────────────────────────────────────────────────┘
+
+4. Cliquez sur "Sauvegarder"
+
+
+AJOUTER UN PATTERN D'ANALYSE
+────────────────────────────────────────────────────────────────────────
+
+1. Onglet "Règles d'Analyse"
+2. Cliquez sur "Ajouter un Pattern"
+3. Remplissez le formulaire (similaire aux règles de sécurité)
+4. Cliquez sur "Sauvegarder"
+
+
+📊 ÉTAT ACTUEL
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Vous avez actuellement:
+
+┌─────────────────────────────────────────────────────────────────────┐
+│ 📊 STATISTIQUES                                                     │
+├─────────────────────────────────────────────────────────────────────┤
+│                                                                     │
+│  🛡️  Règles de Sécurité:        45                                 │
+│  🐛 Patterns d'Analyse:         68                                 │
+│  ☁️  Sources Configurées:        5                                 │
+│  ✅ Total de Règles:            113                                │
+│                                                                     │
+└─────────────────────────────────────────────────────────────────────┘
+
+
+🎯 SCÉNARIOS D'UTILISATION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+SCÉNARIO 1: Importer des règles OWASP
+────────────────────────────────────────────────────────────────────────
+
+1. Onglet "Sources Web"
+2. Cliquez sur "Ajouter une Source"
+3. Nom: "OWASP Top 10"
+4. Type: "Sécurité"
+5. URL: "https://owasp.org/rules.json"
+6. Cliquez sur "Sauvegarder"
+7. Cliquez sur "Importer" sur la nouvelle source
+
+
+SCÉNARIO 2: Désactiver temporairement une source
+────────────────────────────────────────────────────────────────────────
+
+1. Onglet "Sources Web"
+2. Trouvez la source "CWE Top 25"
+3. Cliquez sur "Désactiver"
+4. La source reste configurée mais ne peut plus être importée
+5. Pour réactiver: cliquez sur "Activer"
+
+
+SCÉNARIO 3: Supprimer des règles obsolètes
+────────────────────────────────────────────────────────────────────────
+
+1. Onglet "Règles de Sécurité"
+2. Trouvez la règle "SEC-OLD-001"
+3. Cliquez sur "Supprimer"
+4. Confirmez la suppression
+
+
+SCÉNARIO 4: Ajouter une règle personnalisée
+────────────────────────────────────────────────────────────────────────
+
+1. Onglet "Règles de Sécurité"
+2. Cliquez sur "Ajouter une Règle"
+3. Remplissez les informations
+4. Cliquez sur "Sauvegarder"
+
+
+✨ AVANTAGES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+✅ Interface complète dans le navigateur
+✅ Pas besoin de ligne de commande
+✅ Import depuis URL ou fichier local
+✅ Gestion complète des sources
+✅ Ajout/Édition/Suppression facile
+✅ Activation/Désactivation des sources
+✅ Validation automatique des règles
+✅ API REST pour automatisation
+
+
+🎉 RÉSULTAT
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Le gestionnaire est 100% opérationnel!
+
+Vous pouvez maintenant:
+  ✓ Lancer des imports depuis l'interface web
+  ✓ Modifier les sources de données
+  ✓ Ajouter/enlever des sources
+  ✓ Supprimer des imports spécifiques
+  ✓ Activer/désactiver des sources
+  ✓ Tout gérer sans ligne de commande
+
+Accédez-y sur: http://localhost:5001
+Menu: Gestionnaire de Sécurité
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

@@ -1,0 +1,929 @@
+/* flaskcode scripts */
+'use strict';
+
+var flaskcode = window.flaskcode || {};
+
+require.config({
+    baseUrl: flaskcode.config.get('pluginsBaseUrl'),
+    paths: {'vs': 'monaco-editor/min/vs'}
+});
+
+flaskcode.editorWidget = {
+    editor: null,
+    resourceName: null,
+    editorState: null,
+};
+flaskcode.editorElement = null;
+
+flaskcode.languages = [];
+flaskcode.defaultExt = 'txt';
+flaskcode.defaultLangId = 'plaintext';
+flaskcode.defaultLang = null;
+
+flaskcode.$editorContainer = null;
+flaskcode.$editorBody = null;
+flaskcode.$editorLoader = null;
+flaskcode.$pagePreloader = null;
+
+flaskcode.editorStates = {
+    INIT: 'init',
+    LOADED: 'loaded',
+    MODIFIED: 'modified',
+    BUSY: 'busy',
+};
+
+flaskcode.defaultEditorTheme = 'vs-dark';
+flaskcode.availableEditorThemes = ['vs', 'vs-dark', 'hc-black', 'hc-light'];
+
+flaskcode.APP_BUSY = false;
+
+flaskcode.allowedLangIds = [];
+
+flaskcode.onStateChange = $.noop;
+
+$(function () {
+    flaskcode.$pagePreloader = $('div#page-preloader');
+    flaskcode.$editorContainer = $('div#editor-container');
+    flaskcode.$editorBody = flaskcode.$editorContainer.find('.editor-body');
+    flaskcode.$editorLoader = flaskcode.$editorContainer.find('.editor-preloader');
+    flaskcode.editorElement = flaskcode.$editorBody.get(0);
+
+    // Debug: Vérifier la configuration
+    console.log('🔧 FlaskCode Configuration:');
+    console.log('  resourceUrlTemplate:', flaskcode.config.get('resourceUrlTemplate'));
+    console.log('  updateResourceBaseUrl:', flaskcode.config.get('updateResourceBaseUrl'));
+    console.log('  deleteResourceBaseUrl:', flaskcode.config.get('deleteResourceBaseUrl'));
+
+    $('ul#dir-tree').treed();
+    flaskcode.setEditorState(flaskcode.editorStates.INIT);
+
+    require(['vs/editor/editor.main'], function() {
+        flaskcode.languages = monaco.languages.getLanguages();
+        flaskcode.allowedLangIds = flaskcode.languages.map(function (lang) { return lang.id; });
+        flaskcode.defaultLang = flaskcode.getLanguageById(flaskcode.defaultLangId);
+
+        $('ul#dir-tree').on('click', '.file-item', function () {
+            return flaskcode.openResource($(this));
+        });
+
+        $('.header-actions').on('click', function () {
+            if (flaskcode.editorWidget.editor) {
+                flaskcode.editorWidget.editor.trigger('mouse', $(this).data('actionId'));
+            }
+        });
+
+        $('#toggle-minimap').on('click', function () {
+            flaskcode.minimapEnabled(!flaskcode.minimapEnabled());
+        });
+
+        $('#create-root-file').on('click', function () {
+            // Créer un élément temporaire avec les données nécessaires pour la racine
+            var $rootElement = $('<div>').data({
+                'pathName': '',
+                'url': flaskcode.config.get('resourceUrlTemplate').replace('__pathname__', '')
+            });
+            flaskcode.openNewFileModal($rootElement);
+        });
+
+        $('#create-root-folder').on('click', function () {
+            flaskcode.openNewFolderModal($('<div>').data('pathName', ''));
+        });
+
+        $('#upload-root-files').on('click', function () {
+            flaskcode.openUploadFileModal($('<div>').data('pathName', ''));
+        });
+
+        $.contextMenu({
+            selector: 'ul#dir-tree .resource-items',
+            autoHide: false,
+            build: function ($trigger, e) {
+                var items = {
+                    'title': {name: $trigger.data('pathName'), icon: 'fa-tag', disabled: true},
+                    'sep': '---------'
+                };
+                if ($trigger.hasClass('dir-item')) {
+                    items['title']['icon'] = 'fa-folder';
+                    if ($trigger.hasClass('expanded')) {
+                        items['toggle_collapse'] = {name: 'Collapse', icon: 'fa-compress'};
+                    } else {
+                        items['toggle_collapse'] = {name: 'Expand', icon: 'fa-expand'};
+                    }
+                    items['create_new_file'] = {name: 'Create New File', icon: 'fa-file-code-o'};
+                    items['create_new_folder'] = {name: 'Create New Folder', icon: 'fa-folder-o'};
+                    items['upload_files'] = {name: 'Upload Files', icon: 'fa-upload'};
+                } else {
+                    items['title']['icon'] = 'fa-file';
+                    items['open'] = {name: 'Open', icon: 'fa-external-link', disabled: $trigger.hasClass('selected')};
+                    items['delete'] = {name: 'Delete', icon: 'fa-trash'};
+                }
+                return {
+                    items: items,
+                    callback: function (key, options) {
+                        switch (key) {
+                            case 'toggle_collapse':
+                                options.$trigger.click();
+                                break;
+    
+                            case 'open':
+                                flaskcode.openResource(options.$trigger);
+                                break;
+    
+                            case 'create_new_file':
+                                flaskcode.openNewFileModal(options.$trigger);
+                                break;
+
+                            case 'create_new_folder':
+                                flaskcode.openNewFolderModal(options.$trigger);
+                                break;
+
+                            case 'upload_files':
+                                flaskcode.openUploadFileModal(options.$trigger);
+                                break;
+
+                            case 'delete':
+                                var $item = options.$trigger;
+                                var filePath = $item.data('pathName');
+                                if (!confirm('Delete "' + filePath + '" ?')) {
+                                    break;
+                                }
+                                $.ajax({
+                                    type: 'POST',
+                                    url: flaskcode.config.get('deleteResourceBaseUrl') + filePath,
+                                    dataType: 'json',
+                                    cache: false,
+                                    beforeSend: function () {
+                                        flaskcode.APP_BUSY = true;
+                                    },
+                                    complete: function () {
+                                        flaskcode.APP_BUSY = false;
+                                    },
+                                }).done(function (data, status, xhr) {
+                                    if (data && data.success) {
+                                        // If the deleted file is currently open, clear editor
+                                        if (flaskcode.$editorContainer.data('filePath') === filePath) {
+                                            flaskcode.clearEditor(flaskcode.editorBodyMsg('<h2 class="text-center text-info">Select a file to open</h2>'));
+                                            flaskcode.resetSelectedResource();
+                                        }
+                                        // Remove node from tree
+                                        var $li = $item.closest('li');
+                                        var $parentUl = $li.parent();
+                                        $li.remove();
+                                        // If parent directory becomes empty, mark as disabled
+                                        var $dirLi = $parentUl.closest('li.dir-item');
+                                        if ($dirLi.length && $parentUl.children('li').length === 0) {
+                                            $dirLi.addClass('disabled');
+                                        }
+                                        flaskcode.notifyEditor(data.message || 'Deleted');
+                                    } else {
+                                        flaskcode.notifyEditor((data && data.message) || 'Delete failed', 'error');
+                                    }
+                                }).fail(function (xhr, status, err) {
+                                    var msg = 'Error: ' + (xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : err);
+                                    flaskcode.notifyEditor(msg, 'error');
+                                });
+                                break;
+                        }
+                    },
+                };
+            },
+            events: {
+                show: function (options) {},
+                hide: function (options) {},
+            },
+        });
+    
+        $('#fileNameModal').on('shown.bs.modal', function () {
+            $(this).find('#new_filename').focus();
+        });
+
+        $('#folderNameModal').on('shown.bs.modal', function () {
+            $(this).find('#new_foldername').focus();
+        });
+
+        $('#uploadFileModal').on('shown.bs.modal', function () {
+            $(this).find('#upload_files').focus();
+        });
+
+        $('form#fileNameForm').on('submit', function (evt) {
+            evt.preventDefault();
+            var $form = $(this);
+            var $button = $form.find('[type="submit"]');
+            var base_url = $form.find('#base_url').val();
+            var base_path_name = $form.find('#base_path_name').val();
+            var new_filename = $form.find('#new_filename').val();
+            if (!(new_filename && flaskcode.validResource(new_filename))) {
+                $form.find('.form-msg').empty().append(
+                    $('<span class="text-danger">Please enter valid file name.</span>').autoremove(10)
+                );
+            } else {
+                var resource_url = base_url + '/' + new_filename + '.txt';
+                $.ajax({
+                    type: 'HEAD',
+                    url: resource_url,
+                    dataType: 'text',
+                    cache: false,
+                    beforeSend: function (xhr, settings) {
+                        $button.button('loading');
+                    },
+                    complete: function (xhr, status) {
+                        $button.button('reset');
+                    },
+                }).done(function (data, status, xhr) {
+                    $form.find('.form-msg').empty().append(
+                        $('<span class="text-danger">This file already exists.</span>').autoremove(10)
+                    );
+                }).fail(function (xhr, status, err) {
+                    if (xhr.status == 404) {
+                        flaskcode.loadEditor({
+                            url: resource_url,
+                            filePath: base_path_name + '/' + new_filename
+                        }, false, true);
+                        $('#fileNameModal').modal('hide');
+                    } else {
+                        $form.find('.form-msg').empty().append(
+                            $('<span class="text-danger">Internal Error: '+err+'</span>').autoremove(10)
+                        );
+                    }
+                });
+            }
+            return false;
+        });
+
+        $('form#folderNameForm').on('submit', function (evt) {
+            evt.preventDefault();
+            var $form = $(this);
+            var $button = $form.find('[type="submit"]');
+            var base_path_name = $form.find('#folder_base_path_name').val();
+            var new_foldername = $form.find('#new_foldername').val().trim();
+            
+            if (!new_foldername) {
+                $form.find('.folder-form-msg').empty().append(
+                    $('<span class="text-danger">Please enter folder name.</span>').autoremove(10)
+                );
+                return false;
+            }
+            
+            var folder_path = base_path_name ? base_path_name + '/' + new_foldername : new_foldername;
+            var create_url = flaskcode.config.get('updateResourceBaseUrl').replace('/update-resource-data/', '/create-folder/') + folder_path;
+            
+            $.ajax({
+                type: 'POST',
+                url: create_url,
+                dataType: 'json',
+                cache: false,
+                beforeSend: function () {
+                    $button.button('loading');
+                },
+                complete: function () {
+                    $button.button('reset');
+                },
+            }).done(function (data, status, xhr) {
+                if (data && data.success) {
+                    $('#folderNameModal').modal('hide');
+                    flaskcode.notifyEditor(data.message || 'Folder created successfully');
+                    // Recharger la page pour voir le nouveau dossier
+                    setTimeout(function() {
+                        location.reload();
+                    }, 1000);
+                } else {
+                    $form.find('.folder-form-msg').empty().append(
+                        $('<span class="text-danger">'+(data && data.message || 'Failed')+'</span>').autoremove(10)
+                    );
+                }
+            }).fail(function (xhr, status, err) {
+                var msg = (xhr.responseJSON && xhr.responseJSON.message) || err;
+                $form.find('.folder-form-msg').empty().append(
+                    $('<span class="text-danger">'+msg+'</span>').autoremove(10)
+                );
+            });
+            
+            return false;
+        });
+
+        $('form#uploadFileForm').on('submit', function (evt) {
+            evt.preventDefault();
+            var $form = $(this);
+            var $button = $form.find('[type="submit"]');
+            var target_path = $form.find('#upload_target_path').val();
+            var files = $form.find('#upload_files')[0].files;
+            
+            if (files.length === 0) {
+                $form.find('.upload-form-msg').empty().append(
+                    $('<span class="text-danger">Please select files to upload.</span>').autoremove(10)
+                );
+                return false;
+            }
+            
+            var formData = new FormData();
+            for (var i = 0; i < files.length; i++) {
+                formData.append('files[]', files[i]);
+            }
+            formData.append('target_path', target_path);
+            
+            var upload_url = flaskcode.config.get('updateResourceBaseUrl').replace('/update-resource-data/', '/upload-file');
+            
+            $.ajax({
+                type: 'POST',
+                url: upload_url,
+                data: formData,
+                processData: false,
+                contentType: false,
+                cache: false,
+                beforeSend: function () {
+                    $button.button('loading');
+                },
+                complete: function () {
+                    $button.button('reset');
+                },
+            }).done(function (data, status, xhr) {
+                if (data && data.success) {
+                    $('#uploadFileModal').modal('hide');
+                    flaskcode.notifyEditor(data.message || 'Files uploaded successfully');
+                    // Recharger la page pour voir les nouveaux fichiers
+                    setTimeout(function() {
+                        location.reload();
+                    }, 1000);
+                } else {
+                    $form.find('.upload-form-msg').empty().append(
+                        $('<span class="text-danger">'+(data && data.message || 'Upload failed')+'</span>').autoremove(10)
+                    );
+                }
+            }).fail(function (xhr, status, err) {
+                var msg = (xhr.responseJSON && xhr.responseJSON.message) || err;
+                $form.find('.upload-form-msg').empty().append(
+                    $('<span class="text-danger">'+msg+'</span>').autoremove(10)
+                );
+            });
+            
+            return false;
+        });
+
+        $('#editor-header #resource-close').on('click', function () {
+            if (
+                flaskcode.editorWidget.editorState == flaskcode.editorStates.MODIFIED &&
+                !confirm('Close without saving?')
+            ) {
+                return false;
+            }
+            flaskcode.saveResourceState();
+            flaskcode.clearEditor();
+            flaskcode.resetSelectedResource();
+            $('#editor-header #resource-mod').hide();
+            $('#editor-header #resource-name').text('').attr('title', '');
+            $(this).hide();
+        });
+
+        $(window).on('resize', function () {
+            if (flaskcode.editorWidget.editor) {
+                flaskcode.editorWidget.editor.layout();
+            }
+        });
+
+        $(window).on('beforeunload', function (evt) {
+            if (flaskcode.APP_BUSY || flaskcode.editorWidget.editorState == flaskcode.editorStates.BUSY) {
+                evt.preventDefault();
+                evt.returnValue = 'Editor is working...';
+                return evt.returnValue;
+            }
+        });
+
+        flaskcode.$pagePreloader.fadeOut();
+    });
+});
+
+flaskcode.editorTheme = function () {
+    var theme = flaskcode.config.get('editorTheme', flaskcode.defaultEditorTheme);
+    return flaskcode.availableEditorThemes.indexOf(theme) > -1 ? theme : flaskcode.defaultEditorTheme;
+};
+
+flaskcode.setEditorState = function (state) {
+    var prevState = flaskcode.editorWidget.editorState;
+    flaskcode.editorWidget.editorState = state;
+    if (flaskcode.editorWidget.editorState != prevState) {
+        flaskcode.onStateChange(flaskcode.editorWidget.editorState);
+    }
+};
+
+flaskcode.getExt = function (filename) {
+    var m = filename.match(/\.(\w*)$/i);
+    return (m && m.length > 1) ? m[1].toLowerCase() : null;
+};
+
+flaskcode.getResourceExt = function (resource_url) {
+    var m = resource_url.match(/\.(\w*)\.txt$/i);
+    return (m && m.length > 1) ? m[1].toLowerCase() : null;
+};
+
+flaskcode.getLanguageById = function (langId) {
+    return flaskcode.languages.find(function (lang) {
+        return lang.id == langId;
+    });
+};
+
+flaskcode.getLanguageByExtension = function (extension) {
+    return flaskcode.languages.find(function (lang) {
+        var extensions = lang.extensions || [];
+        return extensions.indexOf('.'+extension) > -1;
+    });
+};
+
+flaskcode.getLanguageByMimetype = function (mimetype) {
+    return flaskcode.languages.find(function (lang) {
+        var mimetypes = lang.mimetypes || [];
+        return mimetypes.indexOf(mimetype) > -1;
+    });
+};
+
+flaskcode.minimapEnabled = function (minimapFlag) {
+    if (typeof minimapFlag === 'undefined') {
+        var flag = flaskcode.storage.get('flaskcodeMinimapEnabled');
+        return flag === null ? true : !!parseInt(flag);
+    } else {
+        if (flaskcode.editorWidget.editor) {
+            flaskcode.editorWidget.editor.updateOptions({
+                minimap: {enabled: !!minimapFlag},
+            });
+            flaskcode.storage.set('flaskcodeMinimapEnabled', Number(!!minimapFlag));
+        }
+    }
+};
+
+flaskcode.notifyEditor = function (message, category) {
+    var msgType = category == 'error' ? 'danger' : 'success';
+    var $msg = $('<div class="alert alert-dismissible alert-'+msgType+'" role="alert">'+
+        '<button type="button" class="close" data-dismiss="alert" aria-label="Close">'+
+        '<i class="fa fa-times" aria-hidden="true"></i>'+
+        '</button>'+
+        '<strong>'+message+'</strong>'+
+    '</div>');
+    $msg.autoremove(msgType == 'success' ? 3 : 7);
+    flaskcode.$editorContainer.find('.editor-notification').empty().append($msg);
+};
+
+flaskcode.editorBodyMsg = function (content) {
+    return $('<div class="editor-body-msg">'+content+'</div>');
+};
+
+flaskcode.resetSelectedResource = function () {
+    $('ul#dir-tree .file-item').removeClass('selected');
+};
+
+flaskcode.highlightSelectedResource = function (filePath, parentPath) {
+    flaskcode.resetSelectedResource();
+    var $selectedElement = $('ul#dir-tree .file-item[data-path-name="'+filePath+'"]');
+    if ($selectedElement.length) {
+        $selectedElement.addClass('selected');
+    } else if (parentPath) {
+        var $parentItem = $('.dir-item[data-path-name="'+parentPath+'"]');
+        if ($parentItem.length) {
+            var $parentElement = $parentItem.find('ul:first');
+            var $treeItem = $parentElement.find('li.file-item:first');
+            if ($treeItem.length) {
+                var fileName = filePath.replace(parentPath+'/', '');
+                var resource_url = flaskcode.config.get('resourceUrlTemplate').replace('__pathname__', filePath);
+                
+                // S'assurer que l'URL contient le nom de l'application
+                resource_url = flaskcode.ensureAppNameInUrl(resource_url);
+                
+                // Debug: Vérifier l'URL générée
+                console.log('🔍 highlightSelectedResource - Creating new tree item:');
+                console.log('  filePath:', filePath);
+                console.log('  resourceUrlTemplate:', flaskcode.config.get('resourceUrlTemplate'));
+                console.log('  Generated resource_url:', resource_url);
+                
+                $parentElement.prepend(
+                    $treeItem.clone().removeClass('dir-item').addClass('file-item selected').text(fileName).attr({
+                        'title': fileName,
+                        'data-path-name': filePath,
+                        'data-url': resource_url,
+                    }).data({
+                        pathName: filePath,
+                        url: resource_url,
+                    })
+                );
+                if ($parentItem.hasClass('collapsed')) {
+                    $parentItem.click();
+                }
+            }
+        }
+    }
+    $('#editor-header #resource-name').text(flaskcode.strTruncateLeft(filePath, 40)).attr('title', filePath);
+};
+
+flaskcode.notifyCursorPosition = function (position) {
+    if (position) {
+        $('span#line_num').text(position.lineNumber);
+        $('span#column_num').text(position.column);
+    } else {
+        $('span#line_num').text('');
+        $('span#column_num').text('');
+    }
+};
+
+flaskcode.notifyLanguage = function (lang) {
+    if (lang && lang.aliases.length) {
+        $('span#editor_lang').text(lang.aliases[0]);
+    } else {
+        $('span#editor_lang').text('');
+    }
+};
+
+flaskcode.onEditorStateChange = function (state) {
+    if (state == flaskcode.editorStates.LOADED) {
+        $('#resource-close').show();
+    }
+    if (state == flaskcode.editorStates.MODIFIED) {
+        $('#resource-mod').show();
+    } else if (state != flaskcode.editorStates.BUSY) {
+        $('#resource-mod').hide();
+    }
+};
+
+flaskcode.onEditorSave = function (editor) {
+    if (flaskcode.editorWidget.editorState != flaskcode.editorStates.MODIFIED/* && !editor.hasWidgetFocus()*/) {
+        return null;
+    }
+
+    var filePath = flaskcode.$editorContainer.data('filePath');
+    var isNewResource = flaskcode.$editorContainer.data('isNewResource');
+
+    if (!window.FormData) {
+        flaskcode.notifyEditor('This browser does not support editor save', 'error');
+    } else if (!filePath) {
+        flaskcode.notifyEditor('Editor is not initialized properly. Reload page and try again.', 'error');
+    } else {
+        var prevState = flaskcode.editorWidget.editorState;
+        var data = new FormData();
+        data.set('resource_data', editor.getValue());
+        data.set('is_new_resource', Number(isNewResource));
+
+        $.ajax({
+            type: 'POST',
+            url: flaskcode.config.get('updateResourceBaseUrl') + filePath,
+            data: data,
+            cache: false,
+            processData: false,
+            contentType: false,
+            beforeSend: function (xhr, settings) {
+                flaskcode.setEditorState(flaskcode.editorStates.BUSY);
+                flaskcode.$editorLoader.addClass('transparent').show();
+            },
+            success: function (data, status, xhr) {
+                if (status == 'success' && data.success) {
+                    flaskcode.setEditorState(flaskcode.editorStates.LOADED);
+                    flaskcode.notifyEditor(data.message || 'Saved!');
+                    if (flaskcode.$editorContainer.data('isNewResource')) {
+                        flaskcode.highlightSelectedResource(
+                            filePath,
+                            flaskcode.dirname(filePath).replace(/^\/+|\/+$/gm,'')
+                        );
+                        flaskcode.$editorContainer.data('isNewResource', false);
+                    }
+                } else {
+                    flaskcode.setEditorState(prevState);
+                    flaskcode.notifyEditor(data.message || 'Error!', 'error');
+                }
+            },
+            error: function (xhr, status, err) {
+                flaskcode.setEditorState(prevState);
+                flaskcode.notifyEditor('Error: ' + err, 'error');
+            },
+            complete: function (xhr, status) {
+                flaskcode.$editorLoader.hide().removeClass('transparent');
+            },
+        });
+    }
+    return null;
+};
+
+flaskcode.setEditorEvents = function (editor) {
+    // save action
+    editor.addAction({
+        id: 'save',
+        label: 'Save',
+        keybindings: [monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyS],
+        precondition: '!editorReadonly',
+        keybindingContext: '!editorReadonly',
+        contextMenuGroupId: '1_modification',
+        contextMenuOrder: 1.5,
+        run: flaskcode.onEditorSave,
+    });
+
+    // reload action
+    editor.addAction({
+        id: 'reload',
+        label: 'Reload',
+        keybindings: [monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyR],
+        precondition: null,
+        keybindingContext: null,
+        contextMenuGroupId: 'navigation',
+        contextMenuOrder: 1,
+        run: function (ed) {
+            if (
+                flaskcode.editorWidget.editorState == flaskcode.editorStates.INIT ||
+                flaskcode.editorWidget.editorState == flaskcode.editorStates.LOADED
+            ) {
+                flaskcode.loadEditor({
+                    url: flaskcode.$editorContainer.data('url'),
+                    filePath: flaskcode.$editorContainer.data('filePath')
+                }, true);
+            } else if (flaskcode.editorWidget.editorState == flaskcode.editorStates.MODIFIED) {
+                alert('Current changes not saved.');
+                ed.focus();
+            }
+        },
+    });
+
+    // force reload action
+    editor.addAction({
+        id: 'force-reload',
+        label: 'Force Reload',
+        keybindings: [monaco.KeyMod.CtrlCmd | monaco.KeyMod.Shift | monaco.KeyCode.KeyR],
+        precondition: null,
+        keybindingContext: null,
+        contextMenuGroupId: 'navigation',
+        contextMenuOrder: 1.1,
+        run: function (ed) {
+            if (flaskcode.editorWidget.editorState != flaskcode.editorStates.BUSY) {
+                flaskcode.loadEditor({
+                    url: flaskcode.$editorContainer.data('url'),
+                    filePath: flaskcode.$editorContainer.data('filePath')
+                }, true);
+            }
+        },
+    });
+
+    // change event
+    editor.onDidChangeModelContent(function (e) {
+        flaskcode.setEditorState(flaskcode.editorStates.MODIFIED);
+    });
+
+    // cursor position change
+    editor.onDidChangeCursorPosition(function (e) {
+        flaskcode.notifyCursorPosition(e.position);
+    });
+
+    // state change event
+    flaskcode.onStateChange = flaskcode.onEditorStateChange;
+};
+
+flaskcode.createEditor = function () {
+    flaskcode.editorWidget.editor = monaco.editor.create(flaskcode.editorElement, {
+        theme: flaskcode.editorTheme(),
+        minimap: {enabled: flaskcode.minimapEnabled()},
+        fontSize: 13,
+        model: null,
+    });
+    flaskcode.setEditorEvents(flaskcode.editorWidget.editor);
+};
+
+flaskcode.initEditorBody = function (editorId, resource, isNewResource) {
+    flaskcode.$editorContainer.data('editorId', editorId);
+    flaskcode.$editorContainer.data('url', resource.url);
+    flaskcode.$editorContainer.data('filePath', resource.filePath);
+    flaskcode.$editorContainer.data('isNewResource', !!isNewResource);
+    flaskcode.highlightSelectedResource(resource.filePath);
+    return flaskcode.$editorBody;
+};
+
+flaskcode.resetEditorBody = function () {
+    flaskcode.$editorContainer.data('editorId', null);
+    flaskcode.$editorContainer.data('url', null);
+    flaskcode.$editorContainer.data('filePath', null);
+    flaskcode.$editorContainer.data('isNewResource', false);
+    return flaskcode.$editorBody.empty();
+};
+
+flaskcode.saveResourceState = function () {
+    if (
+        flaskcode.editorWidget.editor &&
+        flaskcode.editorWidget.editor.getModel() &&
+        flaskcode.editorWidget.resourceName
+    ) {
+        flaskcode.storage.set(
+            flaskcode.editorWidget.resourceName,
+            JSON.stringify(flaskcode.editorWidget.editor.saveViewState())
+        );
+    }
+};
+
+flaskcode.restoreResourceState = function () {
+    if (
+        flaskcode.editorWidget.editor &&
+        flaskcode.editorWidget.editor.getModel() &&
+        flaskcode.editorWidget.resourceName &&
+        flaskcode.storage.get(flaskcode.editorWidget.resourceName)
+    ) {
+        var viewState = JSON.parse(flaskcode.storage.get(flaskcode.editorWidget.resourceName));
+        // Bug: https://github.com/microsoft/monaco-editor/issues/4904
+        delete viewState.contributionsState['editor.contrib.wordHighlighter'];
+        flaskcode.editorWidget.editor.restoreViewState(viewState);
+    }
+};
+
+flaskcode.setEditor = function (data, resource, isNewResource) {
+    var resourceLang = flaskcode.getLanguageByExtension(flaskcode.getResourceExt(resource.url) ||
+            resource.extension || flaskcode.defaultExt) || flaskcode.getLanguageByMimetype(resource.mimetype);
+    var lang = resourceLang || flaskcode.defaultLang;
+
+    if (!flaskcode.editorWidget.editor) {
+        flaskcode.resetEditorBody();
+        flaskcode.createEditor();
+    } else {
+        flaskcode.saveResourceState();
+    }
+
+    var oldModel = flaskcode.editorWidget.editor.getModel();
+    var newModel = monaco.editor.createModel(data, lang.id);
+
+    flaskcode.editorWidget.editor.setModel(newModel);
+    flaskcode.editorWidget.resourceName = resource.url;
+    flaskcode.restoreResourceState();
+    flaskcode.initEditorBody(flaskcode.editorWidget.editor.getId(), resource, isNewResource);
+
+    flaskcode.setEditorState(flaskcode.editorStates.LOADED);
+    flaskcode.editorWidget.editor.focus();
+    flaskcode.notifyCursorPosition(flaskcode.editorWidget.editor.getPosition());
+    flaskcode.notifyLanguage(lang);
+
+    if (oldModel) {
+        oldModel.dispose();
+    }
+};
+
+flaskcode.clearEditor = function (altContent) {
+    if (flaskcode.editorWidget.editor) {
+        if (flaskcode.editorWidget.editor.getModel()) {
+            flaskcode.editorWidget.editor.getModel().dispose();
+        }
+        flaskcode.editorWidget.editor.dispose();
+        flaskcode.editorWidget.editor = null;
+        flaskcode.editorWidget.resourceName = null;
+        flaskcode.setEditorState(flaskcode.editorStates.INIT);
+    }
+    flaskcode.resetEditorBody().append(altContent || '');
+    flaskcode.notifyCursorPosition(null);
+    flaskcode.notifyLanguage(null);
+};
+
+flaskcode.loadEditor = function (resource, forceReload, isNewResource) {
+    // Debug: Afficher l'URL de la ressource
+    console.log('🔍 loadEditor called with:', {
+        url: resource.url,
+        filePath: resource.filePath,
+        isNewResource: isNewResource
+    });
+    
+    if (
+        !forceReload &&
+        (
+            flaskcode.editorWidget.resourceName == resource.url ||
+            (
+                flaskcode.editorWidget.editorState == flaskcode.editorStates.MODIFIED &&
+                !confirm('Current changes not saved. Are you sure to move on without saving?')
+            )
+        )
+    ) {
+        flaskcode.editorWidget.editor.focus();
+        return false;
+    }
+    if (isNewResource) {
+        flaskcode.setEditor('', resource, isNewResource);
+    } else {
+        console.log('📡 Fetching resource from:', resource.url);
+        $.ajax({
+            type: 'GET',
+            url: resource.url,
+            dataType: 'text',
+            cache: false,
+            beforeSend: function (xhr, settings) {
+                flaskcode.$editorLoader.show();
+            },
+            success: function (data, status, xhr) {
+                console.log('✅ Resource loaded successfully');
+                if (status == 'success') {
+                    resource.mimetype = xhr.getResponseHeader('X-File-Mimetype');
+                    resource.extension = xhr.getResponseHeader('X-File-Extension');
+                    resource.encoding = xhr.getResponseHeader('X-File-Encoding');
+                    flaskcode.setEditor(data, resource);
+                } else {
+                    flaskcode.clearEditor(
+                        flaskcode.editorBodyMsg('<h1 class="text-center">Error while loading file !</h1>')
+                    );
+                }
+            },
+            error: function (xhr, status, err) {
+                console.error('❌ Error loading resource:', err, 'Status:', xhr.status);
+                flaskcode.clearEditor(
+                    flaskcode.editorBodyMsg(
+                        '<h1 class="text-center">Error while loading file !</h1>'+
+                        '<h2 class="text-center text-danger">'+err+'</h2>'
+                    )
+                );
+            },
+            complete: function (xhr, status) {
+                flaskcode.$editorLoader.hide();
+            },
+        });
+    }
+};
+
+flaskcode.validResource = function (filename) {
+    var ext = flaskcode.getExt(filename);
+    var lang = ext ? flaskcode.getLanguageByExtension(ext) : null;
+    return lang ? flaskcode.allowedLangIds.indexOf(lang.id) > -1 : false;
+};
+
+flaskcode.ensureAppNameInUrl = function (url) {
+    // Vérifier si l'URL contient déjà le nom de l'application
+    var resourceUrlTemplate = flaskcode.config.get('resourceUrlTemplate');
+    
+    // Extraire le préfixe de l'app depuis le template (ex: /demo_app/)
+    var match = resourceUrlTemplate.match(/^(\/[^\/]+)\//);
+    if (match && match[1]) {
+        var appPrefix = match[1]; // ex: /demo_app
+        
+        // Si l'URL ne commence pas par le préfixe de l'app, l'ajouter
+        if (!url.startsWith(appPrefix + '/')) {
+            console.log('⚠️  URL sans préfixe app détectée:', url);
+            url = appPrefix + url;
+            console.log('✅ URL corrigée:', url);
+        }
+    }
+    
+    return url;
+};
+
+flaskcode.openResource = function ($resourceElement) {
+    if (
+        !flaskcode.validResource($resourceElement.data('pathName')) &&
+        !confirm('Unknown file type ! Are you sure to open it ?')
+    ) {
+        return false;
+    } else {
+        var url = $resourceElement.data('url');
+        
+        // S'assurer que l'URL contient le nom de l'application
+        url = flaskcode.ensureAppNameInUrl(url);
+        
+        console.log('🔍 openResource - Opening file:');
+        console.log('  Original URL:', $resourceElement.data('url'));
+        console.log('  Final URL:', url);
+        console.log('  File Path:', $resourceElement.data('pathName'));
+        
+        flaskcode.loadEditor({
+            url: url,
+            filePath: $resourceElement.data('pathName')
+        });
+        return true;
+    }
+};
+
+flaskcode.openNewFileModal = function ($resourceElement) {
+    var $modal = $('#fileNameModal');
+    var elementUrl = $resourceElement.data('url');
+    var baseUrl = elementUrl.replace(/\.txt$/i, '');
+    
+    // Debug: Vérifier les URLs
+    console.log('🔍 openNewFileModal:');
+    console.log('  Element URL:', elementUrl);
+    console.log('  Base URL:', baseUrl);
+    console.log('  Path Name:', $resourceElement.data('pathName'));
+    
+    $modal.find('.modal-title').text('Create New File');
+    $modal.find('#base_url').val(baseUrl);
+    $modal.find('#base_path_name').val($resourceElement.data('pathName'));
+    $modal.find('.base-path-name').text($resourceElement.data('pathName'));
+    $modal.find('#new_filename').val('');
+    $modal.modal({show: true, backdrop: 'static'});
+};
+
+flaskcode.openNewFolderModal = function ($resourceElement) {
+    var $modal = $('#folderNameModal');
+    var pathName = $resourceElement.data('pathName') || '';
+    
+    console.log('🔍 openNewFolderModal:');
+    console.log('  Path Name:', pathName);
+    
+    $modal.find('.modal-title').text('Create New Folder');
+    $modal.find('#folder_base_path_name').val(pathName);
+    $modal.find('.folder-base-path-name').text(pathName || 'root');
+    $modal.find('#new_foldername').val('');
+    $modal.find('.folder-form-msg').empty();
+    $modal.modal({show: true, backdrop: 'static'});
+};
+
+flaskcode.openUploadFileModal = function ($resourceElement) {
+    var $modal = $('#uploadFileModal');
+    var pathName = $resourceElement.data('pathName') || '';
+    
+    console.log('🔍 openUploadFileModal:');
+    console.log('  Path Name:', pathName);
+    
+    $modal.find('.modal-title').text('Upload Files');
+    $modal.find('#upload_target_path').val(pathName);
+    $modal.find('.upload-target-path-name').text(pathName || 'root');
+    $modal.find('#upload_files').val('');
+    $modal.find('.upload-form-msg').empty();
+    $modal.modal({show: true, backdrop: 'static'});
+};

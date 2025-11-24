@@ -1,0 +1,138 @@
+{% extends 'flaskcode/_base.html' %}
+
+{% block page_title %}{{ app_title }} - Gestion des Permissions{% endblock %}
+
+{% block page_styles %}
+<link rel="stylesheet" type="text/css" href="{{ url_for('flaskcode.static', filename='vendor/font-awesome/css/font-awesome.min.css') }}" />
+{% endblock %}
+
+{% block page_content %}
+<div class="row">
+    <div class="col-md-12">
+        <div class="panel panel-default">
+            <div class="panel-heading">
+                <i class="fa fa-lock"></i> <strong>Gestion des Permissions</strong>
+            </div>
+            <div class="panel-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <h4><i class="fa fa-users"></i> Utilisateurs</h4>
+                        <div id="users-list" style="max-height: 500px; overflow-y: auto;">
+                            <p class="text-center"><i class="fa fa-spinner fa-spin"></i> Chargement...</p>
+                        </div>
+                    </div>
+                    <div class="col-md-8">
+                        <h4><i class="fa fa-key"></i> Permissions</h4>
+                        <div id="permissions-panel">
+                            <p class="text-center text-muted">Sélectionnez un utilisateur</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block page_scripts %}
+<script type="text/javascript">
+var currentUserId = null;
+var apps = [];
+
+function loadUsers() {
+    $.get('/users')
+        .done(function(resp) {
+            if (resp.success && resp.users) {
+                var html = '<div class="list-group">';
+                resp.users.forEach(function(user) {
+                    var roleClass = user.role === 'admin' ? 'danger' : 'info';
+                    html += '<a href="javascript:void(0);" class="list-group-item user-item" data-user-id="' + user.id + '">';
+                    html += '<h5>' + user.username + ' <span class="label label-' + roleClass + '">' + user.role + '</span></h5>';
+                    if (user.email) {
+                        html += '<p><small>' + user.email + '</small></p>';
+                    }
+                    html += '</a>';
+                });
+                html += '</div>';
+                $('#users-list').html(html);
+                
+                $('.user-item').on('click', function() {
+                    var userId = $(this).data('user-id');
+                    $('.user-item').removeClass('active');
+                    $(this).addClass('active');
+                    loadUserPermissions(userId);
+                });
+            }
+        });
+}
+
+function loadApps() {
+    $.get('/apps')
+        .done(function(resp) {
+            if (resp.apps) {
+                apps = resp.apps;
+            }
+        });
+}
+
+function loadUserPermissions(userId) {
+    currentUserId = userId;
+    
+    if (apps.length === 0) {
+        $('#permissions-panel').html('<div class="alert alert-info">Aucune application disponible</div>');
+        return;
+    }
+    
+    var html = '<table class="table table-bordered">';
+    html += '<thead><tr>';
+    html += '<th>Application</th><th>Lecture</th><th>Écriture</th><th>Exécution</th><th>Suppression</th>';
+    html += '</tr></thead><tbody>';
+    
+    apps.forEach(function(app) {
+        html += '<tr data-app="' + app + '">';
+        html += '<td><strong>' + app + '</strong></td>';
+        html += '<td><input type="checkbox" class="perm-check" data-perm="read"></td>';
+        html += '<td><input type="checkbox" class="perm-check" data-perm="write"></td>';
+        html += '<td><input type="checkbox" class="perm-check" data-perm="execute"></td>';
+        html += '<td><input type="checkbox" class="perm-check" data-perm="delete"></td>';
+        html += '</tr>';
+    });
+    
+    html += '</tbody></table>';
+    html += '<button class="btn btn-primary" id="save-permissions-btn"><i class="fa fa-save"></i> Sauvegarder</button>';
+    
+    $('#permissions-panel').html(html);
+    
+    // Charger les permissions existantes
+    // TODO: Implémenter la récupération des permissions
+    
+    $('#save-permissions-btn').on('click', savePermissions);
+}
+
+function savePermissions() {
+    if (!currentUserId) return;
+    
+    var permissions = [];
+    
+    $('tr[data-app]').each(function() {
+        var app = $(this).data('app');
+        var perms = {
+            app_name: app,
+            can_read: $(this).find('[data-perm="read"]').is(':checked'),
+            can_write: $(this).find('[data-perm="write"]').is(':checked'),
+            can_execute: $(this).find('[data-perm="execute"]').is(':checked'),
+            can_delete: $(this).find('[data-perm="delete"]').is(':checked')
+        };
+        permissions.push(perms);
+    });
+    
+    // TODO: Envoyer les permissions au serveur
+    alert('Permissions sauvegardées (fonctionnalité à implémenter)');
+}
+
+$(document).ready(function() {
+    loadUsers();
+    loadApps();
+});
+</script>
+{% endblock %}

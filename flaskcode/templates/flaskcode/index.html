@@ -1,0 +1,1543 @@
+{% extends 'flaskcode/_base.html' %}
+{% from 'flaskcode/_macros.html' import render_dir_tree %}
+
+{% block page_title %}{{ app_title }} - {{ dirname }}{% endblock %}
+
+{% block page_styles %}
+<link rel="stylesheet" type="text/css" href="{{ url_for('flaskcode.static', filename='vendor/font-awesome/css/font-awesome.min.css') }}" />
+<link rel="stylesheet" type="text/css" href="{{ url_for('flaskcode.static', filename='vendor/jquery-contextMenu/jquery.contextMenu.min.css') }}" />
+<link rel="stylesheet" type="text/css" href="{{ url_for('flaskcode.static', filename='vendor/treed/treed.css') }}" />
+<link rel="stylesheet" type="text/css" href="{{ url_for('flaskcode.static', filename='css/styles.css') }}" />
+<link rel="stylesheet" type="text/css" href="{{ url_for('flaskcode.static', filename='css/editor-advanced.css') }}" />
+<style>
+    .circular-chart {
+        display: block;
+        margin: 10px auto;
+        max-width: 80%;
+        max-height: 250px;
+    }
+
+    .circle-bg {
+        fill: none;
+        stroke: #eee;
+        stroke-width: 3.8;
+    }
+
+    .circle {
+        fill: none;
+        stroke-width: 2.8;
+        stroke-linecap: round;
+        animation: progress 1s ease-out forwards;
+    }
+
+    @keyframes progress {
+        0% {
+            stroke-dasharray: 0 100;
+        }
+    }
+
+    .percentage {
+        fill: #666;
+        font-family: sans-serif;
+        font-weight: bold;
+        font-size: 0.5em;
+        text-anchor: middle;
+    }
+</style>
+{% endblock %}
+
+{% block page_content %}
+<!--Modals-->
+<div id="fileNameModal" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="fileNameModalLabel">
+    <div class="modal-dialog modal-md" role="document">
+        <div class="modal-content">
+            <form id="fileNameForm" method="post">
+                <input type="hidden" id="base_url" name="base_url" value="" />
+                <input type="hidden" id="base_path_name" name="base_path_name" value="" />
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span
+                            aria-hidden="true">&times;</span></button>
+                    <h4 class="modal-title" id="fileNameModalLabel">Create New File</h4>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="form-group">
+                                <label for="new_filename" class="control-label">New File:</label>
+                                <div class="input-group">
+                                    <div class="input-group-addon"><span class="base-path-name"></span>/</div>
+                                    <input type="text" class="form-control" id="new_filename" name="new_filename"
+                                        placeholder="New File Name" required />
+                                </div>
+                                <span class="form-msg" class="help-block"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-primary" data-loading-text="Loading...">Create</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div id="folderNameModal" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="folderNameModalLabel">
+    <div class="modal-dialog modal-md" role="document">
+        <div class="modal-content">
+            <form id="folderNameForm" method="post">
+                <input type="hidden" id="folder_base_path_name" name="folder_base_path_name" value="" />
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span
+                            aria-hidden="true">&times;</span></button>
+                    <h4 class="modal-title" id="folderNameModalLabel">Create New Folder</h4>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="form-group">
+                                <label for="new_foldername" class="control-label">New Folder:</label>
+                                <div class="input-group">
+                                    <div class="input-group-addon"><span class="folder-base-path-name"></span>/</div>
+                                    <input type="text" class="form-control" id="new_foldername" name="new_foldername"
+                                        placeholder="Folder Name" required />
+                                </div>
+                                <span class="folder-form-msg" class="help-block"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-primary" data-loading-text="Loading...">Create</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div id="uploadFileModal" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="uploadFileModalLabel">
+    <div class="modal-dialog modal-md" role="document">
+        <div class="modal-content">
+            <form id="uploadFileForm" method="post" enctype="multipart/form-data">
+                <input type="hidden" id="upload_target_path" name="upload_target_path" value="" />
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span
+                            aria-hidden="true">&times;</span></button>
+                    <h4 class="modal-title" id="uploadFileModalLabel">Upload Files</h4>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="form-group">
+                                <label for="upload_files" class="control-label">Select Files:</label>
+                                <input type="file" class="form-control" id="upload_files" name="files[]" multiple
+                                    required />
+                                <p class="help-block">
+                                    <i class="fa fa-info-circle"></i> Upload to:
+                                    <code><span class="upload-target-path-name"></span></code>
+                                </p>
+                                <span class="upload-form-msg" class="help-block"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-primary" data-loading-text="Uploading...">Upload</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<!--/Modals-->
+
+<div id="page-row" class="row">
+    <div id="flaskcode-list" class="col-md-2 col-sm-3 col-xs-3">
+        <!-- <h4 style="white-space:nowrap;"><i class="fa fa-folder" aria-hidden="true"></i> {{ dirname|truncate(20) }}</h4> -->
+        <div class="list-header well well-sm mb-0">
+            <i class="fa fa-folder" aria-hidden="true"></i> {{ dirname|truncate(20) }}
+            <div class="pull-right">
+                <a href="javascript:void(0);" id="create-root-file" title="Create File" style="color: #10b981;">
+                    <i class="fa fa-file-o"></i>
+                </a>
+                <a href="javascript:void(0);" id="create-root-folder" title="Create Folder"
+                    style="color: #10b981; margin-left: 8px;">
+                    <i class="fa fa-folder-o"></i>
+                </a>
+                <a href="javascript:void(0);" id="upload-root-files" title="Upload Files"
+                    style="color: #10b981; margin-left: 8px;">
+                    <i class="fa fa-upload"></i>
+                </a>
+            </div>
+        </div>
+        <div style="padding: 5px; background: #f8f9fa; border-bottom: 1px solid #dee2e6;">
+            <button class="btn btn-xs btn-default" id="collapse-all-folders" title="Réduire tout">
+                <i class="fa fa-compress"></i>
+            </button>
+            <button class="btn btn-xs btn-default" id="expand-all-folders" title="Développer tout">
+                <i class="fa fa-expand"></i>
+            </button>
+        </div>
+        <div class="list-container">
+            {{ render_dir_tree(dtree, 'dir-tree') }}
+        </div>
+    </div>
+    <div id="flaskcode-content" class="col-md-10 col-sm-9 col-xs-9">
+        <!-- Toolbar avec onglets -->
+        <ul class="nav nav-tabs" role="tablist" style="margin-bottom: 0;">
+            <li role="presentation" class="active">
+                <a href="#editor-tab" aria-controls="editor-tab" role="tab" data-toggle="tab">
+                    <i class="fa fa-code"></i> Éditeur
+                </a>
+            </li>
+            <li role="presentation">
+                <a href="#git-tab" aria-controls="git-tab" role="tab" data-toggle="tab" id="git-tab-link">
+                    <i class="fa fa-code-fork"></i> Git
+                </a>
+            </li>
+            <li role="presentation">
+                <a href="#database-tab" aria-controls="database-tab" role="tab" data-toggle="tab"
+                    id="database-tab-link">
+                    <i class="fa fa-database"></i> Base de données
+                </a>
+            </li>
+            <li role="presentation">
+                <a href="#config-tab" aria-controls="config-tab" role="tab" data-toggle="tab">
+                    <i class="fa fa-cog"></i> Configuration
+                </a>
+            </li>
+            <li role="presentation">
+                <a href="#scripts-tab" aria-controls="scripts-tab" role="tab" data-toggle="tab" id="scripts-tab-link">
+                    <i class="fa fa-file-code-o"></i> Scripts
+                </a>
+            </li>
+        </ul>
+
+        <div class="tab-content">
+            <!-- Onglet Éditeur -->
+            <div role="tabpanel" class="tab-pane active" id="editor-tab">
+                <div id="editor-header" class="editor-header well well-sm mb-0">
+                    &nbsp;
+                    <span id="resource-info">
+                        <a href="javascript:void(0);" id="resource-close" class="text-danger" title="Close"
+                            style="display:none;"><i class="fa fa-window-close" aria-hidden="true"></i></a>
+                        <span id="resource-name" title=""></span>
+                        <i id="resource-mod" class="text-danger fa fa-asterisk" aria-hidden="true"
+                            style="display:none;"></i>
+                    </span>
+                    <!-- Lien vers l'application en cours -->
+                    <span id="app-running-link" style="display:none; margin-left: 15px;">
+                        <a href="#" target="_blank" id="app-url-link" style="color: #10b981; font-weight: bold;">
+                            <i class="fa fa-external-link"></i> <span id="app-url-text"></span>
+                        </a>
+                    </span>
+                    <span class="pull-right hidden-xs" id="header-action-group">
+                        <a href="javascript:void(0);" class="header-actions" data-action-id="save" title="Save"><span
+                                class="badge badge-primary"><i class="fa fa-save" aria-hidden="true"></i>
+                                Save</span></a>
+                        &nbsp;|&nbsp;
+                        <a href="javascript:void(0);" class="header-actions" data-action-id="reload"
+                            title="Reload"><span class="badge badge-primary"><i class="fa fa-refresh"
+                                    aria-hidden="true"></i> Reload</span></a>
+                        &nbsp;|&nbsp;
+                        <a href="javascript:void(0);" id="run-app" title="Exécuter l'application"><span
+                                class="badge badge-success"><i class="fa fa-play" aria-hidden="true"></i> Run</span></a>
+                        &nbsp;|&nbsp;
+                        <a href="javascript:void(0);" id="stop-app" title="Arrêter l'application"
+                            style="display:none;"><span class="badge badge-danger"><i class="fa fa-stop"
+                                    aria-hidden="true"></i> Stop</span></a>
+                        &nbsp;|&nbsp;
+                        <a href="javascript:void(0);" id="export-app" title="Exporter l'application"><span
+                                class="badge badge-info"><i class="fa fa-download" aria-hidden="true"></i>
+                                Export</span></a>
+                        &nbsp;|&nbsp;
+                        <a href="javascript:void(0);" id="toggle-minimap" title="Toggle Minimap"><span
+                                class="badge badge-primary"><i class="fa fa-th-list" aria-hidden="true"></i>
+                                Map</span></a>
+                        &nbsp;|&nbsp;
+                        <a href="javascript:void(0);" id="toggle-terminal" title="Terminal"><span
+                                class="badge badge-success"><i class="fa fa-terminal" aria-hidden="true"></i>
+                                Terminal</span></a>
+                        &nbsp;|&nbsp;
+                        <a href="javascript:void(0);" id="toggle-preview" title="Preview" style="display:none;"><span
+                                class="badge badge-info"><i class="fa fa-eye" aria-hidden="true"></i> Preview</span></a>
+                        &nbsp;|&nbsp;
+                        <a href="javascript:void(0);" id="toggle-security" title="Sécurité"><span
+                                class="badge badge-warning"><i class="fa fa-shield" aria-hidden="true"></i>
+                                Erreurs Sécurité</span></a>
+                        &nbsp;|&nbsp;
+                        <a href="javascript:void(0);" onclick="window.UnifiedAnalysisModal.open(); return false;" title="Configuration d'Analyse"><span
+                                class="badge badge-primary"><i class="fa fa-sliders" aria-hidden="true"></i>
+                                Config</span></a>
+                    </span>
+                </div>
+
+                <!-- Container pour éditeur et terminal côte à côte -->
+                <div id="editor-terminal-container" style="display: flex; height: calc(100vh - 200px);">
+                    <!-- Editor Widget -->
+                    <div id="editor-container"
+                        class="editor-container{% if editor_theme in ['vs', 'hc-light'] %} light-theme{% endif %}"
+                        style="flex: 1; transition: all 0.3s ease;">
+                        <div class="editor-preloader" style="display:none;">
+                            <div class="loading-center">
+                                <div class="loading-center-absolute">Requesting...</div>
+                            </div>
+                        </div>
+                        <div class="editor-notification text-center"></div>
+                        <div class="editor-body">
+                            <div class="editor-body-msg">
+                                <h2 class="text-center text-info"><i class="fa fa-code" aria-hidden="true"></i> {{
+                                    app_title }}</h2>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- /Editor Widget -->
+
+                    <!-- Terminal Panel -->
+                    <div id="terminal-panel"
+                        style="display: none; width: 0; background: #1e1e1e; border-left: 2px solid #10b981; transition: all 0.3s ease; overflow: hidden;">
+                        <div
+                            style="background: #2d2d2d; padding: 8px; border-bottom: 1px solid #444; display: flex; justify-content: space-between; align-items: center;">
+                            <strong style="color: #10b981;"><i class="fa fa-terminal"></i> Terminal</strong>
+                            <div>
+                                <button class="btn btn-xs btn-default" id="terminal-clear" style="margin-right: 5px;">
+                                    <i class="fa fa-eraser"></i> Clear
+                                </button>
+                                <button class="btn btn-xs btn-danger" id="terminal-close">
+                                    <i class="fa fa-times"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div id="terminal-output"
+                            style="height: calc(100% - 90px); overflow-y: auto; padding: 10px; font-family: 'Courier New', monospace; font-size: 13px; color: #d4d4d4;">
+                            <div class="terminal-info">Terminal prêt. Tapez vos commandes ci-dessous.</div>
+                        </div>
+                        <div style="padding: 8px; background: #252525; border-top: 1px solid #444;">
+                            <div class="input-group">
+                                <span class="input-group-addon"
+                                    style="background: #333; color: #10b981; border: none;">$</span>
+                                <input type="text" id="terminal-input" class="form-control"
+                                    placeholder="Entrez une commande..."
+                                    style="background: #1e1e1e; color: #d4d4d4; border: none;">
+                            </div>
+                        </div>
+                    </div>
+                    <!-- /Terminal Panel -->
+
+                    <!-- Preview Panel -->
+                    <div id="preview-panel"
+                        style="display: none; width: 0; background: #f5f5f5; border-left: 2px solid #3b82f6; transition: all 0.3s ease; overflow: hidden;">
+                        <div
+                            style="background: #ffffff; padding: 10px; border-bottom: 2px solid #3b82f6; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <strong style="color: #3b82f6; font-size: 14px;">
+                                    <i class="fa fa-eye"></i> Preview Application
+                                </strong>
+                                <span id="preview-url-display"
+                                    style="color: #6b7280; font-size: 12px; font-family: monospace;"></span>
+                            </div>
+                            <div>
+                                <button class="btn btn-xs btn-primary" id="preview-refresh" style="margin-right: 5px;">
+                                    <i class="fa fa-refresh"></i> Refresh
+                                </button>
+                                <button class="btn btn-xs btn-info" id="preview-open" style="margin-right: 5px;">
+                                    <i class="fa fa-external-link"></i> Ouvrir
+                                </button>
+                                <button class="btn btn-xs btn-danger" id="preview-close">
+                                    <i class="fa fa-times"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div id="preview-frame-container"
+                            style="height: calc(100% - 50px); background: white; position: relative;">
+                            <div id="preview-loading"
+                                style="display: none; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; z-index: 10;">
+                                <i class="fa fa-spinner fa-spin fa-3x" style="color: #3b82f6;"></i>
+                                <p style="margin-top: 15px; color: #6b7280;">Chargement de l'application...</p>
+                            </div>
+                            <iframe id="preview-frame"
+                                style="width: 100%; height: 100%; border: none; background: white;"></iframe>
+                        </div>
+                    </div>
+                    <!-- /Preview Panel -->
+                </div>
+            </div>
+
+            <!-- Onglet Git -->
+            <div role="tabpanel" class="tab-pane" id="git-tab">
+                <div class="panel panel-default" style="margin-top: 15px;">
+                    <div class="panel-heading">
+                        <i class="fa fa-code-fork"></i> <strong>Gestion de Versions Git</strong>
+                        <button class="btn btn-xs btn-success pull-right" id="git-init-btn">
+                            <i class="fa fa-plus"></i> Initialiser Git
+                        </button>
+                    </div>
+                    <div class="panel-body">
+                        <div id="git-not-initialized" style="display:none;">
+                            <div class="alert alert-info">
+                                <i class="fa fa-info-circle"></i> Git n'est pas encore initialisé pour cette
+                                application.
+                                <button class="btn btn-sm btn-primary" id="git-init-btn-2">
+                                    <i class="fa fa-plus"></i> Initialiser maintenant
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="git-initialized" style="display:none;">
+                            <!-- Actions Git -->
+                            <div class="btn-toolbar" style="margin-bottom: 15px;">
+                                <div class="btn-group">
+                                    <button class="btn btn-primary" id="git-status-btn">
+                                        <i class="fa fa-info-circle"></i> Statut
+                                    </button>
+                                    <button class="btn btn-success" id="git-commit-btn">
+                                        <i class="fa fa-check"></i> Commit
+                                    </button>
+                                    <button class="btn btn-info" id="git-log-btn">
+                                        <i class="fa fa-history"></i> Historique
+                                    </button>
+                                </div>
+                                <div class="btn-group">
+                                    <button class="btn btn-default" id="git-branches-btn">
+                                        <i class="fa fa-code-fork"></i> Branches
+                                    </button>
+                                    <button class="btn btn-default" id="git-diff-btn">
+                                        <i class="fa fa-exchange"></i> Diff
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Contenu Git -->
+                            <div id="git-content"
+                                style="min-height: 400px; max-height: 600px; overflow-y: auto; background: var(--color-cream-dark); border: 1px solid var(--color-gray); border-radius: 8px; padding: 15px;">
+                                <p class="text-muted text-center">
+                                    <i class="fa fa-code-fork fa-3x"></i><br><br>
+                                    Sélectionnez une action Git ci-dessus
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Onglet Base de données -->
+            <div role="tabpanel" class="tab-pane" id="database-tab">
+                <div class="panel panel-default" style="margin-top: 15px;">
+                    <div class="panel-heading">
+                        <i class="fa fa-database"></i> <strong>Gestionnaire de Base de Données</strong>
+                        <button class="btn btn-xs btn-info pull-right" id="db-refresh-btn">
+                            <i class="fa fa-refresh"></i> Actualiser
+                        </button>
+                    </div>
+                    <div class="panel-body">
+                        <div class="row">
+                            <div class="col-md-3">
+                                <h5><i class="fa fa-table"></i> Tables</h5>
+                                <div id="db-tables-list"
+                                    style="max-height: 500px; overflow-y: auto; background: white; border: 1px solid var(--color-gray); border-radius: 6px; padding: 10px;">
+                                    <p class="text-muted text-center">
+                                        <i class="fa fa-spinner fa-spin"></i> Chargement...
+                                    </p>
+                                </div>
+                                <button class="btn btn-sm btn-primary btn-block" id="db-query-btn"
+                                    style="margin-top: 10px;">
+                                    <i class="fa fa-terminal"></i> Requête SQL
+                                </button>
+                                <button class="btn btn-sm btn-info btn-block" id="db-stats-btn">
+                                    <i class="fa fa-bar-chart"></i> Statistiques
+                                </button>
+                            </div>
+                            <div class="col-md-9">
+                                <h5><i class="fa fa-list"></i> Données</h5>
+                                <div id="db-content"
+                                    style="min-height: 500px; max-height: 600px; overflow: auto; background: white; border: 1px solid var(--color-gray); border-radius: 6px; padding: 15px;">
+                                    <p class="text-muted text-center">
+                                        <i class="fa fa-database fa-3x"></i><br><br>
+                                        Sélectionnez une table pour voir les données
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Onglet Scripts -->
+            <div role="tabpanel" class="tab-pane" id="scripts-tab">
+                <div class="panel panel-default" style="margin-top: 15px;">
+                    <div class="panel-heading">
+                        <i class="fa fa-file-code-o"></i> <strong>Gestion des Scripts Python</strong>
+                        <button class="btn btn-xs btn-success pull-right" id="register-script-btn">
+                            <i class="fa fa-plus"></i> Enregistrer un Script
+                        </button>
+                    </div>
+                    <div class="panel-body">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <h5><i class="fa fa-list"></i> Scripts Enregistrés</h5>
+                                <div id="scripts-list"
+                                    style="max-height: 500px; overflow-y: auto; background: white; border: 1px solid var(--color-gray); border-radius: 6px; padding: 10px;">
+                                    <p class="text-center text-muted">
+                                        <i class="fa fa-spinner fa-spin"></i> Chargement...
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="col-md-8">
+                                <h5><i class="fa fa-info-circle"></i> Détails du Script</h5>
+                                <div id="script-details"
+                                    style="min-height: 500px; background: white; border: 1px solid var(--color-gray); border-radius: 6px; padding: 15px;">
+                                    <p class="text-center text-muted">
+                                        <i class="fa fa-file-code-o fa-3x"></i><br><br>
+                                        Sélectionnez un script pour voir les détails
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Onglet Configuration -->
+            <div role="tabpanel" class="tab-pane" id="config-tab">
+                <div class="panel panel-default" style="margin-top: 15px;">
+                    <div class="panel-heading">
+                        <i class="fa fa-cog"></i> <strong>Configuration de l'Application</strong>
+                    </div>
+                    <div class="panel-body">
+                        <form id="config-form">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label><i class="fa fa-plug"></i> Port</label>
+                                        <input type="number" class="form-control" id="config-port" name="port"
+                                            placeholder="6000">
+                                    </div>
+                                    <div class="form-group">
+                                        <label><i class="fa fa-flask"></i> Environnement</label>
+                                        <select class="form-control" id="config-environment" name="environment">
+                                            <option value="development">Development</option>
+                                            <option value="production">Production</option>
+                                            <option value="testing">Testing</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label><i class="fa fa-python"></i> Environnement Python</label>
+                                        <select class="form-control" id="config-python-env" name="python_env">
+                                            <option value="">Python système (par défaut)</option>
+                                        </select>
+                                        <p class="help-block"><small>Sélectionnez un environnement virtuel ou utilisez
+                                                Python système</small></p>
+                                    </div>
+                                    <div class="form-group">
+                                        <label><i class="fa fa-file-code-o"></i> Fichier d'exécution</label>
+                                        <input type="text" class="form-control" id="config-entry-file" name="entry_file"
+                                            placeholder="app.py ou wsgi.py">
+                                        <p class="help-block"><small>Fichier principal à exécuter (ex: app.py, run.py,
+                                                wsgi.py)</small></p>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <div class="checkbox">
+                                            <label>
+                                                <input type="checkbox" id="config-auto-start" name="auto_start">
+                                                <i class="fa fa-power-off"></i> Démarrage automatique
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label><i class="fa fa-list"></i> Requirements (un par ligne)</label>
+                                        <textarea class="form-control" id="config-requirements" name="requirements"
+                                            rows="5" placeholder="flask&#10;requests&#10;sqlalchemy"></textarea>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label><i class="fa fa-key"></i> Variables d'environnement (JSON)</label>
+                                <textarea class="form-control" id="config-env-vars" name="env_vars" rows="3"
+                                    placeholder='{"DEBUG": "1", "SECRET_KEY": "..."}'></textarea>
+                            </div>
+                            <div class="config-form-msg"></div>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fa fa-save"></i> Sauvegarder la Configuration
+                            </button>
+                            <button type="button" class="btn btn-default" id="config-load-btn">
+                                <i class="fa fa-refresh"></i> Recharger
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modales Git -->
+<div class="modal fade" id="gitCommitModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
+                <h4 class="modal-title"><i class="fa fa-check"></i> Créer un Commit</h4>
+            </div>
+            <form id="git-commit-form">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label>Message du commit</label>
+                        <textarea class="form-control" id="git-commit-message" rows="3" required
+                            placeholder="Description des modifications..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Auteur</label>
+                        <input type="text" class="form-control" id="git-commit-author"
+                            value="FlaskCode User <user@flaskcode.local>">
+                    </div>
+                    <div class="git-commit-msg"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Annuler</button>
+                    <button type="submit" class="btn btn-success">
+                        <i class="fa fa-check"></i> Créer le Commit
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="gitBranchModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
+                <h4 class="modal-title"><i class="fa fa-code-fork"></i> Créer une Branche</h4>
+            </div>
+            <form id="git-branch-form">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label>Nom de la branche</label>
+                        <input type="text" class="form-control" id="git-branch-name" required
+                            placeholder="feature/nouvelle-fonctionnalite">
+                    </div>
+                    <div class="git-branch-msg"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Annuler</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fa fa-plus"></i> Créer la Branche
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Enregistrer Script -->
+<div class="modal fade" id="registerScriptModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
+                <h4 class="modal-title"><i class="fa fa-plus"></i> Enregistrer un Script</h4>
+            </div>
+            <form id="register-script-form">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label>Nom du script</label>
+                        <input type="text" class="form-control" id="script-name" required placeholder="mon_script">
+                    </div>
+                    <div class="form-group">
+                        <label>Chemin du fichier</label>
+                        <input type="text" class="form-control" id="script-path" required
+                            placeholder="scripts/mon_script.py">
+                        <p class="help-block">Chemin relatif depuis la racine de l'application</p>
+                    </div>
+                    <div class="form-group">
+                        <label>Description</label>
+                        <textarea class="form-control" id="script-description" rows="2"
+                            placeholder="Description du script..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Version Python</label>
+                        <select class="form-control" id="script-python-version">
+                            <option value="python3">python3</option>
+                            <option value="python">python</option>
+                            <option value="python3.9">python3.9</option>
+                            <option value="python3.10">python3.10</option>
+                            <option value="python3.11">python3.11</option>
+                        </select>
+                    </div>
+                    <div class="register-script-msg"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Annuler</button>
+                    <button type="submit" class="btn btn-success">
+                        <i class="fa fa-plus"></i> Enregistrer
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Planifier Script -->
+<div class="modal fade" id="scheduleScriptModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
+                <h4 class="modal-title"><i class="fa fa-clock-o"></i> Planifier l'Exécution</h4>
+            </div>
+            <form id="schedule-script-form">
+                <input type="hidden" id="schedule-script-id">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label>Type de planification</label>
+                        <select class="form-control" id="schedule-type">
+                            <option value="interval">Intervalle (minutes)</option>
+                            <option value="daily">Quotidien (HH:MM)</option>
+                            <option value="weekly">Hebdomadaire (jour:HH:MM)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Valeur</label>
+                        <input type="text" class="form-control" id="schedule-value" required
+                            placeholder="Ex: 30 ou 14:30 ou 1:09:00">
+                        <p class="help-block" id="schedule-help">
+                            Intervalle: nombre de minutes (ex: 30)<br>
+                            Quotidien: heure au format HH:MM (ex: 14:30)<br>
+                            Hebdomadaire: jour:HH:MM où jour=0-6 (0=lundi, ex: 1:09:00 pour mardi 9h)
+                        </p>
+                    </div>
+                    <div class="schedule-script-msg"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Annuler</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fa fa-clock-o"></i> Planifier
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Requête SQL -->
+<div class="modal fade" id="sqlQueryModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
+                <h4 class="modal-title"><i class="fa fa-terminal"></i> Exécuter une Requête SQL</h4>
+            </div>
+            <form id="sql-query-form">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label>Requête SQL</label>
+                        <textarea class="form-control" id="sql-query-text" rows="5" required
+                            placeholder="SELECT * FROM users LIMIT 10"></textarea>
+                        <p class="help-block">
+                            <i class="fa fa-info-circle"></i> Exemples: SELECT, INSERT, UPDATE, DELETE, CREATE TABLE,
+                            etc.
+                        </p>
+                    </div>
+                    <div class="sql-query-msg"></div>
+                    <div id="sql-query-results" style="max-height: 400px; overflow: auto;"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Fermer</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fa fa-play"></i> Exécuter
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Analyse -->
+<div class="modal fade" id="analysisModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
+                <h4 class="modal-title" id="analysis-modal-title">Résultat de l'analyse</h4>
+            </div>
+            <div class="modal-body" id="analysis-modal-body">
+                <div class="text-center" style="padding: 40px;">
+                    <i class="fa fa-spinner fa-spin fa-3x"></i>
+                    <p style="margin-top: 20px;">Analyse en cours...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de configuration d'analyse unifié -->
+{% include 'flaskcode/_analysis_config_modal.html' %}
+
+{% endblock %}
+
+{% block page_scripts %}
+<script type="text/javascript"
+    src="{{ url_for('flaskcode.static', filename='vendor/jquery-contextMenu/jquery.contextMenu.min.js') }}"></script>
+<script type="text/javascript"
+    src="{{ url_for('flaskcode.static', filename='vendor/monaco-editor/min/vs/loader.js') }}"></script>
+<script type="text/javascript" src="{{ url_for('flaskcode.static', filename='vendor/treed/treed.js') }}"></script>
+<script type="text/javascript" src="{{ url_for('flaskcode.static', filename='js/objects.js') }}"></script>
+<script type="text/javascript">
+    // Configuration FlaskCode avec app_name
+    console.log('🔍 Debug FlaskCode:');
+    console.log('  App Name: {{ app_name }}');
+    console.log('  Resource URL: {{ url_for("flaskcode.resource_data_app", app_name=app_name, file_path="__pathname__") }}');
+
+    flaskcode.config.set('pluginsBaseUrl', "{{ url_for('flaskcode.static', filename='vendor') }}");
+    flaskcode.config.set('updateResourceBaseUrl', "{{ url_for('flaskcode.update_resource_data_app', app_name=app_name, file_path='') }}");
+    flaskcode.config.set('resourceUrlTemplate', "{{ url_for('flaskcode.resource_data_app', app_name=app_name, file_path='__pathname__') }}");
+    flaskcode.config.set('deleteResourceBaseUrl', "{{ url_for('flaskcode.delete_resource_app', app_name=app_name, file_path='') }}");
+    flaskcode.config.set('editorTheme', "{{ editor_theme }}");
+    flaskcode.config.set('appName', "{{ app_name }}");
+
+    console.log('✅ Configuration chargée:');
+    console.log('  updateResourceBaseUrl:', flaskcode.config.get('updateResourceBaseUrl'));
+    console.log('  resourceUrlTemplate:', flaskcode.config.get('resourceUrlTemplate'));
+    console.log('  deleteResourceBaseUrl:', flaskcode.config.get('deleteResourceBaseUrl'));
+</script>
+<script type="text/javascript" src="{{ url_for('flaskcode.static', filename='js/flaskcode.js') }}"></script>
+<script type="text/javascript" src="{{ url_for('flaskcode.static', filename='js/git-manager.js') }}"></script>
+<parameter name="path">flaskcode/templates/flaskcode/index.htmlt type="text/javascript" src="{{
+    url_for('flaskcode.static', filename='js/flaskcode.js') }}"></script>
+    <script type="text/javascript" src="{{ url_for('flaskcode.static', filename='js/git-manager.js') }}"></script>
+    <parameter name="newStr">
+        <script type="text/javascript" src="{{ url_for('flaskcode.static', filename='js/flaskcode.js') }}"></script>
+        <parameter name="path">flaskcode/templates/flaskcode/index.htmlript type="text/javascript" src="{{
+            url_for('flaskcode.static', filename='js/flaskcode.js') }}"></script>
+            <parameter name="path">flaskcode/templates/flaskcode/index.htmlcript type="text/javascript" src="{{
+                url_for('flaskcode.static', filename='js/flaskcode.js') }}"></script>
+                <script type="text/javascript"
+                    src="{{ url_for('flaskcode.static', filename='js/git-manager.js') }}"></script>
+                <script type="text/javascript"
+                    src="{{ url_for('flaskcode.static', filename='js/database-manager.js') }}"></script>
+                <script type="text/javascript"
+                    src="{{ url_for('flaskcode.static', filename='js/script-manager.js') }}"></script>
+                <script type="text/javascript">
+                    (function ($) {
+                        var appName = '{{ app_name }}';
+
+                        // Redimensionner l'éditeur Monaco quand on revient sur l'onglet éditeur
+                        $('a[href="#editor-tab"]').on('shown.bs.tab', function () {
+                            if (flaskcode.editorWidget.editor) {
+                                setTimeout(function () {
+                                    flaskcode.editorWidget.editor.layout();
+                                }, 100);
+                            }
+                        });
+
+                        // Initialiser Git Manager quand l'onglet est activé
+                        $('#git-tab-link').on('shown.bs.tab', function () {
+                            GitManager.init(appName);
+                        });
+
+                        // Initialiser Database Manager quand l'onglet est activé
+                        $('#database-tab-link').on('shown.bs.tab', function () {
+                            DatabaseManager.init(appName);
+                        });
+
+                        // Initialiser Script Manager quand l'onglet est activé
+                        $('#scripts-tab-link').on('shown.bs.tab', function () {
+                            ScriptManager.init(appName);
+                        });
+
+                        // Boutons Git
+                        $('#git-init-btn, #git-init-btn-2').on('click', function () {
+                            GitManager.initializeGit();
+                        });
+
+                        $('#git-status-btn').on('click', function () {
+                            GitManager.showStatus();
+                        });
+
+                        $('#git-commit-btn').on('click', function () {
+                            GitManager.showCommitModal();
+                        });
+
+                        $('#git-log-btn').on('click', function () {
+                            GitManager.showLog();
+                        });
+
+                        $('#git-branches-btn').on('click', function () {
+                            GitManager.showBranches();
+                        });
+
+                        $('#git-diff-btn').on('click', function () {
+                            GitManager.showDiff();
+                        });
+
+                        // Formulaire commit Git
+                        $('#git-commit-form').on('submit', function (e) {
+                            e.preventDefault();
+                            var message = $('#git-commit-message').val();
+                            var author = $('#git-commit-author').val();
+                            GitManager.createCommit(message, author);
+                        });
+
+                        // Formulaire branche Git
+                        $('#git-branch-form').on('submit', function (e) {
+                            e.preventDefault();
+                            var branchName = $('#git-branch-name').val();
+                            GitManager.createBranch(branchName);
+                        });
+
+                        // Boutons Base de données
+                        $('#db-refresh-btn').on('click', function () {
+                            DatabaseManager.loadTables();
+                        });
+
+                        $('#db-query-btn').on('click', function () {
+                            DatabaseManager.showQueryModal();
+                        });
+
+                        $('#db-stats-btn').on('click', function () {
+                            DatabaseManager.showStats();
+                        });
+
+                        // Formulaire requête SQL
+                        $('#sql-query-form').on('submit', function (e) {
+                            e.preventDefault();
+                            var query = $('#sql-query-text').val();
+                            DatabaseManager.executeQuery(query);
+                        });
+
+                        // Boutons Scripts
+                        $('#register-script-btn').on('click', function () {
+                            $('#registerScriptModal').modal('show');
+                        });
+
+                        // Formulaire enregistrer script
+                        $('#register-script-form').on('submit', function (e) {
+                            e.preventDefault();
+                            var scriptName = $('#script-name').val();
+                            var scriptPath = $('#script-path').val();
+                            var description = $('#script-description').val();
+                            var pythonVersion = $('#script-python-version').val();
+                            ScriptManager.registerScript(scriptName, scriptPath, description, pythonVersion);
+                        });
+
+                        // Formulaire planifier script
+                        $('#schedule-script-form').on('submit', function (e) {
+                            e.preventDefault();
+                            var scriptId = $('#schedule-script-id').val();
+                            var scheduleType = $('#schedule-type').val();
+                            var scheduleValue = $('#schedule-value').val();
+                            ScriptManager.scheduleScript(scriptId, scheduleType, scheduleValue);
+                        });
+
+                        // Configuration
+                        $('#config-load-btn').on('click', function () {
+                            loadConfig();
+                        });
+
+                        $('#config-form').on('submit', function (e) {
+                            e.preventDefault();
+                            saveConfig();
+                        });
+
+                        // Charger la configuration au chargement de l'onglet
+                        $('a[href="#config-tab"]').on('shown.bs.tab', function () {
+                            loadPythonEnvironments();
+                            loadConfig();
+                        });
+
+                        // Charger les environnements Python disponibles
+                        function loadPythonEnvironments() {
+                            $.get('/python-envs')
+                                .done(function (resp) {
+                                    if (resp.success && resp.envs) {
+                                        var $select = $('#config-python-env');
+                                        $select.find('option:not(:first)').remove(); // Garder l'option par défaut
+
+                                        resp.envs.forEach(function (env) {
+                                            $select.append(
+                                                $('<option></option>')
+                                                    .val(env.id)
+                                                    .text(env.name + ' (' + (env.python_version || 'Python') + ')')
+                                                    .data('path', env.path)
+                                            );
+                                        });
+                                    }
+                                })
+                                .fail(function () {
+                                    console.log('Impossible de charger les environnements Python');
+                                });
+                        }
+
+                        function loadConfig() {
+                            $.get('/' + appName + '/config')
+                                .done(function (resp) {
+                                    if (resp.success && resp.config) {
+                                        var config = resp.config;
+                                        $('#config-port').val(config.port || '');
+                                        $('#config-environment').val(config.environment || 'development');
+                                        $('#config-python-env').val(config.python_env || '');
+                                        $('#config-entry-file').val(config.entry_file || 'app.py');
+                                        $('#config-auto-start').prop('checked', config.auto_start || false);
+                                        $('#config-requirements').val(config.requirements || '');
+
+                                        if (config.env_vars) {
+                                            var envVars = typeof config.env_vars === 'string' ? config.env_vars : JSON.stringify(config.env_vars, null, 2);
+                                            $('#config-env-vars').val(envVars);
+                                        } else {
+                                            $('#config-env-vars').val('');
+                                        }
+                                    }
+                                })
+                                .fail(function () {
+                                    console.log('Configuration non trouvée, utilisation des valeurs par défaut');
+                                });
+                        }
+
+                        function saveConfig() {
+                            var $btn = $('#config-form button[type="submit"]');
+                            $btn.prop('disabled', true).html('<i class="fa fa-spinner fa-spin"></i> Sauvegarde...');
+
+                            var formData = {
+                                port: $('#config-port').val(),
+                                environment: $('#config-environment').val(),
+                                python_env: $('#config-python-env').val(),
+                                entry_file: $('#config-entry-file').val(),
+                                auto_start: $('#config-auto-start').is(':checked') ? 'true' : 'false',
+                                requirements: $('#config-requirements').val(),
+                                env_vars: $('#config-env-vars').val()
+                            };
+
+                            $.post('/' + appName + '/config', formData)
+                                .done(function (resp) {
+                                    if (resp.success) {
+                                        $('.config-form-msg').html('<div class="alert alert-success">' + resp.message + '</div>');
+                                        setTimeout(function () {
+                                            $('.config-form-msg').fadeOut();
+                                        }, 3000);
+                                    } else {
+                                        $('.config-form-msg').html('<div class="alert alert-danger">' + resp.message + '</div>');
+                                    }
+                                })
+                                .fail(function () {
+                                    $('.config-form-msg').html('<div class="alert alert-danger">Erreur lors de la sauvegarde</div>');
+                                })
+                                .always(function () {
+                                    $btn.prop('disabled', false).html('<i class="fa fa-save"></i> Sauvegarder la Configuration');
+                                });
+                        }
+                    })(jQuery);
+                </script>
+
+                <!-- Scripts Phase 2 - Éditeur Avancé -->
+                <script type="text/javascript"
+                    src="{{ url_for('flaskcode.static', filename='js/editor-advanced.js') }}"></script>
+                <script type="text/javascript"
+                    src="{{ url_for('flaskcode.static', filename='js/file-viewers.js') }}"></script>
+                <script type="text/javascript"
+                    src="{{ url_for('flaskcode.static', filename='js/python-autocomplete.js') }}"></script>
+                <script type="text/javascript"
+                    src="{{ url_for('flaskcode.static', filename='js/simple-analyzer.js') }}"></script>
+                <script type="text/javascript"
+                    src="{{ url_for('flaskcode.static', filename='js/app-controls.js') }}"></script>
+
+                <!-- Script d'analyse dans l'éditeur -->
+                <script type="text/javascript">
+                    (function ($) {
+                        'use strict';
+
+                        // Gestionnaires pour les boutons d'analyse
+                        $('#toggle-errors').on('click', function (e) {
+                            e.preventDefault();
+                            analyzeProjectComplete('errors');
+                        });
+
+                        $('#toggle-security').on('click', function (e) {
+                            e.preventDefault();
+                            analyzeProjectComplete('security');
+                        });
+
+                        function analyzeProjectComplete(type) {
+                            var appName = '{{ app_name }}';
+
+                            // Afficher la modale avec spinner
+                            $('#analysis-modal-title').html('<i class="fa fa-spinner fa-spin"></i> Analyse complète du projet en cours...');
+                            $('#analysis-modal-body').html('<div class="text-center" style="padding: 40px;"><i class="fa fa-spinner fa-spin fa-3x"></i><p style="margin-top: 20px;">Analyse de tous les fichiers Python du projet...</p></div>');
+                            $('#analysisModal').modal('show');
+
+                            // Appel API pour analyser tout le projet
+                            $.post('/' + appName + '/analyze-project')
+                                .done(function (data) {
+                                    if (!data.success) {
+                                        $('#analysis-modal-title').html('<i class="fa fa-exclamation-triangle"></i> Erreur');
+                                        $('#analysis-modal-body').html('<div class="alert alert-danger"><i class="fa fa-exclamation-triangle"></i> <strong>Erreur:</strong> ' + escapeHtml(data.message || 'Erreur lors de l\'analyse') + '</div>');
+                                        return;
+                                    }
+
+                                    // Titre unifié
+                                    $('#analysis-modal-title').html('<i class="fa fa-heartbeat"></i> Santé du Projet');
+
+                                    var summary = data.summary || {};
+                                    var score = summary.deployability_score !== undefined ? summary.deployability_score : 100;
+                                    var compliance = summary.compliance || {};
+
+                                    var html = '';
+
+                                    // --- Dashboard Header (Score & Compliance) ---
+                                    html += '<div class="row" style="margin-bottom: 30px; background: #f8f9fa; padding: 20px; border-radius: 8px; border: 1px solid #e9ecef;">';
+
+                                    // Score Gauge
+                                    var scoreColor = score >= 80 ? '#10b981' : (score >= 50 ? '#f59e0b' : '#ef4444');
+                                    html += '<div class="col-md-4 text-center" style="border-right: 1px solid #dee2e6;">';
+                                    html += '<div style="position: relative; width: 120px; height: 120px; margin: 0 auto;">';
+                                    html += '<svg viewBox="0 0 36 36" class="circular-chart" style="display: block; max-width: 100%; max-height: 100%;">';
+                                    html += '<path class="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#eee" stroke-width="3.8" />';
+                                    html += '<path class="circle" stroke-dasharray="' + score + ', 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="' + scoreColor + '" stroke-width="3.8" stroke-linecap="round" />';
+                                    html += '<text x="18" y="20.35" class="percentage" text-anchor="middle" dy=".3em" style="font-family: sans-serif; font-weight: bold; font-size: 0.5em; fill: #333;">' + score + '%</text>';
+                                    html += '</svg>';
+                                    html += '</div>';
+                                    html += '<div style="margin-top: 10px; font-weight: bold; color: #6c757d;">SCORE DE DÉPLOYABILITÉ</div>';
+                                    html += '</div>';
+
+                                    // Compliance Badges
+                                    html += '<div class="col-md-4" style="border-right: 1px solid #dee2e6; padding-left: 30px;">';
+                                    html += '<h5 style="margin-bottom: 20px; font-weight: bold;">Conformité & Standards</h5>';
+
+                                    function renderBadge(label, passed) {
+                                        var icon = passed ? 'fa-check-circle' : 'fa-times-circle';
+                                        var color = passed ? '#10b981' : '#ef4444';
+                                        var bg = passed ? '#d1fae5' : '#fee2e2';
+                                        return '<div style="margin-bottom: 10px; display: flex; align-items: center;">' +
+                                            '<span style="font-size: 18px; color: ' + color + '; margin-right: 10px;"><i class="fa ' + icon + '"></i></span>' +
+                                            '<span style="background: ' + bg + '; color: ' + color + '; padding: 4px 10px; border-radius: 20px; font-weight: bold; font-size: 12px;">' + label + '</span>' +
+                                            '</div>';
+                                    }
+
+                                    html += renderBadge('PCI-DSS (Sécurité)', compliance.pcidss);
+                                    html += renderBadge('PEP8 (Qualité Code)', compliance.pep8);
+                                    html += renderBadge('Baseline Sécurité', compliance.security_baseline);
+                                    html += '</div>';
+
+                                    // Quick Stats
+                                    html += '<div class="col-md-4" style="padding-left: 30px;">';
+                                    html += '<h5 style="margin-bottom: 20px; font-weight: bold;">Résumé des Problèmes</h5>';
+                                    html += '<div style="display: flex; justify-content: space-between; margin-bottom: 10px;"><span><i class="fa fa-bug" style="color: #dc3545;"></i> Erreurs:</span> <strong>' + (data.total_errors || 0) + '</strong></div>';
+                                    html += '<div style="display: flex; justify-content: space-between; margin-bottom: 10px;"><span><i class="fa fa-exclamation-triangle" style="color: #ffc107;"></i> Avertissements:</span> <strong>' + (data.total_warnings || 0) + '</strong></div>';
+                                    html += '<div style="display: flex; justify-content: space-between; margin-bottom: 10px;"><span><i class="fa fa-shield" style="color: #dc2626;"></i> Sécurité Critique:</span> <strong>' + (summary.security_severity ? summary.security_severity.critical : 0) + '</strong></div>';
+                                    html += '<div style="display: flex; justify-content: space-between;"><span><i class="fa fa-shield" style="color: #f59e0b;"></i> Sécurité Élevée:</span> <strong>' + (summary.security_severity ? summary.security_severity.high : 0) + '</strong></div>';
+                                    html += '</div>';
+
+                                    html += '</div>'; // End Header
+
+                                    // --- Tabs ---
+                                    html += '<ul class="nav nav-tabs" role="tablist">';
+                                    html += '<li role="presentation" class="active"><a href="#tab-overview" aria-controls="tab-overview" role="tab" data-toggle="tab"><i class="fa fa-list"></i> Vue d\'ensemble</a></li>';
+                                    html += '<li role="presentation"><a href="#tab-details" aria-controls="tab-details" role="tab" data-toggle="tab"><i class="fa fa-code"></i> Détails Techniques</a></li>';
+                                    html += '</ul>';
+
+                                    html += '<div class="tab-content" style="margin-top: 20px;">';
+
+                                    // --- Tab: Overview (File Breakdown) ---
+                                    html += '<div role="tabpanel" class="tab-pane active" id="tab-overview">';
+
+                                    if (data.files && data.files.length > 0) {
+                                        // Trier les fichiers par nombre de problèmes (descendant)
+                                        data.files.sort(function (a, b) {
+                                            var scoreA = (a.error_count * 10) + (a.security_count * 5) + a.warning_count;
+                                            var scoreB = (b.error_count * 10) + (b.security_count * 5) + b.warning_count;
+                                            return scoreB - scoreA;
+                                        });
+
+                                        data.files.forEach(function (file) {
+                                            var hasIssues = file.error_count > 0 || file.warning_count > 0 || file.security_count > 0;
+                                            if (!hasIssues) return;
+
+                                            html += '<div class="panel panel-default">';
+                                            html += '<div class="panel-heading" role="button" data-toggle="collapse" href="#collapse-' + file.file.replace(/[^a-zA-Z0-9]/g, '') + '" aria-expanded="false" style="display: flex; justify-content: space-between; align-items: center;">';
+                                            html += '<span><i class="fa fa-file-code-o"></i> <strong>' + escapeHtml(file.file) + '</strong></span>';
+                                            html += '<div>';
+                                            if (file.error_count > 0) html += '<span class="badge" style="background: #dc3545; margin-left: 5px;" title="Erreurs"><i class="fa fa-bug"></i> ' + file.error_count + '</span>';
+                                            if (file.security_count > 0) html += '<span class="badge" style="background: #dc2626; margin-left: 5px;" title="Sécurité"><i class="fa fa-shield"></i> ' + file.security_count + '</span>';
+                                            if (file.warning_count > 0) html += '<span class="badge" style="background: #ffc107; margin-left: 5px; color: #333;" title="Avertissements"><i class="fa fa-exclamation-triangle"></i> ' + file.warning_count + '</span>';
+                                            html += '</div>';
+                                            html += '</div>';
+
+                                            html += '<div id="collapse-' + file.file.replace(/[^a-zA-Z0-9]/g, '') + '" class="panel-collapse collapse">';
+                                            html += '<div class="panel-body" style="padding: 0;">';
+
+                                            // Errors
+                                            (file.errors || []).forEach(function (err) {
+                                                html += '<div style="padding: 15px; margin: 10px 0; border-radius: 8px; background: #fef2f2; border-left: 5px solid #dc3545; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">';
+                                                html += '<div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 10px;">';
+                                                html += '<div style="flex: 1;">';
+                                                html += '<div style="color: #dc3545; font-weight: bold; font-size: 1.1em;"><i class="fa fa-bug"></i> 🔴 ' + escapeHtml(err.message) + '</div>';
+                                                html += '<div class="text-muted small" style="margin-top: 5px;"><i class="fa fa-map-marker"></i> Ligne ' + err.line;
+                                                if (err.category) html += ' | <i class="fa fa-tag"></i> ' + escapeHtml(err.category);
+                                                html += '</div>';
+                                                html += '</div>';
+                                                html += '<span style="padding: 5px 12px; border-radius: 15px; background: #dc3545; color: white; font-size: 0.85em; font-weight: 600;">ERROR</span>';
+                                                html += '</div>';
+                                                
+                                                // Description détaillée si disponible
+                                                if (err.description) {
+                                                    html += '<div style="margin: 10px 0; padding: 10px; background: white; border-radius: 5px; border: 1px solid #e5e7eb;">';
+                                                    html += '<div style="font-weight: 600; color: #374151; margin-bottom: 5px;"><i class="fa fa-info-circle"></i> Description</div>';
+                                                    html += '<div style="color: #6b7280; font-size: 0.95em;">' + escapeHtml(err.description) + '</div>';
+                                                    html += '</div>';
+                                                }
+                                                
+                                                // Recommandation / Correction
+                                                if (err.recommendation) {
+                                                    html += '<div style="margin-top: 10px; padding: 12px; background: #ecfdf5; border-radius: 5px; border-left: 3px solid #10b981;">';
+                                                    html += '<div style="font-weight: 600; color: #10b981; margin-bottom: 5px;"><i class="fa fa-lightbulb-o"></i> 💡 Correction Recommandée</div>';
+                                                    html += '<div style="color: #065f46; font-size: 0.95em;">' + escapeHtml(err.recommendation) + '</div>';
+                                                    html += '</div>';
+                                                }
+                                                
+                                                // Tags supplémentaires
+                                                if (err.rule_id || err.standard || err.source) {
+                                                    html += '<div style="margin-top: 10px; display: flex; flex-wrap: wrap; gap: 5px;">';
+                                                    if (err.rule_id) html += '<span style="padding: 3px 10px; background: #fee2e2; color: #991b1b; border-radius: 12px; font-size: 0.85em;"><i class="fa fa-code"></i> ' + escapeHtml(err.rule_id) + '</span>';
+                                                    if (err.standard) html += '<span style="padding: 3px 10px; background: #fef3c7; color: #92400e; border-radius: 12px; font-size: 0.85em;"><i class="fa fa-bookmark"></i> ' + escapeHtml(err.standard) + '</span>';
+                                                    if (err.source) html += '<span style="padding: 3px 10px; background: #e0e7ff; color: #3730a3; border-radius: 12px; font-size: 0.85em;"><i class="fa fa-book"></i> ' + escapeHtml(err.source) + '</span>';
+                                                    html += '</div>';
+                                                }
+                                                
+                                                html += '</div>';
+                                            });
+
+                                            // Security
+                                            (file.security_issues || []).forEach(function (issue) {
+                                                var color = issue.severity === 'critical' ? '#dc2626' : (issue.severity === 'high' ? '#f59e0b' : (issue.severity === 'medium' ? '#3b82f6' : (issue.severity === 'low' ? '#10b981' : '#6b7280')));
+                                                var emoji = issue.severity === 'critical' ? '🔴' : (issue.severity === 'high' ? '🟠' : (issue.severity === 'medium' ? '🟡' : (issue.severity === 'low' ? '🟢' : '🔵')));
+                                                
+                                                html += '<div style="padding: 15px; margin: 10px 0; border-radius: 8px; background: #f9fafb; border-left: 5px solid ' + color + '; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">';
+                                                
+                                                // En-tête avec sévérité
+                                                html += '<div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 10px;">';
+                                                html += '<div style="flex: 1;">';
+                                                html += '<div style="color: ' + color + '; font-weight: bold; font-size: 1.1em;"><i class="fa fa-shield"></i> ' + emoji + ' ' + escapeHtml(issue.message) + '</div>';
+                                                html += '<div class="text-muted small" style="margin-top: 5px;">';
+                                                html += '<i class="fa fa-map-marker"></i> Ligne ' + issue.line;
+                                                if (issue.category) html += ' | <i class="fa fa-tag"></i> ' + escapeHtml(issue.category);
+                                                if (issue.rule_id) html += ' | <code>' + escapeHtml(issue.rule_id) + '</code>';
+                                                html += '</div>';
+                                                html += '</div>';
+                                                html += '<span style="padding: 5px 12px; border-radius: 15px; background: ' + color + '; color: white; font-size: 0.85em; font-weight: 600; text-transform: uppercase;">' + issue.severity + '</span>';
+                                                html += '</div>';
+                                                
+                                                // Description détaillée si disponible
+                                                if (issue.description) {
+                                                    html += '<div style="margin: 10px 0; padding: 10px; background: white; border-radius: 5px; border: 1px solid #e5e7eb;">';
+                                                    html += '<div style="font-weight: 600; color: #374151; margin-bottom: 5px;"><i class="fa fa-info-circle"></i> Description</div>';
+                                                    html += '<div style="color: #6b7280; font-size: 0.95em;">' + escapeHtml(issue.description) + '</div>';
+                                                    html += '</div>';
+                                                }
+                                                
+                                                // Recommandation / Correction
+                                                if (issue.recommendation) {
+                                                    html += '<div style="margin-top: 10px; padding: 12px; background: #ecfdf5; border-radius: 5px; border-left: 3px solid #10b981;">';
+                                                    html += '<div style="font-weight: 600; color: #10b981; margin-bottom: 5px;"><i class="fa fa-lightbulb-o"></i> 💡 Correction Recommandée</div>';
+                                                    html += '<div style="color: #065f46; font-size: 0.95em;">' + escapeHtml(issue.recommendation) + '</div>';
+                                                    html += '</div>';
+                                                }
+                                                
+                                                // Tags supplémentaires
+                                                if (issue.cwe || issue.owasp || issue.standard) {
+                                                    html += '<div style="margin-top: 10px; display: flex; flex-wrap: wrap; gap: 5px;">';
+                                                    if (issue.cwe) html += '<span style="padding: 3px 10px; background: #fee2e2; color: #991b1b; border-radius: 12px; font-size: 0.85em;"><i class="fa fa-shield"></i> ' + escapeHtml(issue.cwe) + '</span>';
+                                                    if (issue.owasp) html += '<span style="padding: 3px 10px; background: #dbeafe; color: #1e40af; border-radius: 12px; font-size: 0.85em;"><i class="fa fa-shield"></i> ' + escapeHtml(issue.owasp) + '</span>';
+                                                    if (issue.standard) html += '<span style="padding: 3px 10px; background: #fef3c7; color: #92400e; border-radius: 12px; font-size: 0.85em;"><i class="fa fa-bookmark"></i> ' + escapeHtml(issue.standard) + '</span>';
+                                                    html += '</div>';
+                                                }
+                                                
+                                                html += '</div>';
+                                            });
+
+                                            // Warnings
+                                            (file.warnings || []).forEach(function (warn) {
+                                                html += '<div style="padding: 15px; margin: 10px 0; border-radius: 8px; background: #fffbeb; border-left: 5px solid #ffc107; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">';
+                                                html += '<div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 10px;">';
+                                                html += '<div style="flex: 1;">';
+                                                html += '<div style="color: #f59e0b; font-weight: bold; font-size: 1.1em;"><i class="fa fa-exclamation-triangle"></i> 🟡 ' + escapeHtml(warn.message) + '</div>';
+                                                html += '<div class="text-muted small" style="margin-top: 5px;"><i class="fa fa-map-marker"></i> Ligne ' + warn.line;
+                                                if (warn.category) html += ' | <i class="fa fa-tag"></i> ' + escapeHtml(warn.category);
+                                                html += '</div>';
+                                                html += '</div>';
+                                                html += '<span style="padding: 5px 12px; border-radius: 15px; background: #ffc107; color: #333; font-size: 0.85em; font-weight: 600;">WARNING</span>';
+                                                html += '</div>';
+                                                
+                                                // Description détaillée si disponible
+                                                if (warn.description) {
+                                                    html += '<div style="margin: 10px 0; padding: 10px; background: white; border-radius: 5px; border: 1px solid #e5e7eb;">';
+                                                    html += '<div style="font-weight: 600; color: #374151; margin-bottom: 5px;"><i class="fa fa-info-circle"></i> Description</div>';
+                                                    html += '<div style="color: #6b7280; font-size: 0.95em;">' + escapeHtml(warn.description) + '</div>';
+                                                    html += '</div>';
+                                                }
+                                                
+                                                // Recommandation / Correction
+                                                if (warn.recommendation) {
+                                                    html += '<div style="margin-top: 10px; padding: 12px; background: #ecfdf5; border-radius: 5px; border-left: 3px solid #10b981;">';
+                                                    html += '<div style="font-weight: 600; color: #10b981; margin-bottom: 5px;"><i class="fa fa-lightbulb-o"></i> 💡 Correction Recommandée</div>';
+                                                    html += '<div style="color: #065f46; font-size: 0.95em;">' + escapeHtml(warn.recommendation) + '</div>';
+                                                    html += '</div>';
+                                                }
+                                                
+                                                // Tags supplémentaires
+                                                if (warn.rule_id || warn.standard || warn.source) {
+                                                    html += '<div style="margin-top: 10px; display: flex; flex-wrap: wrap; gap: 5px;">';
+                                                    if (warn.rule_id) html += '<span style="padding: 3px 10px; background: #fef3c7; color: #92400e; border-radius: 12px; font-size: 0.85em;"><i class="fa fa-code"></i> ' + escapeHtml(warn.rule_id) + '</span>';
+                                                    if (warn.standard) html += '<span style="padding: 3px 10px; background: #fef3c7; color: #92400e; border-radius: 12px; font-size: 0.85em;"><i class="fa fa-bookmark"></i> ' + escapeHtml(warn.standard) + '</span>';
+                                                    if (warn.source) html += '<span style="padding: 3px 10px; background: #e0e7ff; color: #3730a3; border-radius: 12px; font-size: 0.85em;"><i class="fa fa-book"></i> ' + escapeHtml(warn.source) + '</span>';
+                                                    html += '</div>';
+                                                }
+                                                
+                                                html += '</div>';
+                                            });
+
+                                            html += '</div></div></div>';
+                                        });
+                                    } else {
+                                        html += '<div class="alert alert-success"><i class="fa fa-check-circle"></i> Aucun fichier analysé ou aucun problème trouvé.</div>';
+                                    }
+                                    html += '</div>'; // End Tab Overview
+
+                                    // --- Tab: Details (Raw Lists) ---
+                                    html += '<div role="tabpanel" class="tab-pane" id="tab-details">';
+                                    html += '<div class="alert alert-info"><i class="fa fa-info-circle"></i> Cette vue liste tous les problèmes à plat pour une exportation ou une recherche facile.</div>';
+
+                                    // Unified list
+                                    var allIssues = [];
+                                    (data.errors || []).forEach(function (e) { e._type = 'error'; allIssues.push(e); });
+                                    (data.security_issues || []).forEach(function (e) { e._type = 'security'; allIssues.push(e); });
+                                    (data.warnings || []).forEach(function (e) { e._type = 'warning'; allIssues.push(e); });
+
+                                    if (allIssues.length > 0) {
+                                        html += '<table class="table table-striped table-hover">';
+                                        html += '<thead><tr><th>Type</th><th>Fichier</th><th>Ligne</th><th>Message</th></tr></thead><tbody>';
+
+                                        allIssues.forEach(function (issue) {
+                                            var badge = '';
+                                            if (issue._type === 'error') badge = '<span class="label label-danger">Erreur</span>';
+                                            else if (issue._type === 'warning') badge = '<span class="label label-warning">Warning</span>';
+                                            else badge = '<span class="label label-primary">Sécurité (' + (issue.severity || 'low') + ')</span>';
+
+                                            html += '<tr>';
+                                            html += '<td>' + badge + '</td>';
+                                            html += '<td><code>' + escapeHtml(issue.file || '') + '</code></td>';
+                                            html += '<td>' + (issue.line || '-') + '</td>';
+                                            html += '<td>' + escapeHtml(issue.message || '') + '</td>';
+                                            html += '</tr>';
+                                        });
+
+                                        html += '</tbody></table>';
+                                    } else {
+                                        html += '<p class="text-center text-success">Aucun problème à signaler.</p>';
+                                    }
+
+                                    html += '</div>'; // End Tab Details
+
+                                    html += '</div>'; // End Tab Content
+
+                                    $('#analysis-modal-body').html(html);
+                                })
+                                .fail(function () {
+                                    $('#analysis-modal-title').html('<i class="fa fa-exclamation-triangle"></i> Erreur');
+                                    $('#analysis-modal-body').html('<div class="alert alert-danger"><i class="fa fa-exclamation-triangle"></i> Erreur de communication avec le serveur</div>');
+                                });
+                        }
+
+                        function escapeHtml(text) {
+                            var div = document.createElement('div');
+                            div.textContent = text;
+                            return div.innerHTML;
+                        }
+                    })(jQuery);
+                </script>
+
+                <!-- Script de gestion de l'application -->
+                <script type="text/javascript">
+                    (function ($) {
+                        'use strict';
+
+                        var appName = '{{ app_name }}';
+                        var appRunning = false;
+                        var appPort = null;
+
+                        // Vérifier le statut de l'application au chargement
+                        function checkAppStatus() {
+                            $.get('/apps')
+                                .done(function (resp) {
+                                    if (resp.apps && resp.apps.indexOf(appName) !== -1) {
+                                        // L'application existe, vérifier si elle tourne
+                                        updateAppStatus();
+                                    }
+                                });
+                        }
+
+                        function updateAppStatus() {
+                            $.get('/apps')
+                                .done(function (resp) {
+                                    // Vérifier le statut via le panneau de contrôle
+                                    // Pour simplifier, on vérifie juste si l'app existe
+                                    // Le statut réel sera mis à jour après start/stop
+                                });
+                        }
+
+                        // Exécuter l'application
+                        $('#run-app').on('click', function (e) {
+                            e.preventDefault();
+
+                            if (appRunning) {
+                                alert('L\'application est déjà en cours d\'exécution');
+                                return;
+                            }
+
+                            var $btn = $(this);
+                            $btn.find('.badge').html('<i class="fa fa-spinner fa-spin"></i> Démarrage...');
+
+                            $.post('/apps/' + appName + '/start', {
+                                port: 6000
+                            })
+                                .done(function (resp) {
+                                    if (resp.success) {
+                                        appRunning = true;
+                                        appPort = resp.port;
+
+                                        // Mettre à jour l'interface
+                                        $btn.hide();
+                                        $('#stop-app').show();
+
+                                        // Afficher un message de succès
+                                        var message = '<div class="alert alert-success" style="position: fixed; top: 70px; right: 20px; z-index: 9999; box-shadow: 0 4px 12px rgba(0,0,0,0.15);">';
+                                        message += '<i class="fa fa-check-circle"></i> <strong>Application démarrée !</strong><br>';
+                                        message += 'Port: <a href="/' + appName + '/app/" target="_blank" style="color: #155724; text-decoration: underline;">' + appPort + '</a>';
+                                        message += '</div>';
+                                        $('body').append(message);
+                                        setTimeout(function () {
+                                            $('.alert-success').fadeOut(function () { $(this).remove(); });
+                                        }, 5000);
+                                    } else {
+                                        alert('Erreur: ' + resp.message);
+                                    }
+                                })
+                                .fail(function () {
+                                    alert('Erreur de communication avec le serveur');
+                                })
+                                .always(function () {
+                                    $btn.find('.badge').html('<i class="fa fa-play"></i> Run');
+                                });
+                        });
+
+                        // Arrêter l'application
+                        $('#stop-app').on('click', function (e) {
+                            e.preventDefault();
+
+                            if (!appRunning) {
+                                alert('L\'application n\'est pas en cours d\'exécution');
+                                return;
+                            }
+
+                            var $btn = $(this);
+                            $btn.find('.badge').html('<i class="fa fa-spinner fa-spin"></i> Arrêt...');
+
+                            $.post('/apps/' + appName + '/stop')
+                                .done(function (resp) {
+                                    if (resp.success) {
+                                        appRunning = false;
+                                        appPort = null;
+
+                                        // Mettre à jour l'interface
+                                        $btn.hide();
+                                        $('#run-app').show();
+
+                                        // Afficher un message
+                                        var message = '<div class="alert alert-info" style="position: fixed; top: 70px; right: 20px; z-index: 9999; box-shadow: 0 4px 12px rgba(0,0,0,0.15);">';
+                                        message += '<i class="fa fa-info-circle"></i> Application arrêtée';
+                                        message += '</div>';
+                                        $('body').append(message);
+                                        setTimeout(function () {
+                                            $('.alert-info').fadeOut(function () { $(this).remove(); });
+                                        }, 3000);
+                                    } else {
+                                        alert('Erreur: ' + resp.message);
+                                    }
+                                })
+                                .fail(function () {
+                                    alert('Erreur de communication avec le serveur');
+                                })
+                                .always(function () {
+                                    $btn.find('.badge').html('<i class="fa fa-stop"></i> Stop');
+                                });
+                        });
+
+                        // Exporter l'application
+                        $('#export-app').on('click', function (e) {
+                            e.preventDefault();
+
+                            var $btn = $(this);
+                            $btn.find('.badge').html('<i class="fa fa-spinner fa-spin"></i> Export...');
+
+                            // Télécharger le fichier ZIP
+                            window.location.href = '/apps/' + appName + '/export';
+
+                            setTimeout(function () {
+                                $btn.find('.badge').html('<i class="fa fa-download"></i> Export');
+
+                                // Afficher un message
+                                var message = '<div class="alert alert-success" style="position: fixed; top: 70px; right: 20px; z-index: 9999; box-shadow: 0 4px 12px rgba(0,0,0,0.15);">';
+                                message += '<i class="fa fa-check-circle"></i> Export en cours...';
+                                message += '</div>';
+                                $('body').append(message);
+                                setTimeout(function () {
+                                    $('.alert-success').fadeOut(function () { $(this).remove(); });
+                                }, 3000);
+                            }, 1000);
+                        });
+
+                        // Vérifier le statut au chargement
+                        $(document).ready(function () {
+                            checkAppStatus();
+                        });
+
+                    })(jQuery);
+                </script>
+
+                <script type="text/javascript">
+                    // Initialiser l'analyseur simple
+                    $(function () {
+                        var appName = '{{ app_name }}';
+
+                        // Initialiser l'analyseur
+                        simpleAnalyzer.init(appName);
+                        console.log('✅ Analyseur simple initialisé pour:', appName);
+
+                        // Initialiser l'autocomplétion Python quand l'éditeur est prêt
+                        var checkEditor = setInterval(function () {
+                            if (flaskcode.editorWidget && flaskcode.editorWidget.editor) {
+                                clearInterval(checkEditor);
+                                pythonAutocomplete.init(flaskcode.editorWidget.editor);
+                                console.log('✅ Autocomplétion Python activée');
+                            }
+                        }, 500);
+                    });
+                </script>
+
+                <script src="{{ url_for('flaskcode.static', filename='js/security-stats-panel.js') }}"></script>
+                
+                <!-- Configuration d'analyse unifiée -->
+                <script src="{{ url_for('flaskcode.static', filename='js/unified-analysis-config.js') }}"></script>
+                <script src="{{ url_for('flaskcode.static', filename='js/unified-analysis-modal.js') }}"></script>
+                
+                <script>
+                    // Initialiser le panneau de statistiques de sécurité
+                    $(function () {
+                        window.APP_NAME = '{{ app_name }}';
+                        console.log('✅ Panneau de sécurité initialisé pour:', window.APP_NAME);
+                    });
+                </script>
+                {% endblock %}

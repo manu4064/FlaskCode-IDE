@@ -1,0 +1,511 @@
+<!-- Modal Configurateur d'Analyse Unifié -->
+<div class="modal fade" id="unifiedAnalysisConfigModal" tabindex="-1">
+    <div class="modal-dialog modal-xl" style="width: 95%; max-width: 1400px;">
+        <div class="modal-content">
+            <div class="modal-header" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+                <button type="button" class="close" data-dismiss="modal" style="color: white; opacity: 1;">&times;</button>
+                <h4 class="modal-title">
+                    <i class="fa fa-sliders"></i> Configuration d'Analyse Complète
+                </h4>
+                <p style="margin: 5px 0 0 0; font-size: 13px; opacity: 0.9;">
+                    Sécurité • Erreurs • Qualité de Code
+                </p>
+            </div>
+            <div class="modal-body" style="max-height: 75vh; overflow-y: auto;">
+                <!-- Tabs de configuration -->
+                <ul class="nav nav-tabs" role="tablist" id="unified-config-tabs">
+                    <li role="presentation" class="active">
+                        <a href="#unified-security" aria-controls="unified-security" role="tab" data-toggle="tab">
+                            <i class="fa fa-shield"></i> Sécurité
+                        </a>
+                    </li>
+                    <li role="presentation">
+                        <a href="#unified-errors" aria-controls="unified-errors" role="tab" data-toggle="tab">
+                            <i class="fa fa-exclamation-triangle"></i> Erreurs
+                        </a>
+                    </li>
+                    <li role="presentation">
+                        <a href="#unified-quality" aria-controls="unified-quality" role="tab" data-toggle="tab">
+                            <i class="fa fa-check-circle"></i> Qualité
+                        </a>
+                    </li>
+                    <li role="presentation">
+                        <a href="#unified-options" aria-controls="unified-options" role="tab" data-toggle="tab">
+                            <i class="fa fa-cog"></i> Options
+                        </a>
+                    </li>
+                    <li role="presentation">
+                        <a href="#unified-presets" aria-controls="unified-presets" role="tab" data-toggle="tab">
+                            <i class="fa fa-bookmark"></i> Profils
+                        </a>
+                    </li>
+                </ul>
+
+                <div class="tab-content" style="margin-top: 20px;">
+                    <!-- Tab: Sécurité -->
+                    <div role="tabpanel" class="tab-pane active" id="unified-security">
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="checkbox">
+                                    <label>
+                                        <input type="checkbox" id="security-enabled" checked>
+                                        <strong>Activer l'analyse de sécurité</strong>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row" style="margin-top: 15px;">
+                            <div class="col-md-4">
+                                <div class="panel panel-default">
+                                    <div class="panel-heading">
+                                        <h5><i class="fa fa-exclamation-triangle"></i> Sévérité</h5>
+                                    </div>
+                                    <div class="panel-body">
+                                        <div class="checkbox">
+                                            <label>
+                                                <input type="checkbox" class="security-severity" data-severity="critical" checked>
+                                                <span class="severity-badge severity-critical">CRITICAL</span>
+                                            </label>
+                                        </div>
+                                        <div class="checkbox">
+                                            <label>
+                                                <input type="checkbox" class="security-severity" data-severity="high" checked>
+                                                <span class="severity-badge severity-high">HIGH</span>
+                                            </label>
+                                        </div>
+                                        <div class="checkbox">
+                                            <label>
+                                                <input type="checkbox" class="security-severity" data-severity="medium" checked>
+                                                <span class="severity-badge severity-medium">MEDIUM</span>
+                                            </label>
+                                        </div>
+                                        <div class="checkbox">
+                                            <label>
+                                                <input type="checkbox" class="security-severity" data-severity="low">
+                                                <span class="severity-badge severity-low">LOW</span>
+                                            </label>
+                                        </div>
+                                        <div class="checkbox">
+                                            <label>
+                                                <input type="checkbox" class="security-severity" data-severity="info">
+                                                <span class="severity-badge severity-info">INFO</span>
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="panel panel-default">
+                                    <div class="panel-heading">
+                                        <h5><i class="fa fa-tags"></i> Catégories</h5>
+                                    </div>
+                                    <div class="panel-body">
+                                        <div class="checkbox">
+                                            <label>
+                                                <input type="checkbox" class="security-category" data-category="injection" checked>
+                                                Injection
+                                            </label>
+                                        </div>
+                                        <div class="checkbox">
+                                            <label>
+                                                <input type="checkbox" class="security-category" data-category="authentication" checked>
+                                                Authentification
+                                            </label>
+                                        </div>
+                                        <div class="checkbox">
+                                            <label>
+                                                <input type="checkbox" class="security-category" data-category="cryptography" checked>
+                                                Cryptographie
+                                            </label>
+                                        </div>
+                                        <div class="checkbox">
+                                            <label>
+                                                <input type="checkbox" class="security-category" data-category="xss" checked>
+                                                XSS
+                                            </label>
+                                        </div>
+                                        <div class="checkbox">
+                                            <label>
+                                                <input type="checkbox" class="security-category" data-category="access-control" checked>
+                                                Contrôle d'Accès
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="panel panel-default">
+                                    <div class="panel-heading">
+                                        <h5><i class="fa fa-bookmark"></i> Standards</h5>
+                                    </div>
+                                    <div class="panel-body">
+                                        <div class="checkbox">
+                                            <label>
+                                                <input type="checkbox" class="security-standard" data-standard="owasp" checked>
+                                                OWASP Top 10
+                                            </label>
+                                        </div>
+                                        <div class="checkbox">
+                                            <label>
+                                                <input type="checkbox" class="security-standard" data-standard="sans" checked>
+                                                SANS Top 25
+                                            </label>
+                                        </div>
+                                        <div class="checkbox">
+                                            <label>
+                                                <input type="checkbox" class="security-standard" data-standard="cert" checked>
+                                                CERT
+                                            </label>
+                                        </div>
+                                        <div class="checkbox">
+                                            <label>
+                                                <input type="checkbox" class="security-standard" data-standard="pci-dss">
+                                                PCI-DSS
+                                            </label>
+                                        </div>
+                                        <div class="checkbox">
+                                            <label>
+                                                <input type="checkbox" class="security-standard" data-standard="cwe">
+                                                CWE
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab: Erreurs -->
+                    <div role="tabpanel" class="tab-pane" id="unified-errors">
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="checkbox">
+                                    <label>
+                                        <input type="checkbox" id="errors-enabled" checked>
+                                        <strong>Activer la détection d'erreurs</strong>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row" style="margin-top: 15px;">
+                            <div class="col-md-6">
+                                <div class="panel panel-default">
+                                    <div class="panel-heading">
+                                        <h5><i class="fa fa-bug"></i> Types d'Erreurs</h5>
+                                    </div>
+                                    <div class="panel-body">
+                                        <div class="checkbox">
+                                            <label>
+                                                <input type="checkbox" class="error-type" data-type="syntax" checked>
+                                                <i class="fa fa-code"></i> Erreurs de Syntaxe
+                                            </label>
+                                        </div>
+                                        <div class="checkbox">
+                                            <label>
+                                                <input type="checkbox" class="error-type" data-type="runtime" checked>
+                                                <i class="fa fa-play-circle"></i> Erreurs d'Exécution
+                                            </label>
+                                        </div>
+                                        <div class="checkbox">
+                                            <label>
+                                                <input type="checkbox" class="error-type" data-type="logic" checked>
+                                                <i class="fa fa-sitemap"></i> Erreurs de Logique
+                                            </label>
+                                        </div>
+                                        <div class="checkbox">
+                                            <label>
+                                                <input type="checkbox" class="error-type" data-type="import" checked>
+                                                <i class="fa fa-download"></i> Erreurs d'Import
+                                            </label>
+                                        </div>
+                                        <div class="checkbox">
+                                            <label>
+                                                <input type="checkbox" class="error-type" data-type="undefined" checked>
+                                                <i class="fa fa-question-circle"></i> Variables Non Définies
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="panel panel-default">
+                                    <div class="panel-heading">
+                                        <h5><i class="fa fa-exclamation-triangle"></i> Niveau de Sévérité</h5>
+                                    </div>
+                                    <div class="panel-body">
+                                        <div class="checkbox">
+                                            <label>
+                                                <input type="checkbox" class="error-severity" data-severity="error" checked>
+                                                <span class="label label-danger">ERROR</span> Erreurs bloquantes
+                                            </label>
+                                        </div>
+                                        <div class="checkbox">
+                                            <label>
+                                                <input type="checkbox" class="error-severity" data-severity="warning" checked>
+                                                <span class="label label-warning">WARNING</span> Avertissements
+                                            </label>
+                                        </div>
+                                        <div class="checkbox">
+                                            <label>
+                                                <input type="checkbox" class="error-severity" data-severity="info">
+                                                <span class="label label-info">INFO</span> Informations
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab: Qualité -->
+                    <div role="tabpanel" class="tab-pane" id="unified-quality">
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="checkbox">
+                                    <label>
+                                        <input type="checkbox" id="quality-enabled" checked>
+                                        <strong>Activer l'analyse de qualité de code</strong>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row" style="margin-top: 15px;">
+                            <div class="col-md-6">
+                                <div class="panel panel-default">
+                                    <div class="panel-heading">
+                                        <h5><i class="fa fa-check-circle"></i> Vérifications</h5>
+                                    </div>
+                                    <div class="panel-body">
+                                        <div class="checkbox">
+                                            <label>
+                                                <input type="checkbox" class="quality-check" data-check="pep8" checked>
+                                                <i class="fa fa-file-code-o"></i> PEP 8 (Style Python)
+                                            </label>
+                                        </div>
+                                        <div class="checkbox">
+                                            <label>
+                                                <input type="checkbox" class="quality-check" data-check="complexity" checked>
+                                                <i class="fa fa-sitemap"></i> Complexité du Code
+                                            </label>
+                                        </div>
+                                        <div class="checkbox">
+                                            <label>
+                                                <input type="checkbox" class="quality-check" data-check="documentation">
+                                                <i class="fa fa-book"></i> Documentation
+                                            </label>
+                                        </div>
+                                        <div class="checkbox">
+                                            <label>
+                                                <input type="checkbox" class="quality-check" data-check="naming" checked>
+                                                <i class="fa fa-tag"></i> Conventions de Nommage
+                                            </label>
+                                        </div>
+                                        <div class="checkbox">
+                                            <label>
+                                                <input type="checkbox" class="quality-check" data-check="unused" checked>
+                                                <i class="fa fa-trash"></i> Code Inutilisé
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="panel panel-default">
+                                    <div class="panel-heading">
+                                        <h5><i class="fa fa-info-circle"></i> Informations</h5>
+                                    </div>
+                                    <div class="panel-body">
+                                        <p><strong>PEP 8:</strong> Conventions de style Python</p>
+                                        <p><strong>Complexité:</strong> Détecte le code trop complexe</p>
+                                        <p><strong>Documentation:</strong> Vérifie les docstrings</p>
+                                        <p><strong>Nommage:</strong> Vérifie les conventions de noms</p>
+                                        <p><strong>Code Inutilisé:</strong> Détecte les imports/variables non utilisés</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab: Options -->
+                    <div role="tabpanel" class="tab-pane" id="unified-options">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="panel panel-default">
+                                    <div class="panel-heading">
+                                        <h5><i class="fa fa-cogs"></i> Options d'Analyse</h5>
+                                    </div>
+                                    <div class="panel-body">
+                                        <div class="form-group">
+                                            <label>Profondeur d'analyse</label>
+                                            <select class="form-control" id="analysis-depth-unified">
+                                                <option value="fast">Rapide</option>
+                                                <option value="standard" selected>Standard</option>
+                                                <option value="thorough">Approfondie</option>
+                                            </select>
+                                        </div>
+                                        
+                                        <div class="checkbox">
+                                            <label>
+                                                <input type="checkbox" id="stop-on-critical-unified" checked>
+                                                Arrêter sur alerte critique
+                                            </label>
+                                        </div>
+                                        
+                                        <div class="checkbox">
+                                            <label>
+                                                <input type="checkbox" id="include-recommendations-unified" checked>
+                                                Inclure les recommandations
+                                            </label>
+                                        </div>
+                                        
+                                        <div class="checkbox">
+                                            <label>
+                                                <input type="checkbox" id="realtime-analysis-unified" checked>
+                                                Analyse en temps réel (éditeur)
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="panel panel-default">
+                                    <div class="panel-heading">
+                                        <h5><i class="fa fa-file-text"></i> Rapport</h5>
+                                    </div>
+                                    <div class="panel-body">
+                                        <div class="checkbox">
+                                            <label>
+                                                <input type="checkbox" id="include-statistics-unified" checked>
+                                                Inclure les statistiques
+                                            </label>
+                                        </div>
+                                        
+                                        <div class="checkbox">
+                                            <label>
+                                                <input type="checkbox" id="include-code-snippets-unified">
+                                                Inclure les extraits de code
+                                            </label>
+                                        </div>
+                                        
+                                        <div class="checkbox">
+                                            <label>
+                                                <input type="checkbox" id="group-by-severity-unified" checked>
+                                                Grouper par sévérité
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab: Profils -->
+                    <div role="tabpanel" class="tab-pane" id="unified-presets">
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="alert alert-info">
+                                    <i class="fa fa-info-circle"></i>
+                                    <strong>Profils Prédéfinis</strong> - Configuration rapide pour différents contextes
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-3">
+                                <div class="panel panel-default unified-preset-panel" data-preset="development" style="cursor: pointer;">
+                                    <div class="panel-heading" style="background: #10b981; color: white;">
+                                        <h5 style="margin: 0;"><i class="fa fa-code"></i> Développement</h5>
+                                    </div>
+                                    <div class="panel-body">
+                                        <p><strong>Sécurité:</strong> Critical + High</p>
+                                        <p><strong>Erreurs:</strong> Error + Warning</p>
+                                        <p><strong>Qualité:</strong> Désactivée</p>
+                                        <p><strong>Temps réel:</strong> ✅</p>
+                                        <button class="btn btn-success btn-block apply-unified-preset" data-preset="development">
+                                            <i class="fa fa-check"></i> Appliquer
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="panel panel-default unified-preset-panel" data-preset="production" style="cursor: pointer;">
+                                    <div class="panel-heading" style="background: #dc2626; color: white;">
+                                        <h5 style="margin: 0;"><i class="fa fa-server"></i> Production</h5>
+                                    </div>
+                                    <div class="panel-body">
+                                        <p><strong>Sécurité:</strong> Critical uniquement</p>
+                                        <p><strong>Erreurs:</strong> Error uniquement</p>
+                                        <p><strong>Qualité:</strong> Désactivée</p>
+                                        <p><strong>Temps réel:</strong> ❌</p>
+                                        <button class="btn btn-danger btn-block apply-unified-preset" data-preset="production">
+                                            <i class="fa fa-check"></i> Appliquer
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="panel panel-default unified-preset-panel" data-preset="security-audit" style="cursor: pointer;">
+                                    <div class="panel-heading" style="background: #f59e0b; color: white;">
+                                        <h5 style="margin: 0;"><i class="fa fa-shield"></i> Audit Sécurité</h5>
+                                    </div>
+                                    <div class="panel-body">
+                                        <p><strong>Sécurité:</strong> Toutes sévérités</p>
+                                        <p><strong>Erreurs:</strong> Toutes</p>
+                                        <p><strong>Qualité:</strong> Activée</p>
+                                        <p><strong>Temps réel:</strong> ❌</p>
+                                        <button class="btn btn-warning btn-block apply-unified-preset" data-preset="security-audit">
+                                            <i class="fa fa-check"></i> Appliquer
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="panel panel-default unified-preset-panel" data-preset="complete" style="cursor: pointer;">
+                                    <div class="panel-heading" style="background: #3b82f6; color: white;">
+                                        <h5 style="margin: 0;"><i class="fa fa-check-square"></i> Complet</h5>
+                                    </div>
+                                    <div class="panel-body">
+                                        <p><strong>Sécurité:</strong> Toutes sévérités</p>
+                                        <p><strong>Erreurs:</strong> Toutes</p>
+                                        <p><strong>Qualité:</strong> Activée</p>
+                                        <p><strong>Temps réel:</strong> ✅</p>
+                                        <button class="btn btn-primary btn-block apply-unified-preset" data-preset="complete">
+                                            <i class="fa fa-check"></i> Appliquer
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <div class="pull-left">
+                    <span id="unified-config-summary" class="text-muted">
+                        <i class="fa fa-info-circle"></i> <span id="unified-summary-text">Configuration: Standard</span>
+                    </span>
+                </div>
+                <button type="button" class="btn btn-default" data-dismiss="modal">
+                    <i class="fa fa-times"></i> Annuler
+                </button>
+                <button type="button" class="btn btn-success" id="save-unified-config-btn">
+                    <i class="fa fa-save"></i> Sauvegarder
+                </button>
+                <button type="button" class="btn btn-primary" id="apply-unified-config-btn">
+                    <i class="fa fa-check"></i> Appliquer
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.unified-preset-panel:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    transition: all 0.2s;
+}
+</style>

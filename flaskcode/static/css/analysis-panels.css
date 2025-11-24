@@ -1,0 +1,380 @@
+/**
+ * Styles professionnels pour les panneaux d'analyse
+ */
+
+/* Scrollbar personnalisée */
+#errors-list::-webkit-scrollbar,
+#security-issues::-webkit-scrollbar {
+    width: 8px;
+}
+
+#errors-list::-webkit-scrollbar-track,
+#security-issues::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 10px;
+}
+
+#errors-list::-webkit-scrollbar-thumb,
+#security-issues::-webkit-scrollbar-thumb {
+    background: #888;
+    border-radius: 10px;
+}
+
+#errors-list::-webkit-scrollbar-thumb:hover,
+#security-issues::-webkit-scrollbar-thumb:hover {
+    background: #555;
+}
+
+/* Groupe de fichiers */
+.file-group {
+    background: white;
+    border-radius: 8px;
+    margin-bottom: 12px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    overflow: hidden;
+    transition: all 0.3s ease;
+}
+
+.file-group:hover {
+    box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+}
+
+.file-group-header {
+    padding: 12px 15px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: all 0.3s ease;
+}
+
+.file-group-header:hover {
+    background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+}
+
+.file-group-header .file-name {
+    font-weight: 600;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.file-group-header .file-badges {
+    display: flex;
+    gap: 6px;
+}
+
+.file-badge {
+    padding: 3px 8px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: bold;
+    background: rgba(255,255,255,0.3);
+}
+
+.file-badge.error {
+    background: #dc3545;
+}
+
+.file-badge.warning {
+    background: #ffc107;
+    color: #333;
+}
+
+.file-group-content {
+    padding: 10px;
+}
+
+/* Items d'erreur */
+.error-item {
+    background: white;
+    border-left: 4px solid #dc3545;
+    padding: 12px;
+    margin-bottom: 8px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+
+.error-item:hover {
+    transform: translateX(4px);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+}
+
+.error-item[data-severity="warning"] {
+    border-left-color: #ffc107;
+}
+
+.error-item[data-severity="info"] {
+    border-left-color: #17a2b8;
+}
+
+.error-type {
+    display: inline-block;
+    padding: 3px 10px;
+    background: #fee2e2;
+    color: #991b1b;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: bold;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+}
+
+.error-item[data-severity="warning"] .error-type {
+    background: #fff3cd;
+    color: #856404;
+}
+
+.error-item[data-severity="info"] .error-type {
+    background: #d1ecf1;
+    color: #0c5460;
+}
+
+.error-message {
+    font-weight: 600;
+    color: #1f2937;
+    margin-bottom: 6px;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.error-location {
+    font-size: 12px;
+    color: #6b7280;
+    margin-bottom: 6px;
+}
+
+.error-location i {
+    margin-right: 4px;
+}
+
+.error-details {
+    font-size: 12px;
+    color: #4b5563;
+    background: #f9fafb;
+    padding: 10px;
+    border-radius: 4px;
+    font-family: 'Consolas', 'Courier New', monospace;
+    margin-top: 8px;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+}
+
+/* Items de sécurité */
+.security-issue {
+    background: white;
+    border-left: 4px solid #6c757d;
+    padding: 12px;
+    margin-bottom: 8px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+
+.security-issue:hover {
+    transform: translateX(4px);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+}
+
+.security-issue.critical {
+    border-left-color: #dc3545;
+    background: #fff5f5;
+}
+
+.security-issue.high {
+    border-left-color: #ffc107;
+    background: #fffbf0;
+}
+
+.security-issue.medium {
+    border-left-color: #17a2b8;
+    background: #f0f9ff;
+}
+
+.security-issue.low {
+    border-left-color: #6c757d;
+    background: #f8f9fa;
+}
+
+.security-badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: bold;
+    margin-right: 8px;
+    text-transform: uppercase;
+}
+
+.security-badge.critical {
+    background: #dc3545;
+    color: white;
+}
+
+.security-badge.high {
+    background: #ffc107;
+    color: #333;
+}
+
+.security-badge.medium {
+    background: #17a2b8;
+    color: white;
+}
+
+.security-badge.low {
+    background: #6c757d;
+    color: white;
+}
+
+.security-issue-title {
+    font-weight: 600;
+    margin-bottom: 8px;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.security-issue-line {
+    color: #6b7280;
+    font-size: 12px;
+    margin-bottom: 8px;
+}
+
+.security-issue-line i {
+    margin-right: 4px;
+}
+
+.security-issue-recommendation {
+    margin-top: 10px;
+    padding: 10px;
+    background: #f0fdf4;
+    border-left: 3px solid #10b981;
+    border-radius: 4px;
+    font-size: 12px;
+}
+
+.security-issue-recommendation strong {
+    color: #059669;
+}
+
+/* États vides */
+.empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: #9ca3af;
+}
+
+.empty-state i {
+    font-size: 64px;
+    opacity: 0.3;
+    margin-bottom: 20px;
+}
+
+.empty-state p {
+    font-size: 16px;
+    margin: 0;
+}
+
+/* États de chargement */
+.loading-state {
+    text-align: center;
+    padding: 40px 20px;
+}
+
+.loading-state i {
+    font-size: 48px;
+    color: #667eea;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* Animations */
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.file-group,
+.error-item,
+.security-issue {
+    animation: slideIn 0.3s ease-out;
+}
+
+/* Boutons de filtre actifs */
+.btn-group .btn.active {
+    background: #667eea;
+    color: white;
+    border-color: #667eea;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .file-group-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+    }
+    
+    .file-badges {
+        align-self: flex-end;
+    }
+    
+    #errors-list,
+    #security-issues {
+        max-height: 300px !important;
+    }
+}
+
+/* Code blocks dans les problèmes de sécurité */
+.security-issue pre {
+    margin: 8px 0 0 0;
+    padding: 10px;
+    background: #f5f5f5;
+    border-radius: 4px;
+    font-size: 12px;
+    overflow-x: auto;
+}
+
+.security-issue code {
+    font-family: 'Consolas', 'Courier New', monospace;
+    color: #e83e8c;
+}
+
+/* Badges de compteurs */
+.stats-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: bold;
+    margin-left: 6px;
+}
+
+/* Transitions fluides */
+* {
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+/* Focus states pour l'accessibilité */
+.error-item:focus,
+.security-issue:focus,
+.file-group-header:focus {
+    outline: 2px solid #667eea;
+    outline-offset: 2px;
+}

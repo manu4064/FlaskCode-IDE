@@ -1,0 +1,4 @@
+FLASKCODE_APP_TITLE = 'FlaskCode IDE'
+FLASKCODE_EDITOR_THEME = 'vs-dark'
+FLASKCODE_RESOURCE_BASEPATH = None
+FLASKCODE_APPS_BASEPATH = None  # Base path for multi-app management

@@ -1,0 +1,200 @@
+/* FlaskCode - Styles avancés pour l'éditeur */
+
+/* Barre d'outils étendue */
+.editor-toolbar-extended {
+    background: #f8f9fa;
+    border-bottom: 1px solid #dee2e6;
+    padding: 8px 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.editor-toolbar-group {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.editor-toolbar-btn {
+    padding: 5px 12px;
+    background: white;
+    border: 1px solid #dee2e6;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 13px;
+}
+
+.editor-toolbar-btn:hover {
+    background: #e9ecef;
+    border-color: #10b981;
+}
+
+.editor-toolbar-btn.active {
+    background: #10b981;
+    color: white;
+    border-color: #10b981;
+}
+
+/* Arborescence améliorée */
+.list-container {
+    position: relative;
+}
+
+.folder-controls {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    z-index: 10;
+}
+
+.folder-controls button {
+    padding: 2px 6px;
+    font-size: 11px;
+    margin-left: 3px;
+}
+
+/* Terminal */
+#terminal-panel {
+    box-shadow: 0 -4px 6px -1px rgba(0, 0, 0, 0.1);
+}
+
+#terminal-input {
+    font-family: 'Courier New', Consolas, monospace;
+}
+
+#terminal-input:focus {
+    outline: none;
+    box-shadow: none;
+}
+
+/* Vue des erreurs */
+.error-item {
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.error-item:hover {
+    transform: translateX(4px);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+/* Panneau de débogage */
+.debug-panel {
+    background: white;
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    padding: 15px;
+    margin-bottom: 15px;
+}
+
+.debug-panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #10b981;
+}
+
+.debug-panel-title {
+    font-size: 16px;
+    font-weight: bold;
+    color: #1f2937;
+}
+
+/* Viewer d'images */
+.image-viewer {
+    text-align: center;
+    padding: 20px;
+    background: #f9fafb;
+    border-radius: 8px;
+}
+
+.image-viewer img {
+    max-width: 100%;
+    max-height: 600px;
+    border-radius: 4px;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+}
+
+/* Éditeur Markdown */
+.markdown-editor {
+    display: flex;
+    gap: 15px;
+}
+
+.markdown-editor-pane {
+    flex: 1;
+    min-height: 500px;
+}
+
+.markdown-preview {
+    background: white;
+    padding: 20px;
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    overflow-y: auto;
+}
+
+/* Tableur */
+.spreadsheet-container {
+    overflow: auto;
+    max-height: 600px;
+}
+
+.spreadsheet-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.spreadsheet-table th,
+.spreadsheet-table td {
+    border: 1px solid #dee2e6;
+    padding: 8px 12px;
+    text-align: left;
+}
+
+.spreadsheet-table th {
+    background: #f8f9fa;
+    font-weight: bold;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.spreadsheet-table tr:hover {
+    background: #f8f9fa;
+}
+
+/* Animations */
+@keyframes slideInUp {
+    from {
+        transform: translateY(100%);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+.slide-in-up {
+    animation: slideInUp 0.3s ease-out;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .editor-toolbar-extended {
+        flex-direction: column;
+        gap: 10px;
+    }
+    
+    .markdown-editor {
+        flex-direction: column;
+    }
+    
+    #terminal-panel {
+        height: 200px !important;
+    }
+}

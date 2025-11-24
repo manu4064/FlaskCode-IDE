@@ -1,0 +1,430 @@
+{% extends 'flaskcode/_base.html' %}
+
+{% block page_title %}Documentation - {{ app_title }}{% endblock %}
+
+{% block page_styles %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/atom-one-dark.min.css">
+<style>
+    .doc-container {
+        display: flex;
+        height: calc(100vh - 60px);
+        background: #f8f9fa;
+    }
+
+    .doc-sidebar {
+        width: 300px;
+        background: white;
+        border-right: 1px solid #dee2e6;
+        overflow-y: auto;
+        padding: 20px;
+    }
+
+    .doc-search {
+        margin-bottom: 20px;
+    }
+
+    .doc-search input {
+        width: 100%;
+        padding: 10px;
+        border: 2px solid #e9ecef;
+        border-radius: 8px;
+        font-size: 14px;
+    }
+
+    .doc-search input:focus {
+        outline: none;
+        border-color: var(--color-teal);
+    }
+
+    .doc-toc {
+        list-style: none;
+        padding: 0;
+    }
+
+    .doc-toc li {
+        margin-bottom: 8px;
+    }
+
+    .doc-toc a {
+        display: block;
+        padding: 8px 12px;
+        color: #495057;
+        text-decoration: none;
+        border-radius: 6px;
+        transition: all 0.2s;
+    }
+
+    .doc-toc a:hover {
+        background: #e9ecef;
+        color: var(--color-teal);
+    }
+
+    .doc-toc a.active {
+        background: var(--color-teal);
+        color: white;
+    }
+
+    .doc-toc .toc-level-2 {
+        padding-left: 20px;
+        font-size: 13px;
+    }
+
+    .doc-content {
+        flex: 1;
+        overflow-y: auto;
+        padding: 40px 60px;
+        background: white;
+    }
+
+    .doc-content h1 {
+        color: var(--color-teal);
+        border-bottom: 3px solid var(--color-teal);
+        padding-bottom: 10px;
+        margin-bottom: 30px;
+    }
+
+    .doc-content h2 {
+        color: var(--color-emerald);
+        margin-top: 40px;
+        margin-bottom: 20px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid #e9ecef;
+    }
+
+    .doc-content h3 {
+        color: #495057;
+        margin-top: 30px;
+        margin-bottom: 15px;
+    }
+
+    .doc-content p {
+        line-height: 1.8;
+        margin-bottom: 15px;
+        color: #495057;
+    }
+
+    .doc-content ul, .doc-content ol {
+        margin-bottom: 20px;
+        padding-left: 30px;
+    }
+
+    .doc-content li {
+        margin-bottom: 8px;
+        line-height: 1.6;
+    }
+
+    .doc-content code {
+        background: #f8f9fa;
+        padding: 2px 6px;
+        border-radius: 4px;
+        font-family: 'Consolas', 'Monaco', monospace;
+        font-size: 13px;
+        color: #e83e8c;
+    }
+
+    .doc-content pre {
+        background: #282c34;
+        padding: 20px;
+        border-radius: 8px;
+        overflow-x: auto;
+        margin: 20px 0;
+    }
+
+    .doc-content pre code {
+        background: none;
+        color: #abb2bf;
+        padding: 0;
+    }
+
+    .doc-content blockquote {
+        border-left: 4px solid var(--color-teal);
+        padding-left: 20px;
+        margin: 20px 0;
+        color: #6c757d;
+        font-style: italic;
+    }
+
+    .doc-content table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 20px 0;
+    }
+
+    .doc-content th, .doc-content td {
+        padding: 12px;
+        border: 1px solid #dee2e6;
+        text-align: left;
+    }
+
+    .doc-content th {
+        background: #f8f9fa;
+        font-weight: 600;
+    }
+
+    .search-highlight {
+        background: yellow;
+        padding: 2px 4px;
+        border-radius: 3px;
+    }
+
+    .no-results {
+        text-align: center;
+        padding: 40px;
+        color: #6c757d;
+    }
+
+    .back-to-top {
+        position: fixed;
+        bottom: 30px;
+        right: 30px;
+        background: var(--color-teal);
+        color: white;
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        transition: all 0.3s;
+    }
+
+    .back-to-top:hover {
+        background: var(--color-emerald);
+        transform: translateY(-5px);
+    }
+
+    .doc-badge {
+        display: inline-block;
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-size: 12px;
+        font-weight: 600;
+        margin-right: 8px;
+    }
+
+    .badge-new {
+        background: #d4edda;
+        color: #155724;
+    }
+
+    .badge-important {
+        background: #f8d7da;
+        color: #721c24;
+    }
+
+    .badge-tip {
+        background: #d1ecf1;
+        color: #0c5460;
+    }
+
+    @media (max-width: 768px) {
+        .doc-sidebar {
+            display: none;
+        }
+        
+        .doc-content {
+            padding: 20px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block page_content %}
+<div class="doc-container">
+    <!-- Sidebar -->
+    <div class="doc-sidebar">
+        <div class="doc-search">
+            <input type="text" id="search-input" placeholder="🔍 Rechercher dans la documentation...">
+        </div>
+        
+        <ul class="doc-toc" id="toc">
+            <!-- Table des matières générée dynamiquement -->
+        </ul>
+    </div>
+
+    <!-- Content -->
+    <div class="doc-content" id="doc-content">
+        <!-- Contenu Markdown chargé ici -->
+    </div>
+
+    <!-- Back to top -->
+    <div class="back-to-top" id="back-to-top">
+        <i class="fa fa-arrow-up"></i>
+    </div>
+</div>
+{% endblock %}
+
+{% block page_scripts %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/9.1.0/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+<script>
+$(document).ready(function() {
+    loadDocumentation();
+    initSearch();
+    initBackToTop();
+});
+
+function loadDocumentation() {
+    $.get('/static/docs/guide-complet.md', function(markdown) {
+        // Configurer marked
+        marked.setOptions({
+            highlight: function(code, lang) {
+                if (lang && hljs.getLanguage(lang)) {
+                    return hljs.highlight(code, { language: lang }).value;
+                }
+                return hljs.highlightAuto(code).value;
+            },
+            breaks: true,
+            gfm: true
+        });
+        
+        // Convertir Markdown en HTML
+        const html = marked.parse(markdown);
+        $('#doc-content').html(html);
+        
+        // Générer la table des matières
+        generateTOC();
+        
+        // Ajouter les ancres
+        addAnchors();
+        
+        // Gérer les clics sur les liens
+        handleLinks();
+    }).fail(function() {
+        $('#doc-content').html('<div class="no-results"><i class="fa fa-exclamation-triangle fa-3x"></i><p>Erreur de chargement de la documentation</p></div>');
+    });
+}
+
+function generateTOC() {
+    const toc = $('#toc');
+    toc.empty();
+    
+    $('#doc-content h2, #doc-content h3').each(function() {
+        const $heading = $(this);
+        const text = $heading.text();
+        const id = text.toLowerCase().replace(/[^\w]+/g, '-');
+        const level = $heading.prop('tagName') === 'H2' ? 1 : 2;
+        
+        $heading.attr('id', id);
+        
+        const $li = $('<li>');
+        const $a = $('<a>')
+            .attr('href', '#' + id)
+            .text(text)
+            .addClass(level === 2 ? 'toc-level-2' : '');
+        
+        $li.append($a);
+        toc.append($li);
+    });
+}
+
+function addAnchors() {
+    $('#doc-content h2, #doc-content h3').each(function() {
+        const $heading = $(this);
+        const id = $heading.attr('id');
+        
+        const $anchor = $('<a>')
+            .attr('href', '#' + id)
+            .addClass('heading-anchor')
+            .html('<i class="fa fa-link"></i>')
+            .css({
+                'margin-left': '10px',
+                'color': '#ccc',
+                'text-decoration': 'none',
+                'font-size': '0.8em'
+            });
+        
+        $heading.append($anchor);
+    });
+}
+
+function handleLinks() {
+    $('.doc-toc a').click(function(e) {
+        e.preventDefault();
+        const target = $(this).attr('href');
+        
+        // Mettre à jour l'actif
+        $('.doc-toc a').removeClass('active');
+        $(this).addClass('active');
+        
+        // Scroller vers la section
+        const $target = $(target);
+        if ($target.length) {
+            $('.doc-content').animate({
+                scrollTop: $target.offset().top - $('.doc-content').offset().top + $('.doc-content').scrollTop() - 20
+            }, 500);
+        }
+    });
+}
+
+function initSearch() {
+    let searchTimeout;
+    
+    $('#search-input').on('input', function() {
+        clearTimeout(searchTimeout);
+        const query = $(this).val().toLowerCase().trim();
+        
+        searchTimeout = setTimeout(function() {
+            if (query.length === 0) {
+                // Réinitialiser
+                $('.doc-toc li').show();
+                $('.search-highlight').contents().unwrap();
+                return;
+            }
+            
+            // Filtrer la TOC
+            $('.doc-toc li').each(function() {
+                const text = $(this).text().toLowerCase();
+                if (text.includes(query)) {
+                    $(this).show();
+                } else {
+                    $(this).hide();
+                }
+            });
+            
+            // Surligner dans le contenu
+            highlightText(query);
+        }, 300);
+    });
+}
+
+function highlightText(query) {
+    // Retirer les anciens surlignages
+    $('.search-highlight').contents().unwrap();
+    
+    if (!query) return;
+    
+    // Surligner le nouveau texte
+    $('#doc-content').find('p, li, td, th').each(function() {
+        const $elem = $(this);
+        const text = $elem.html();
+        const regex = new RegExp('(' + escapeRegex(query) + ')', 'gi');
+        const newText = text.replace(regex, '<span class="search-highlight">$1</span>');
+        $elem.html(newText);
+    });
+}
+
+function escapeRegex(string) {
+    return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function initBackToTop() {
+    const $backToTop = $('#back-to-top');
+    const $content = $('.doc-content');
+    
+    $content.scroll(function() {
+        if ($content.scrollTop() > 300) {
+            $backToTop.fadeIn();
+        } else {
+            $backToTop.fadeOut();
+        }
+    });
+    
+    $backToTop.click(function() {
+        $content.animate({ scrollTop: 0 }, 500);
+    });
+}
+</script>
+{% endblock %}

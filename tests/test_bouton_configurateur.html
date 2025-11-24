@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Bouton Configurateur</title>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css">
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/js/bootstrap.min.js"></script>
+</head>
+<body>
+    <div class="container" style="margin-top: 50px;">
+        <h1>Test du Bouton Configurateur</h1>
+        
+        <div class="alert alert-info">
+            <strong>Instructions:</strong> Cliquez sur le bouton ci-dessous. Le modal devrait s'ouvrir.
+        </div>
+        
+        <button class="btn btn-lg btn-primary" id="open-analysis-configurator-btn" style="width: 100%;">
+            <i class="fa fa-sliders"></i> Configurateur d'Analyse de Sécurité
+        </button>
+        
+        <div id="test-results" style="margin-top: 20px;">
+            <h3>Résultats des Tests:</h3>
+            <ul id="test-list"></ul>
+        </div>
+    </div>
+
+    <!-- Modal Test -->
+    <div class="modal fade" id="analysisConfiguratorModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal">&times;</button>
+                    <h4 class="modal-title">Test Modal Configurateur</h4>
+                </div>
+                <div class="modal-body">
+                    <p>✅ Le modal fonctionne correctement !</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Fermer</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        $(document).ready(function() {
+            var tests = [];
+            
+            // Test 1: jQuery chargé
+            tests.push({
+                name: 'jQuery chargé',
+                result: typeof $ !== 'undefined',
+                message: typeof $ !== 'undefined' ? 'jQuery est disponible' : 'jQuery non disponible'
+            });
+            
+            // Test 2: Bootstrap chargé
+            tests.push({
+                name: 'Bootstrap chargé',
+                result: typeof $.fn.modal !== 'undefined',
+                message: typeof $.fn.modal !== 'undefined' ? 'Bootstrap modal disponible' : 'Bootstrap modal non disponible'
+            });
+            
+            // Test 3: Bouton existe
+            var btnExists = $('#open-analysis-configurator-btn').length > 0;
+            tests.push({
+                name: 'Bouton existe',
+                result: btnExists,
+                message: btnExists ? 'Bouton trouvé dans le DOM' : 'Bouton non trouvé'
+            });
+            
+            // Test 4: Modal existe
+            var modalExists = $('#analysisConfiguratorModal').length > 0;
+            tests.push({
+                name: 'Modal existe',
+                result: modalExists,
+                message: modalExists ? 'Modal trouvé dans le DOM' : 'Modal non trouvé'
+            });
+            
+            // Afficher les résultats
+            tests.forEach(function(test) {
+                var icon = test.result ? '✅' : '❌';
+                var color = test.result ? 'green' : 'red';
+                $('#test-list').append(
+                    '<li style="color: ' + color + ';">' + 
+                    icon + ' <strong>' + test.name + ':</strong> ' + test.message + 
+                    '</li>'
+                );
+            });
+            
+            // Test 5: Attacher l'événement
+            console.log('🔧 Attachement de l\'événement au bouton...');
+            
+            // Méthode 1: Événement direct
+            $('#open-analysis-configurator-btn').on('click', function(e) {
+                e.preventDefault();
+                console.log('🔘 Bouton cliqué (méthode directe)');
+                $('#analysisConfiguratorModal').modal('show');
+            });
+            
+            // Méthode 2: Délégation d'événement (backup)
+            $(document).on('click', '#open-analysis-configurator-btn', function(e) {
+                console.log('🔘 Bouton cliqué (méthode déléguée)');
+            });
+            
+            $('#test-list').append(
+                '<li style="color: blue;">ℹ️ <strong>Événement attaché:</strong> Cliquez sur le bouton pour tester</li>'
+            );
+        });
+    </script>
+</body>
+</html>

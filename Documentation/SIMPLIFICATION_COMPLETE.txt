@@ -1,0 +1,73 @@
+═══════════════════════════════════════════════════════════════
+  ✨ SIMPLIFICATION TERMINÉE
+═══════════════════════════════════════════════════════════════
+
+🎯 MODIFICATIONS
+───────────────────────────────────────────────────────────────
+✅ Suppression des onglets Terminal/Preview
+✅ Deux panneaux séparés et indépendants
+✅ Amélioration de l'affichage du Preview
+✅ Ajout de l'URL dans le header du Preview
+✅ Ajout d'un loading indicator élégant
+
+📐 STRUCTURE
+───────────────────────────────────────────────────────────────
+AVANT : [Panneau avec onglets Terminal/Preview]
+APRÈS : [Terminal Panel] + [Preview Panel] (séparés)
+
+🎨 INTERFACE
+───────────────────────────────────────────────────────────────
+Terminal Panel:
+  • Bouton : [💻 Terminal]
+  • Largeur : 40%
+  • Couleur : Vert
+  • Toggle : On/Off
+
+Preview Panel:
+  • Bouton : [👁️ Preview]
+  • Largeur : 50%
+  • Couleur : Bleu
+  • URL visible dans header
+  • Loading indicator
+  • Toggle : On/Off
+
+🔄 COMPORTEMENT
+───────────────────────────────────────────────────────────────
+• Un seul panneau ouvert à la fois
+• Clic [Terminal] → Ouvre Terminal, ferme Preview
+• Clic [Preview] → Ouvre Preview, ferme Terminal
+• Clic [X] → Ferme le panneau actif
+
+✨ AMÉLIORATIONS PREVIEW
+───────────────────────────────────────────────────────────────
+✅ Header moderne avec fond blanc
+✅ URL affichée : http://localhost:5000
+✅ Loading indicator pendant chargement
+✅ Bordure bleue distinctive
+✅ Ombre portée pour profondeur
+✅ Boutons colorés (Refresh bleu, Ouvrir cyan)
+
+📁 FICHIERS MODIFIÉS
+───────────────────────────────────────────────────────────────
+1. flaskcode/templates/flaskcode/index.html
+   • Structure simplifiée sans onglets
+   • Deux panneaux séparés
+
+2. flaskcode/static/js/app-controls.js
+   • toggleTerminal() et togglePreview()
+   • Amélioration loadPreview() avec URL et loading
+
+3. flaskcode/static/css/styles.css
+   • Styles modernes pour les panneaux
+   • Styles pour loading et URL
+
+🎯 RÉSULTAT
+───────────────────────────────────────────────────────────────
+Interface plus simple, plus claire, plus moderne !
+
+AVANT : Onglets confus ❌
+APRÈS : Panneaux séparés ✅
+
+═══════════════════════════════════════════════════════════════
+  🎊 PRÊT À TESTER !
+═══════════════════════════════════════════════════════════════

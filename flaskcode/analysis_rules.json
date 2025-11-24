@@ -1,0 +1,1839 @@
+{
+  "patterns": [
+    {
+      "id": "ANAL-001",
+      "name": "Unused Import",
+      "severity": "info",
+      "pattern": "^import\\s+(\\w+)(?!.*\\1)",
+      "category": "code_quality"
+    },
+    {
+      "id": "ANAL-002",
+      "name": "Unused Variable",
+      "severity": "info",
+      "pattern": "(\\w+)\\s*=\\s*[^=](?!.*\\1)",
+      "category": "code_quality"
+    },
+    {
+      "id": "ANAL-003",
+      "name": "TODO Comment",
+      "severity": "info",
+      "pattern": "#\\s*TODO:",
+      "category": "documentation"
+    },
+    {
+      "id": "ANAL-004",
+      "name": "FIXME Comment",
+      "severity": "warning",
+      "pattern": "#\\s*FIXME:",
+      "category": "documentation"
+    },
+    {
+      "id": "ANAL-005",
+      "name": "Long Function",
+      "severity": "warning",
+      "pattern": "def\\s+\\w+\\([^)]*\\):(?:\\n(?!def).*){50,}",
+      "category": "complexity"
+    },
+    {
+      "id": "ANAL-006",
+      "name": "Magic Number",
+      "severity": "info",
+      "pattern": "(?<![a-zA-Z_])\\d{3,}(?![a-zA-Z_])",
+      "category": "code_quality"
+    },
+    {
+      "id": "ANAL-007",
+      "name": "Bare Except",
+      "severity": "warning",
+      "pattern": "except\\s*:",
+      "category": "error_handling"
+    },
+    {
+      "id": "ANAL-008",
+      "name": "Print Statement",
+      "severity": "info",
+      "pattern": "print\\s*\\(",
+      "category": "debugging"
+    },
+    {
+      "id": "ANAL-009",
+      "name": "Global Variable",
+      "severity": "warning",
+      "pattern": "^global\\s+\\w+",
+      "category": "code_quality"
+    },
+    {
+      "id": "ANAL-010",
+      "name": "Mutable Default Argument",
+      "severity": "error",
+      "pattern": "def\\s+\\w+\\([^)]*=\\s*(\\[\\]|\\{\\})",
+      "category": "bugs"
+    },
+    {
+      "id": "ANAL-011",
+      "name": "Missing Docstring",
+      "severity": "info",
+      "pattern": "def\\s+\\w+\\([^)]*\\):\\s*(?!\\\"\\\"\\\")",
+      "category": "documentation"
+    },
+    {
+      "id": "ANAL-012",
+      "name": "Long Line",
+      "severity": "info",
+      "pattern": "^.{120,}$",
+      "category": "style"
+    },
+    {
+      "id": "ANAL-013",
+      "name": "Multiple Statements",
+      "severity": "warning",
+      "pattern": ";\\s*\\w+",
+      "category": "style"
+    },
+    {
+      "id": "ANAL-014",
+      "name": "Wildcard Import",
+      "severity": "warning",
+      "pattern": "from\\s+\\w+\\s+import\\s+\\*",
+      "category": "code_quality"
+    },
+    {
+      "id": "ANAL-015",
+      "name": "Deprecated Function",
+      "severity": "warning",
+      "pattern": "(md5|sha1|cgi\\.escape)\\s*\\(",
+      "category": "deprecation"
+    },
+    {
+      "id": "ANAL-016",
+      "name": "Complex Condition",
+      "severity": "warning",
+      "pattern": "if\\s+.*\\s+(and|or)\\s+.*\\s+(and|or)",
+      "category": "complexity"
+    },
+    {
+      "id": "ANAL-017",
+      "name": "Nested Loop",
+      "severity": "warning",
+      "pattern": "for\\s+.*:\\s*\\n\\s+for\\s+",
+      "category": "performance"
+    },
+    {
+      "id": "ANAL-018",
+      "name": "String Concatenation in Loop",
+      "severity": "warning",
+      "pattern": "for\\s+.*:\\s*\\n\\s+.*\\+=\\s*['\\\"]",
+      "category": "performance"
+    },
+    {
+      "id": "ANAL-019",
+      "name": "Inefficient List Comprehension",
+      "severity": "info",
+      "pattern": "\\[.*for.*in.*if.*\\]",
+      "category": "performance"
+    },
+    {
+      "id": "ANAL-020",
+      "name": "Missing Type Hint",
+      "severity": "info",
+      "pattern": "def\\s+\\w+\\([^)]*\\)(?!\\s*->)",
+      "category": "type_safety"
+    },
+    {
+      "id": "ANAL-021",
+      "name": "Commented Code",
+      "severity": "info",
+      "pattern": "#\\s*(def|class|if|for|while)\\s+",
+      "category": "code_quality"
+    },
+    {
+      "id": "ANAL-022",
+      "name": "Empty Exception Block",
+      "severity": "error",
+      "pattern": "except.*:\\s*pass",
+      "category": "error_handling"
+    },
+    {
+      "id": "ANAL-023",
+      "name": "Duplicate Code",
+      "severity": "warning",
+      "pattern": "(.{20,})\\n.*\\1",
+      "category": "code_quality"
+    },
+    {
+      "id": "ANAL-024",
+      "name": "Hardcoded Path",
+      "severity": "warning",
+      "pattern": "['\\\"]/(home|usr|var|tmp)/",
+      "category": "portability"
+    },
+    {
+      "id": "ANAL-025",
+      "name": "Missing Error Handling",
+      "severity": "warning",
+      "pattern": "(open|requests\\.(get|post))\\s*\\((?!.*try)",
+      "category": "error_handling"
+    },
+    {
+      "id": "ANAL-026",
+      "name": "Inefficient Dictionary Access",
+      "severity": "info",
+      "pattern": "if\\s+\\w+\\s+in\\s+\\w+:\\s*\\n\\s+.*=\\s*\\w+\\[\\w+\\]",
+      "category": "performance"
+    },
+    {
+      "id": "ANAL-027",
+      "name": "Boolean Comparison",
+      "severity": "info",
+      "pattern": "(==|!=)\\s*(True|False)",
+      "category": "style"
+    },
+    {
+      "id": "ANAL-028",
+      "name": "Type Comparison",
+      "severity": "warning",
+      "pattern": "type\\s*\\([^)]*\\)\\s*(==|!=)",
+      "category": "type_safety"
+    },
+    {
+      "id": "ANAL-029",
+      "name": "Lambda Assignment",
+      "severity": "warning",
+      "pattern": "\\w+\\s*=\\s*lambda",
+      "category": "style"
+    },
+    {
+      "id": "ANAL-030",
+      "name": "Assert in Production",
+      "severity": "error",
+      "pattern": "assert\\s+",
+      "category": "bugs"
+    },
+    {
+      "id": "ANAL-031",
+      "name": "Circular Import",
+      "severity": "error",
+      "pattern": "import\\s+(\\w+).*\\n.*from\\s+\\1\\s+import",
+      "category": "architecture"
+    },
+    {
+      "id": "ANAL-032",
+      "name": "SQL Query in Loop",
+      "severity": "warning",
+      "pattern": "for\\s+.*:\\s*\\n\\s+.*(execute|query)\\s*\\(",
+      "category": "performance"
+    },
+    {
+      "id": "ANAL-033",
+      "name": "Missing __init__.py",
+      "severity": "warning",
+      "pattern": "^(?!.*__init__\\.py)",
+      "category": "structure"
+    },
+    {
+      "id": "ERROR-001",
+      "name": "Undefined variable",
+      "severity": "error",
+      "pattern": "\\b([a-zA-Z_][a-zA-Z0-9_]*)\\s*(?=\\s*[+\\-*/=<>]|\\s*\\()",
+      "description": "Utilisation d'une variable non définie",
+      "category": "bugs",
+      "type": "error"
+    },
+    {
+      "id": "ERROR-002",
+      "name": "Import error",
+      "severity": "error",
+      "pattern": "^import\\s+(\\w+)$",
+      "description": "Module importé non trouvé",
+      "category": "imports",
+      "type": "error"
+    },
+    {
+      "id": "ERROR-003",
+      "name": "Syntax error",
+      "severity": "error",
+      "pattern": "(def\\s+\\w+\\s*\\([^)]*\\)\\s*(?!:)|if\\s+[^:]+(?!:))",
+      "description": "Erreur de syntaxe Python",
+      "category": "syntax",
+      "type": "error"
+    },
+    {
+      "id": "ERROR-004",
+      "name": "Indentation error",
+      "severity": "error",
+      "pattern": "^(\\s+)(?=\\S)",
+      "description": "Indentation incorrecte ou incohérente",
+      "category": "syntax",
+      "type": "error"
+    },
+    {
+      "id": "ERROR-005",
+      "name": "Type error",
+      "severity": "error",
+      "pattern": "(int|str|list|dict)\\s*\\+\\s*(int|str|list|dict)",
+      "description": "Opération entre types incompatibles",
+      "category": "type_safety",
+      "type": "error"
+    },
+    {
+      "id": "ERROR-006",
+      "name": "Attribute error",
+      "severity": "error",
+      "pattern": "(\\w+)\\.(\\w+)\\s*(?=\\(|=|\\s)",
+      "description": "Attribut ou méthode inexistant",
+      "category": "bugs",
+      "type": "error"
+    },
+    {
+      "id": "ERROR-007",
+      "name": "Index out of range",
+      "severity": "error",
+      "pattern": "(\\w+)\\[(-?\\d+)\\]",
+      "description": "Accès à un index hors limites",
+      "category": "bugs",
+      "type": "error"
+    },
+    {
+      "id": "ERROR-008",
+      "name": "Key error",
+      "severity": "error",
+      "pattern": "(\\w+)\\[(['\\\"])(\\w+)\\2\\]",
+      "description": "Clé de dictionnaire inexistante",
+      "category": "bugs",
+      "type": "error"
+    },
+    {
+      "id": "ERROR-009",
+      "name": "Division by zero",
+      "severity": "error",
+      "pattern": "\\/\\s*0\\b",
+      "description": "Division par zéro",
+      "category": "bugs",
+      "type": "error"
+    },
+    {
+      "id": "ERROR-010",
+      "name": "Circular import",
+      "severity": "error",
+      "pattern": "from\\s+(\\w+)\\s+import.*\\n.*from\\s+.*\\s+import\\s+\\1",
+      "description": "Import circulaire détecté",
+      "category": "architecture",
+      "type": "error"
+    },
+    {
+      "id": "ERROR-011",
+      "name": "Missing return",
+      "severity": "warning",
+      "pattern": "def\\s+\\w+\\([^)]*\\)\\s*->(?!\\s*None).*:(?:(?!return).)*$",
+      "description": "Fonction avec type de retour mais sans return",
+      "category": "bugs",
+      "type": "error"
+    },
+    {
+      "id": "ERROR-012",
+      "name": "Unreachable code",
+      "severity": "warning",
+      "pattern": "return\\s+[^;]+\\n\\s+\\S",
+      "description": "Code après return jamais exécuté",
+      "category": "code_quality",
+      "type": "error"
+    },
+    {
+      "id": "ERROR-013",
+      "name": "Duplicate key in dict",
+      "severity": "error",
+      "pattern": "\\{[^}]*(['\\\"])(\\w+)\\1\\s*:[^,}]+,.*\\1\\2\\1\\s*:",
+      "description": "Clé dupliquée dans un dictionnaire",
+      "category": "bugs",
+      "type": "error"
+    },
+    {
+      "id": "ERROR-014",
+      "name": "Invalid escape sequence",
+      "severity": "error",
+      "pattern": "\\\\[^nrtbfv'\\\"\\\\0-7xuUN]",
+      "description": "Séquence d'échappement invalide",
+      "category": "syntax",
+      "type": "error"
+    },
+    {
+      "id": "ERROR-015",
+      "name": "Missing parentheses in call",
+      "severity": "error",
+      "pattern": "(\\w+)\\s*(?!\\()",
+      "description": "Appel de fonction sans parenthèses",
+      "category": "syntax",
+      "type": "error"
+    },
+    {
+      "id": "E0001",
+      "name": "Syntax error",
+      "severity": "error",
+      "pattern": "(def\\s+\\w+\\s*\\([^)]*\\)\\s*(?!:)|if\\s+[^:]+(?!:))",
+      "category": "syntax",
+      "source": "pylint"
+    },
+    {
+      "id": "E0011",
+      "name": "Unrecognized file option",
+      "severity": "error",
+      "pattern": "#\\s*pylint:\\s*\\w+",
+      "category": "configuration",
+      "source": "pylint"
+    },
+    {
+      "id": "E0012",
+      "name": "Bad option value",
+      "severity": "error",
+      "pattern": "#\\s*pylint:\\s*disable=\\w+",
+      "category": "configuration",
+      "source": "pylint"
+    },
+    {
+      "id": "E0101",
+      "name": "Return in __init__",
+      "severity": "error",
+      "pattern": "def\\s+__init__.*:\\s*.*return\\s+\\w+",
+      "category": "bugs",
+      "source": "pylint"
+    },
+    {
+      "id": "E0102",
+      "name": "Function redefined",
+      "severity": "error",
+      "pattern": "def\\s+(\\w+).*:\\s*.*def\\s+\\1",
+      "category": "bugs",
+      "source": "pylint"
+    },
+    {
+      "id": "E0103",
+      "name": "Not in loop",
+      "severity": "error",
+      "pattern": "^\\s*(break|continue)\\s*$",
+      "category": "syntax",
+      "source": "pylint"
+    },
+    {
+      "id": "E0104",
+      "name": "Return outside function",
+      "severity": "error",
+      "pattern": "^return\\s+",
+      "category": "syntax",
+      "source": "pylint"
+    },
+    {
+      "id": "E0105",
+      "name": "Yield outside function",
+      "severity": "error",
+      "pattern": "^yield\\s+",
+      "category": "syntax",
+      "source": "pylint"
+    },
+    {
+      "id": "E0106",
+      "name": "Return arg in generator",
+      "severity": "error",
+      "pattern": "yield.*return\\s+\\w+",
+      "category": "bugs",
+      "source": "pylint"
+    },
+    {
+      "id": "E0107",
+      "name": "Nonexistent operator",
+      "severity": "error",
+      "pattern": "\\+{3,}|\\-{3,}|\\*{3,}",
+      "category": "syntax",
+      "source": "pylint"
+    },
+    {
+      "id": "W0101",
+      "name": "Unreachable code",
+      "severity": "warning",
+      "pattern": "return\\s+[^;]+\\n\\s+\\S",
+      "category": "code_quality",
+      "source": "pylint"
+    },
+    {
+      "id": "W0102",
+      "name": "Dangerous default value",
+      "severity": "warning",
+      "pattern": "def\\s+\\w+\\([^)]*=\\s*(\\[\\]|\\{\\})",
+      "category": "bugs",
+      "source": "pylint"
+    },
+    {
+      "id": "W0104",
+      "name": "Pointless statement",
+      "severity": "warning",
+      "pattern": "^\\s*\\w+\\s*$",
+      "category": "code_quality",
+      "source": "pylint"
+    },
+    {
+      "id": "W0105",
+      "name": "String statement",
+      "severity": "info",
+      "pattern": "^\\s*['\"].*['\"]\\s*$",
+      "category": "code_quality",
+      "source": "pylint"
+    },
+    {
+      "id": "W0106",
+      "name": "Expression not assigned",
+      "severity": "warning",
+      "pattern": "^\\s*\\w+\\([^)]*\\)\\s*$",
+      "category": "code_quality",
+      "source": "pylint"
+    },
+    {
+      "id": "W0107",
+      "name": "Unnecessary pass",
+      "severity": "info",
+      "pattern": ":\\s*pass\\s*\\n\\s+\\w+",
+      "category": "style",
+      "source": "pylint"
+    },
+    {
+      "id": "W0108",
+      "name": "Unnecessary lambda",
+      "severity": "info",
+      "pattern": "lambda\\s+\\w+:\\s*\\w+\\(\\w+\\)",
+      "category": "style",
+      "source": "pylint"
+    },
+    {
+      "id": "W0109",
+      "name": "Duplicate key",
+      "severity": "warning",
+      "pattern": "\\{[^}]*(['\"])(\\w+)\\1\\s*:[^,}]+,.*\\1\\2\\1\\s*:",
+      "category": "bugs",
+      "source": "pylint"
+    },
+    {
+      "id": "W0120",
+      "name": "Useless else on loop",
+      "severity": "warning",
+      "pattern": "(for|while).*:\\s*.*\\n\\s*else:",
+      "category": "code_quality",
+      "source": "pylint"
+    },
+    {
+      "id": "W0122",
+      "name": "Exec used",
+      "severity": "warning",
+      "pattern": "\\bexec\\s*\\(",
+      "category": "security",
+      "source": "pylint"
+    },
+    {
+      "id": "PEP8-N001",
+      "name": "Class Names (CapWords)",
+      "severity": "low",
+      "pattern": "class\\s+[a-z_][a-z0-9_]*\\s*[\\(:]",
+      "description": "Les noms de classe doivent utiliser CapWords (PascalCase)",
+      "recommendation": "Utilisez CapWords: class MyClass au lieu de class my_class",
+      "category": "naming",
+      "quality": "style",
+      "standard": "PEP8",
+      "source": "PEP 8 - Naming Conventions"
+    },
+    {
+      "id": "PEP8-N002",
+      "name": "Function Names (snake_case)",
+      "severity": "low",
+      "pattern": "def\\s+[A-Z][a-zA-Z0-9]*\\s*\\(",
+      "description": "Les noms de fonction doivent utiliser snake_case",
+      "recommendation": "Utilisez snake_case: def my_function au lieu de def MyFunction",
+      "category": "naming",
+      "quality": "style",
+      "standard": "PEP8",
+      "source": "PEP 8 - Naming Conventions"
+    },
+    {
+      "id": "PEP8-N003",
+      "name": "Constant Names (UPPER_CASE)",
+      "severity": "low",
+      "pattern": "^[a-z][a-z0-9_]*\\s*=\\s*['\\\"].*['\\\"]$",
+      "description": "Les constantes doivent être en UPPER_CASE",
+      "recommendation": "Utilisez UPPER_CASE: MAX_SIZE au lieu de max_size pour les constantes",
+      "category": "naming",
+      "quality": "style",
+      "standard": "PEP8",
+      "source": "PEP 8 - Naming Conventions"
+    },
+    {
+      "id": "PEP8-N004",
+      "name": "Module Names (lowercase)",
+      "severity": "low",
+      "pattern": "import\\s+[A-Z][a-zA-Z0-9]*",
+      "description": "Les noms de module doivent être en minuscules",
+      "recommendation": "Utilisez des minuscules: import mymodule au lieu de import MyModule",
+      "category": "naming",
+      "quality": "style",
+      "standard": "PEP8",
+      "source": "PEP 8 - Naming Conventions"
+    },
+    {
+      "id": "PEP8-N005",
+      "name": "Private Names (leading underscore)",
+      "severity": "low",
+      "pattern": "(def|class)\\s+[a-z][a-z0-9_]*(?<!_)\\s*[\\(:]",
+      "description": "Les méthodes/attributs privés doivent commencer par _",
+      "recommendation": "Utilisez _private_method pour les méthodes privées",
+      "category": "naming",
+      "quality": "style",
+      "standard": "PEP8",
+      "source": "PEP 8 - Naming Conventions"
+    },
+    {
+      "id": "PEP8-L001",
+      "name": "Line Too Long",
+      "severity": "low",
+      "pattern": "^.{80,}$",
+      "description": "Les lignes ne doivent pas dépasser 79 caractères",
+      "recommendation": "Limitez les lignes à 79 caractères (ou 99 pour le code)",
+      "category": "layout",
+      "quality": "style",
+      "standard": "PEP8",
+      "source": "PEP 8 - Maximum Line Length"
+    },
+    {
+      "id": "PEP8-L002",
+      "name": "Multiple Statements on One Line",
+      "severity": "low",
+      "pattern": ";\\s*\\w+",
+      "description": "Évitez plusieurs instructions sur une même ligne",
+      "recommendation": "Placez chaque instruction sur une ligne séparée",
+      "category": "layout",
+      "quality": "style",
+      "standard": "PEP8",
+      "source": "PEP 8 - Other Recommendations"
+    },
+    {
+      "id": "PEP8-L003",
+      "name": "Trailing Whitespace",
+      "severity": "low",
+      "pattern": "\\s+$",
+      "description": "Espaces en fin de ligne",
+      "recommendation": "Supprimez les espaces en fin de ligne",
+      "category": "layout",
+      "quality": "style",
+      "standard": "PEP8",
+      "source": "PEP 8 - Whitespace"
+    },
+    {
+      "id": "PEP8-L004",
+      "name": "Missing Blank Lines",
+      "severity": "low",
+      "pattern": "(def|class)\\s+\\w+.*\\n(def|class)",
+      "description": "Manque de lignes vides entre les définitions",
+      "recommendation": "Ajoutez 2 lignes vides avant les classes et fonctions de niveau module",
+      "category": "layout",
+      "quality": "style",
+      "standard": "PEP8",
+      "source": "PEP 8 - Blank Lines"
+    },
+    {
+      "id": "PEP8-I001",
+      "name": "Multiple Imports on One Line",
+      "severity": "low",
+      "pattern": "import\\s+\\w+\\s*,\\s*\\w+",
+      "description": "Imports multiples sur une ligne",
+      "recommendation": "Placez chaque import sur une ligne séparée",
+      "category": "imports",
+      "quality": "style",
+      "standard": "PEP8",
+      "source": "PEP 8 - Imports"
+    },
+    {
+      "id": "PEP8-I002",
+      "name": "Wildcard Import",
+      "severity": "medium",
+      "pattern": "from\\s+\\w+\\s+import\\s+\\*",
+      "description": "Import avec wildcard (*)",
+      "recommendation": "Importez explicitement les noms nécessaires",
+      "category": "imports",
+      "quality": "maintainability",
+      "standard": "PEP8",
+      "source": "PEP 8 - Imports"
+    },
+    {
+      "id": "PEP8-I003",
+      "name": "Import Order",
+      "severity": "low",
+      "pattern": "from\\s+\\.\\w+\\s+import.*\\nimport\\s+\\w+",
+      "description": "Ordre des imports incorrect",
+      "recommendation": "Ordre: stdlib, third-party, local (séparés par une ligne vide)",
+      "category": "imports",
+      "quality": "style",
+      "standard": "PEP8",
+      "source": "PEP 8 - Imports"
+    },
+    {
+      "id": "PEP8-C001",
+      "name": "Inline Comment Spacing",
+      "severity": "low",
+      "pattern": "\\S#",
+      "description": "Manque d'espace avant le commentaire inline",
+      "recommendation": "Ajoutez au moins 2 espaces avant # pour les commentaires inline",
+      "category": "comments",
+      "quality": "style",
+      "standard": "PEP8",
+      "source": "PEP 8 - Comments"
+    },
+    {
+      "id": "PEP8-C002",
+      "name": "Block Comment Format",
+      "severity": "low",
+      "pattern": "^#[^ ]",
+      "description": "Format de commentaire bloc incorrect",
+      "recommendation": "Ajoutez un espace après # dans les commentaires",
+      "category": "comments",
+      "quality": "style",
+      "standard": "PEP8",
+      "source": "PEP 8 - Comments"
+    },
+    {
+      "id": "PEP8-W001",
+      "name": "Whitespace Before Punctuation",
+      "severity": "low",
+      "pattern": "\\s+[,;:]",
+      "description": "Espace avant la ponctuation",
+      "recommendation": "Pas d'espace avant , ; :",
+      "category": "whitespace",
+      "quality": "style",
+      "standard": "PEP8",
+      "source": "PEP 8 - Whitespace"
+    },
+    {
+      "id": "PEP8-W002",
+      "name": "Missing Whitespace After Comma",
+      "severity": "low",
+      "pattern": ",[^\\s\\n]",
+      "description": "Manque d'espace après la virgule",
+      "recommendation": "Ajoutez un espace après les virgules",
+      "category": "whitespace",
+      "quality": "style",
+      "standard": "PEP8",
+      "source": "PEP 8 - Whitespace"
+    },
+    {
+      "id": "PEP8-W003",
+      "name": "Whitespace Around Operators",
+      "severity": "low",
+      "pattern": "\\w+[+\\-*/]=\\w+",
+      "description": "Manque d'espace autour des opérateurs",
+      "recommendation": "Ajoutez des espaces autour des opérateurs: a = b + c",
+      "category": "whitespace",
+      "quality": "style",
+      "standard": "PEP8",
+      "source": "PEP 8 - Whitespace"
+    },
+    {
+      "id": "PEP257-D001",
+      "name": "Missing Docstring",
+      "severity": "low",
+      "pattern": "(def|class)\\s+\\w+.*:\\s*\\n\\s*(?![\\\"\\'])",
+      "description": "Docstring manquante",
+      "recommendation": "Ajoutez une docstring pour documenter la fonction/classe",
+      "category": "documentation",
+      "quality": "documentation",
+      "standard": "PEP257",
+      "source": "PEP 257 - Docstring Conventions"
+    },
+    {
+      "id": "PEP257-D002",
+      "name": "One-line Docstring Format",
+      "severity": "low",
+      "pattern": "\"\"\"[^\"]*\\n",
+      "description": "Format de docstring une ligne incorrect",
+      "recommendation": "Les docstrings d'une ligne doivent être sur une seule ligne",
+      "category": "documentation",
+      "quality": "documentation",
+      "standard": "PEP257",
+      "source": "PEP 257 - One-line Docstrings"
+    },
+    {
+      "id": "PEP257-D003",
+      "name": "Multi-line Docstring Format",
+      "severity": "low",
+      "pattern": "\"\"\".+\"\"\"",
+      "description": "Format de docstring multi-lignes incorrect",
+      "recommendation": "Les docstrings multi-lignes doivent avoir un résumé sur la première ligne",
+      "category": "documentation",
+      "quality": "documentation",
+      "standard": "PEP257",
+      "source": "PEP 257 - Multi-line Docstrings"
+    },
+    {
+      "id": "QUALITY-C001",
+      "name": "Too Many Arguments",
+      "severity": "medium",
+      "pattern": "def\\s+\\w+\\([^)]*,\\s*[^)]*,\\s*[^)]*,\\s*[^)]*,\\s*[^)]*,\\s*[^)]*\\)",
+      "description": "Trop d'arguments dans la fonction (>5)",
+      "recommendation": "Limitez le nombre d'arguments ou utilisez un objet de configuration",
+      "category": "complexity",
+      "quality": "maintainability",
+      "standard": "Best Practices",
+      "source": "Code Quality"
+    },
+    {
+      "id": "QUALITY-C002",
+      "name": "Deep Nesting",
+      "severity": "medium",
+      "pattern": "^\\s{16,}",
+      "description": "Imbrication trop profonde (>4 niveaux)",
+      "recommendation": "Réduisez la complexité en extrayant des fonctions",
+      "category": "complexity",
+      "quality": "maintainability",
+      "standard": "Best Practices",
+      "source": "Code Quality"
+    },
+    {
+      "id": "QUALITY-C003",
+      "name": "Long Function",
+      "severity": "low",
+      "pattern": "def\\s+\\w+.*:(?:\\n(?!\\n\\s*def|\\n\\s*class).){50,}",
+      "description": "Fonction trop longue (>50 lignes)",
+      "recommendation": "Divisez en fonctions plus petites et spécialisées",
+      "category": "complexity",
+      "quality": "maintainability",
+      "standard": "Best Practices",
+      "source": "Code Quality"
+    },
+    {
+      "id": "QUALITY-R001",
+      "name": "Magic Numbers",
+      "severity": "low",
+      "pattern": "[^=\\s]\\s*[+\\-*/]\\s*\\d{2,}",
+      "description": "Nombre magique (constante non nommée)",
+      "recommendation": "Utilisez des constantes nommées pour les valeurs littérales",
+      "category": "readability",
+      "quality": "maintainability",
+      "standard": "Best Practices",
+      "source": "Code Quality"
+    },
+    {
+      "id": "QUALITY-R002",
+      "name": "Single Letter Variable",
+      "severity": "low",
+      "pattern": "^\\s*[a-z]\\s*=",
+      "description": "Variable d'une seule lettre (sauf i, j, k dans les boucles)",
+      "recommendation": "Utilisez des noms de variables descriptifs",
+      "category": "readability",
+      "quality": "maintainability",
+      "standard": "Best Practices",
+      "source": "Code Quality"
+    },
+    {
+      "id": "QUALITY-R003",
+      "name": "Unclear Variable Name",
+      "severity": "low",
+      "pattern": "(tmp|temp|data|info|obj)\\d*\\s*=",
+      "description": "Nom de variable peu clair (tmp, temp, data)",
+      "recommendation": "Utilisez des noms descriptifs qui expliquent le contenu",
+      "category": "readability",
+      "quality": "maintainability",
+      "standard": "Best Practices",
+      "source": "Code Quality"
+    },
+    {
+      "id": "QUALITY-B001",
+      "name": "Mutable Default Argument",
+      "severity": "high",
+      "pattern": "def\\s+\\w+\\([^)]*=\\s*(\\[\\]|\\{\\})",
+      "description": "Argument par défaut mutable (liste ou dict)",
+      "recommendation": "Utilisez None comme défaut et créez l'objet dans la fonction",
+      "category": "best_practices",
+      "quality": "correctness",
+      "standard": "Python Best Practices",
+      "source": "Code Quality"
+    },
+    {
+      "id": "QUALITY-B002",
+      "name": "Bare Except",
+      "severity": "medium",
+      "pattern": "except\\s*:",
+      "description": "Clause except sans type d'exception",
+      "recommendation": "Spécifiez le type d'exception à capturer",
+      "category": "best_practices",
+      "quality": "correctness",
+      "standard": "Python Best Practices",
+      "source": "Code Quality"
+    },
+    {
+      "id": "QUALITY-B003",
+      "name": "Assert in Production",
+      "severity": "medium",
+      "pattern": "^\\s*assert\\s+",
+      "description": "Utilisation d'assert (désactivé avec -O)",
+      "recommendation": "Utilisez des exceptions explicites pour la validation",
+      "category": "best_practices",
+      "quality": "correctness",
+      "standard": "Python Best Practices",
+      "source": "Code Quality"
+    },
+    {
+      "id": "QUALITY-B004",
+      "name": "Global Statement",
+      "severity": "medium",
+      "pattern": "^\\s*global\\s+",
+      "description": "Utilisation de global (mauvaise pratique)",
+      "recommendation": "Évitez les variables globales, utilisez des classes ou des paramètres",
+      "category": "best_practices",
+      "quality": "maintainability",
+      "standard": "Python Best Practices",
+      "source": "Code Quality"
+    },
+    {
+      "id": "QUALITY-P001",
+      "name": "String Concatenation in Loop",
+      "severity": "medium",
+      "pattern": "for\\s+.*:\\s*\\n\\s*\\w+\\s*\\+=\\s*['\\\"]",
+      "description": "Concaténation de chaînes dans une boucle",
+      "recommendation": "Utilisez join() ou une liste pour de meilleures performances",
+      "category": "performance",
+      "quality": "performance",
+      "standard": "Performance Best Practices",
+      "source": "Code Quality"
+    },
+    {
+      "id": "QUALITY-P002",
+      "name": "List Comprehension vs Loop",
+      "severity": "low",
+      "pattern": "for\\s+\\w+\\s+in\\s+.*:\\s*\\n\\s*\\w+\\.append\\(",
+      "description": "Boucle avec append (list comprehension possible)",
+      "recommendation": "Utilisez une list comprehension pour plus de clarté et de performance",
+      "category": "performance",
+      "quality": "performance",
+      "standard": "Performance Best Practices",
+      "source": "Code Quality"
+    },
+    {
+      "id": "GOOGLE-001",
+      "name": "Line Length (80 chars)",
+      "severity": "low",
+      "pattern": "^.{81,}$",
+      "description": "Ligne trop longue (>80 caractères selon Google)",
+      "recommendation": "Limitez les lignes à 80 caractères",
+      "category": "layout",
+      "quality": "style",
+      "standard": "Google Style Guide",
+      "source": "Google Python Style Guide"
+    },
+    {
+      "id": "GOOGLE-002",
+      "name": "TODO Format",
+      "severity": "low",
+      "pattern": "#\\s*TODO(?!\\()",
+      "description": "Format TODO incorrect",
+      "recommendation": "Utilisez: # TODO(username): description",
+      "category": "comments",
+      "quality": "documentation",
+      "standard": "Google Style Guide",
+      "source": "Google Python Style Guide"
+    },
+    {
+      "id": "GOOGLE-003",
+      "name": "Type Hints Required",
+      "severity": "low",
+      "pattern": "def\\s+\\w+\\([^)]*\\)(?!\\s*->)",
+      "description": "Type hints manquants",
+      "recommendation": "Ajoutez des type hints pour les paramètres et le retour",
+      "category": "typing",
+      "quality": "documentation",
+      "standard": "Google Style Guide",
+      "source": "Google Python Style Guide"
+    },
+    {
+      "id": "IMPORT-E001",
+      "name": "Undefined Name Usage",
+      "severity": "critical",
+      "pattern": "(?<!def\\s)(?<!class\\s)\\b([A-Z][a-zA-Z0-9_]*)\\(",
+      "description": "Utilisation d'un nom non défini (possiblement non importé)",
+      "recommendation": "Vérifiez que la fonction/classe est importée ou définie",
+      "category": "import",
+      "quality": "correctness",
+      "standard": "Python Runtime",
+      "source": "Critical Errors"
+    },
+    {
+      "id": "IMPORT-E002",
+      "name": "Import from Non-existent Module",
+      "severity": "critical",
+      "pattern": "from\\s+(\\w+)\\s+import",
+      "description": "Import depuis un module potentiellement inexistant",
+      "recommendation": "Vérifiez que le module existe et est installé",
+      "category": "import",
+      "quality": "correctness",
+      "standard": "Python Runtime",
+      "source": "Critical Errors"
+    },
+    {
+      "id": "IMPORT-E003",
+      "name": "Circular Import",
+      "severity": "high",
+      "pattern": "from\\s+\\.\\s+import",
+      "description": "Import relatif pouvant causer des imports circulaires",
+      "recommendation": "Restructurez le code pour éviter les imports circulaires",
+      "category": "import",
+      "quality": "correctness",
+      "standard": "Python Best Practices",
+      "source": "Critical Errors"
+    },
+    {
+      "id": "IMPORT-E004",
+      "name": "Import Inside Function",
+      "severity": "medium",
+      "pattern": "^\\s{4,}import\\s+\\w+",
+      "description": "Import à l'intérieur d'une fonction",
+      "recommendation": "Placez les imports en haut du fichier sauf si nécessaire",
+      "category": "import",
+      "quality": "maintainability",
+      "standard": "PEP8",
+      "source": "Critical Errors"
+    },
+    {
+      "id": "IMPORT-E005",
+      "name": "Shadowing Built-in",
+      "severity": "high",
+      "pattern": "(list|dict|str|int|float|set|tuple|type|object|id|input|open|file|range|zip|map|filter|sum|min|max|len|all|any)\\s*=",
+      "description": "Redéfinition d'un built-in Python",
+      "recommendation": "Utilisez un nom différent pour éviter de masquer le built-in",
+      "category": "naming",
+      "quality": "correctness",
+      "standard": "Python Best Practices",
+      "source": "Critical Errors"
+    },
+    {
+      "id": "ATTR-E001",
+      "name": "Undefined Attribute Access",
+      "severity": "critical",
+      "pattern": "\\.\\w+\\(",
+      "description": "Accès à un attribut potentiellement non défini",
+      "recommendation": "Vérifiez que l'objet possède cet attribut/méthode",
+      "category": "attribute",
+      "quality": "correctness",
+      "standard": "Python Runtime",
+      "source": "Critical Errors"
+    },
+    {
+      "id": "ATTR-E002",
+      "name": "Accessing Private Attribute",
+      "severity": "medium",
+      "pattern": "\\.__\\w+",
+      "description": "Accès à un attribut privé (name mangling)",
+      "recommendation": "Évitez d'accéder aux attributs privés depuis l'extérieur",
+      "category": "attribute",
+      "quality": "maintainability",
+      "standard": "Python Best Practices",
+      "source": "Critical Errors"
+    },
+    {
+      "id": "TYPE-E001",
+      "name": "None Type Operation",
+      "severity": "critical",
+      "pattern": "None\\.",
+      "description": "Opération sur None (AttributeError garanti)",
+      "recommendation": "Vérifiez que la valeur n'est pas None avant l'opération",
+      "category": "type",
+      "quality": "correctness",
+      "standard": "Python Runtime",
+      "source": "Critical Errors"
+    },
+    {
+      "id": "TYPE-E002",
+      "name": "String Concatenation with Non-String",
+      "severity": "high",
+      "pattern": "[\"\\'][^\"\\']*[\"\\'].*\\+.*\\w+(?!\\s*[\"\\'])",
+      "description": "Concaténation de chaîne avec un non-string",
+      "recommendation": "Convertissez en string avec str() ou utilisez f-strings",
+      "category": "type",
+      "quality": "correctness",
+      "standard": "Python Runtime",
+      "source": "Critical Errors"
+    },
+    {
+      "id": "TYPE-E003",
+      "name": "Division by Zero Risk",
+      "severity": "critical",
+      "pattern": "/\\s*0(?!\\d)",
+      "description": "Division par zéro",
+      "recommendation": "Vérifiez que le diviseur n'est pas zéro",
+      "category": "type",
+      "quality": "correctness",
+      "standard": "Python Runtime",
+      "source": "Critical Errors"
+    },
+    {
+      "id": "TYPE-E004",
+      "name": "Modulo by Zero Risk",
+      "severity": "critical",
+      "pattern": "%\\s*0(?!\\d)",
+      "description": "Modulo par zéro",
+      "recommendation": "Vérifiez que le diviseur n'est pas zéro",
+      "category": "type",
+      "quality": "correctness",
+      "standard": "Python Runtime",
+      "source": "Critical Errors"
+    },
+    {
+      "id": "SYNTAX-E001",
+      "name": "Missing Colon",
+      "severity": "critical",
+      "pattern": "(if|elif|else|for|while|def|class|try|except|finally|with)\\s+[^:]*$",
+      "description": "Deux-points manquant après une déclaration",
+      "recommendation": "Ajoutez ':' à la fin de la ligne",
+      "category": "syntax",
+      "quality": "correctness",
+      "standard": "Python Syntax",
+      "source": "Critical Errors"
+    },
+    {
+      "id": "SYNTAX-E002",
+      "name": "Unmatched Parentheses",
+      "severity": "critical",
+      "pattern": "\\([^)]*$",
+      "description": "Parenthèse non fermée",
+      "recommendation": "Fermez toutes les parenthèses ouvertes",
+      "category": "syntax",
+      "quality": "correctness",
+      "standard": "Python Syntax",
+      "source": "Critical Errors"
+    },
+    {
+      "id": "SYNTAX-E003",
+      "name": "Unmatched Brackets",
+      "severity": "critical",
+      "pattern": "\\[[^\\]]*$",
+      "description": "Crochet non fermé",
+      "recommendation": "Fermez tous les crochets ouverts",
+      "category": "syntax",
+      "quality": "correctness",
+      "standard": "Python Syntax",
+      "source": "Critical Errors"
+    },
+    {
+      "id": "SYNTAX-E004",
+      "name": "Unmatched Braces",
+      "severity": "critical",
+      "pattern": "\\{[^}]*$",
+      "description": "Accolade non fermée",
+      "recommendation": "Fermez toutes les accolades ouvertes",
+      "category": "syntax",
+      "quality": "correctness",
+      "standard": "Python Syntax",
+      "source": "Critical Errors"
+    },
+    {
+      "id": "VAR-E001",
+      "name": "Undefined Variable",
+      "severity": "critical",
+      "pattern": "^\\s*print\\(\\w+\\)(?!.*=)",
+      "description": "Variable potentiellement non définie",
+      "recommendation": "Définissez la variable avant de l'utiliser",
+      "category": "variable",
+      "quality": "correctness",
+      "standard": "Python Runtime",
+      "source": "Critical Errors"
+    },
+    {
+      "id": "VAR-E002",
+      "name": "Variable Used Before Assignment",
+      "severity": "critical",
+      "pattern": "(\\w+)\\s*\\+=",
+      "description": "Variable utilisée avant assignation (+=, -=, etc.)",
+      "recommendation": "Initialisez la variable avant de l'utiliser",
+      "category": "variable",
+      "quality": "correctness",
+      "standard": "Python Runtime",
+      "source": "Critical Errors"
+    },
+    {
+      "id": "VAR-E003",
+      "name": "Unused Variable",
+      "severity": "low",
+      "pattern": "^\\s*(\\w+)\\s*=.*\\n(?!.*\\1)",
+      "description": "Variable définie mais jamais utilisée",
+      "recommendation": "Supprimez la variable ou utilisez-la",
+      "category": "variable",
+      "quality": "maintainability",
+      "standard": "Code Quality",
+      "source": "Critical Errors"
+    },
+    {
+      "id": "FUNC-E001",
+      "name": "Missing Return Statement",
+      "severity": "medium",
+      "pattern": "def\\s+\\w+\\([^)]*\\)\\s*->(?!.*return)",
+      "description": "Fonction avec type hint de retour mais sans return",
+      "recommendation": "Ajoutez une instruction return",
+      "category": "function",
+      "quality": "correctness",
+      "standard": "Python Best Practices",
+      "source": "Critical Errors"
+    },
+    {
+      "id": "FUNC-E002",
+      "name": "Unreachable Code",
+      "severity": "medium",
+      "pattern": "return.*\\n\\s+\\w+",
+      "description": "Code inaccessible après return",
+      "recommendation": "Supprimez le code après return ou restructurez",
+      "category": "function",
+      "quality": "correctness",
+      "standard": "Code Quality",
+      "source": "Critical Errors"
+    },
+    {
+      "id": "FUNC-E003",
+      "name": "Recursive Function Without Base Case",
+      "severity": "critical",
+      "pattern": "def\\s+(\\w+)\\([^)]*\\):(?:(?!if|return).)*\\1\\(",
+      "description": "Fonction récursive sans cas de base apparent",
+      "recommendation": "Ajoutez un cas de base pour éviter la récursion infinie",
+      "category": "function",
+      "quality": "correctness",
+      "standard": "Python Best Practices",
+      "source": "Critical Errors"
+    },
+    {
+      "id": "LOOP-E001",
+      "name": "Infinite Loop Risk",
+      "severity": "high",
+      "pattern": "while\\s+True:(?!.*break)",
+      "description": "Boucle infinie sans break apparent",
+      "recommendation": "Ajoutez une condition de sortie avec break",
+      "category": "loop",
+      "quality": "correctness",
+      "standard": "Python Best Practices",
+      "source": "Critical Errors"
+    },
+    {
+      "id": "LOOP-E002",
+      "name": "Modifying List During Iteration",
+      "severity": "critical",
+      "pattern": "for\\s+\\w+\\s+in\\s+(\\w+):.*\\n.*\\1\\.(append|remove|pop|insert)",
+      "description": "Modification d'une liste pendant l'itération",
+      "recommendation": "Itérez sur une copie: for item in list.copy():",
+      "category": "loop",
+      "quality": "correctness",
+      "standard": "Python Best Practices",
+      "source": "Critical Errors"
+    },
+    {
+      "id": "FILE-E001",
+      "name": "File Not Closed",
+      "severity": "high",
+      "pattern": "open\\([^)]*\\)(?!.*with)",
+      "description": "Fichier ouvert sans 'with' (risque de fuite de ressources)",
+      "recommendation": "Utilisez 'with open(...) as f:' pour fermer automatiquement",
+      "category": "file",
+      "quality": "correctness",
+      "standard": "Python Best Practices",
+      "source": "Critical Errors"
+    },
+    {
+      "id": "FILE-E002",
+      "name": "File Path Not Validated",
+      "severity": "high",
+      "pattern": "open\\([^)]*request\\.",
+      "description": "Chemin de fichier non validé depuis une requête",
+      "recommendation": "Validez et nettoyez le chemin avant d'ouvrir le fichier",
+      "category": "file",
+      "quality": "security",
+      "standard": "Security Best Practices",
+      "source": "Critical Errors"
+    },
+    {
+      "id": "DICT-E001",
+      "name": "KeyError Risk",
+      "severity": "high",
+      "pattern": "\\w+\\[['\\\"][^'\\\"]+['\\\"]\\](?!\\s*=)",
+      "description": "Accès à une clé de dictionnaire sans vérification",
+      "recommendation": "Utilisez .get() ou vérifiez l'existence de la clé",
+      "category": "dict",
+      "quality": "correctness",
+      "standard": "Python Best Practices",
+      "source": "Critical Errors"
+    },
+    {
+      "id": "DICT-E002",
+      "name": "Mutable Key in Dict",
+      "severity": "critical",
+      "pattern": "\\{.*\\[.*\\].*:",
+      "description": "Utilisation d'un type mutable comme clé de dictionnaire",
+      "recommendation": "Utilisez des types immuables (str, int, tuple) comme clés",
+      "category": "dict",
+      "quality": "correctness",
+      "standard": "Python Runtime",
+      "source": "Critical Errors"
+    },
+    {
+      "id": "COMP-E001",
+      "name": "Assignment in Condition",
+      "severity": "critical",
+      "pattern": "if\\s+\\w+\\s*=\\s*",
+      "description": "Assignation dans une condition (devrait être ==)",
+      "recommendation": "Utilisez == pour comparer, = pour assigner",
+      "category": "comparison",
+      "quality": "correctness",
+      "standard": "Python Syntax",
+      "source": "Critical Errors"
+    },
+    {
+      "id": "COMP-E002",
+      "name": "Comparing with 'is' Instead of '=='",
+      "severity": "medium",
+      "pattern": "is\\s+['\\\"]",
+      "description": "Comparaison avec 'is' au lieu de '=='",
+      "recommendation": "Utilisez == pour comparer les valeurs, 'is' pour l'identité",
+      "category": "comparison",
+      "quality": "correctness",
+      "standard": "Python Best Practices",
+      "source": "Critical Errors"
+    },
+    {
+      "id": "COMP-E003",
+      "name": "Comparing with 'is' for Numbers",
+      "severity": "medium",
+      "pattern": "is\\s+\\d+",
+      "description": "Comparaison de nombres avec 'is'",
+      "recommendation": "Utilisez == pour comparer les nombres",
+      "category": "comparison",
+      "quality": "correctness",
+      "standard": "Python Best Practices",
+      "source": "Critical Errors"
+    },
+    {
+      "id": "PY-UNUSED-001",
+      "name": "Unused Import",
+      "description": "Import non utilisé détecté",
+      "severity": "info",
+      "pattern": "^import\\s+(\\w+)(?!.*\\1)",
+      "language": "python",
+      "category": "unused",
+      "recommendation": "Supprimez les imports inutilisés pour améliorer la lisibilité"
+    },
+    {
+      "id": "PY-UNUSED-002",
+      "name": "Unused Variable",
+      "description": "Variable déclarée mais jamais utilisée",
+      "severity": "info",
+      "pattern": "(\\w+)\\s*=\\s*[^=].*\\n(?!.*\\1)",
+      "language": "python",
+      "category": "unused",
+      "recommendation": "Supprimez les variables inutilisées"
+    },
+    {
+      "id": "PY-UNUSED-003",
+      "name": "Unused Function",
+      "description": "Fonction définie mais jamais appelée",
+      "severity": "info",
+      "pattern": "def\\s+(\\w+)\\(.*\\):(?!.*\\1\\()",
+      "language": "python",
+      "category": "unused",
+      "recommendation": "Supprimez les fonctions inutilisées"
+    },
+    {
+      "id": "PY-PERF-001",
+      "name": "Inefficient Loop",
+      "description": "Boucle inefficace, utilisez une compréhension de liste",
+      "severity": "info",
+      "pattern": "for\\s+\\w+\\s+in\\s+.*:\\s*\\w+\\.append\\(",
+      "language": "python",
+      "category": "performance",
+      "recommendation": "Utilisez une list comprehension: [x for x in ...]"
+    },
+    {
+      "id": "PY-PERF-002",
+      "name": "String Concatenation in Loop",
+      "description": "Concaténation de chaînes dans une boucle (lent)",
+      "severity": "warning",
+      "pattern": "for\\s+.*:\\s*\\w+\\s*\\+=\\s*['\\\"]",
+      "language": "python",
+      "category": "performance",
+      "recommendation": "Utilisez ''.join() ou une liste"
+    },
+    {
+      "id": "PY-PERF-003",
+      "name": "Global Variable in Loop",
+      "description": "Accès à une variable globale dans une boucle",
+      "severity": "info",
+      "pattern": "for\\s+.*:\\s*global\\s+",
+      "language": "python",
+      "category": "performance",
+      "recommendation": "Stockez la référence dans une variable locale"
+    },
+    {
+      "id": "PY-STYLE-001",
+      "name": "Missing Docstring",
+      "description": "Docstring manquante pour fonction/classe",
+      "severity": "info",
+      "pattern": "(def|class)\\s+\\w+.*:\\s*\\n(?!\\s*['\\\"])",
+      "language": "python",
+      "category": "style",
+      "recommendation": "Ajoutez une docstring pour documenter le code"
+    },
+    {
+      "id": "PY-STYLE-002",
+      "name": "Line Too Long",
+      "description": "Ligne trop longue (>120 caractères)",
+      "severity": "info",
+      "pattern": "^.{121,}$",
+      "language": "python",
+      "category": "style",
+      "recommendation": "Divisez la ligne en plusieurs lignes"
+    },
+    {
+      "id": "PY-ERROR-001",
+      "name": "Bare Except",
+      "description": "Clause except sans type d'exception",
+      "severity": "warning",
+      "pattern": "except\\s*:",
+      "language": "python",
+      "category": "error",
+      "recommendation": "Spécifiez le type d'exception: except ValueError:"
+    },
+    {
+      "id": "PY-ERROR-002",
+      "name": "Mutable Default Argument",
+      "description": "Argument par défaut mutable (liste, dict)",
+      "severity": "warning",
+      "pattern": "def\\s+\\w+\\([^)]*=\\s*(\\[\\]|\\{\\})",
+      "language": "python",
+      "category": "error",
+      "recommendation": "Utilisez None comme défaut et créez l'objet dans la fonction"
+    },
+    {
+      "id": "PY-ERROR-003",
+      "name": "Comparison to None",
+      "description": "Comparaison à None avec == au lieu de is",
+      "severity": "info",
+      "pattern": "(==|!=)\\s*None",
+      "language": "python",
+      "category": "error",
+      "recommendation": "Utilisez 'is None' ou 'is not None'"
+    },
+    {
+      "id": "PY-ERROR-004",
+      "name": "Comparison to True/False",
+      "description": "Comparaison explicite à True/False",
+      "severity": "info",
+      "pattern": "(==|!=)\\s*(True|False)",
+      "language": "python",
+      "category": "error",
+      "recommendation": "Utilisez directement la condition: if variable:"
+    },
+    {
+      "id": "PY-COMPLEX-001",
+      "name": "Too Many Arguments",
+      "description": "Fonction avec trop d'arguments (>5)",
+      "severity": "info",
+      "pattern": "def\\s+\\w+\\([^)]*,.*,.*,.*,.*,.*\\)",
+      "language": "python",
+      "category": "complexity",
+      "recommendation": "Réduisez le nombre d'arguments ou utilisez un objet"
+    },
+    {
+      "id": "PY-COMPLEX-002",
+      "name": "Nested Loop Depth",
+      "description": "Boucles imbriquées trop profondes",
+      "severity": "warning",
+      "pattern": "for\\s+.*:\\s*for\\s+.*:\\s*for\\s+",
+      "language": "python",
+      "category": "complexity",
+      "recommendation": "Refactorisez en fonctions séparées"
+    },
+    {
+      "id": "JS-UNUSED-001",
+      "name": "Unused Variable",
+      "description": "Variable déclarée mais jamais utilisée",
+      "severity": "info",
+      "pattern": "(var|let|const)\\s+(\\w+)\\s*=(?!.*\\2)",
+      "language": "javascript",
+      "category": "unused",
+      "recommendation": "Supprimez les variables inutilisées"
+    },
+    {
+      "id": "JS-UNUSED-002",
+      "name": "Unused Function",
+      "description": "Fonction définie mais jamais appelée",
+      "severity": "info",
+      "pattern": "function\\s+(\\w+)\\(.*\\)\\s*\\{(?!.*\\1\\()",
+      "language": "javascript",
+      "category": "unused",
+      "recommendation": "Supprimez les fonctions inutilisées"
+    },
+    {
+      "id": "JS-ERROR-001",
+      "name": "Use of var",
+      "description": "Utilisation de 'var' au lieu de 'let' ou 'const'",
+      "severity": "warning",
+      "pattern": "\\bvar\\s+",
+      "language": "javascript",
+      "category": "error",
+      "recommendation": "Utilisez 'let' ou 'const' pour une meilleure portée"
+    },
+    {
+      "id": "JS-ERROR-002",
+      "name": "Missing Semicolon",
+      "description": "Point-virgule manquant",
+      "severity": "info",
+      "pattern": "[^;{}\\s]\\s*\\n",
+      "language": "javascript",
+      "category": "error",
+      "recommendation": "Ajoutez un point-virgule à la fin de l'instruction"
+    },
+    {
+      "id": "JS-ERROR-003",
+      "name": "Equality Operator",
+      "description": "Utilisation de == au lieu de ===",
+      "severity": "warning",
+      "pattern": "[^=!]==[^=]",
+      "language": "javascript",
+      "category": "error",
+      "recommendation": "Utilisez === pour une comparaison stricte"
+    },
+    {
+      "id": "JS-ERROR-004",
+      "name": "Console.log in Production",
+      "description": "console.log présent dans le code",
+      "severity": "info",
+      "pattern": "console\\.(log|debug|info)",
+      "language": "javascript",
+      "category": "error",
+      "recommendation": "Supprimez les console.log avant la production"
+    },
+    {
+      "id": "JS-PERF-001",
+      "name": "DOM Query in Loop",
+      "description": "Requête DOM dans une boucle",
+      "severity": "warning",
+      "pattern": "for\\s*\\(.*\\)\\s*\\{[^}]*(querySelector|getElementById)",
+      "language": "javascript",
+      "category": "performance",
+      "recommendation": "Stockez la référence DOM avant la boucle"
+    },
+    {
+      "id": "JS-PERF-002",
+      "name": "Array Push in Loop",
+      "description": "Utilisation de push dans une boucle",
+      "severity": "info",
+      "pattern": "for\\s*\\(.*\\)\\s*\\{[^}]*\\.push\\(",
+      "language": "javascript",
+      "category": "performance",
+      "recommendation": "Considérez map() ou filter() pour plus de clarté"
+    },
+    {
+      "id": "JS-ASYNC-001",
+      "name": "Missing Await",
+      "description": "Fonction async sans await",
+      "severity": "warning",
+      "pattern": "async\\s+function[^{]*\\{(?!.*await)",
+      "language": "javascript",
+      "category": "async",
+      "recommendation": "Ajoutez await ou supprimez async"
+    },
+    {
+      "id": "JS-ASYNC-002",
+      "name": "Promise Not Handled",
+      "description": "Promise sans .catch() ou try/catch",
+      "severity": "warning",
+      "pattern": "\\.then\\([^)]*\\)(?!.*\\.catch)",
+      "language": "javascript",
+      "category": "async",
+      "recommendation": "Ajoutez .catch() pour gérer les erreurs"
+    },
+    {
+      "id": "PHP-UNUSED-001",
+      "name": "Unused Variable",
+      "description": "Variable déclarée mais jamais utilisée",
+      "severity": "info",
+      "pattern": "\\$(\\w+)\\s*=(?!.*\\$\\1)",
+      "language": "php",
+      "category": "unused",
+      "recommendation": "Supprimez les variables inutilisées"
+    },
+    {
+      "id": "PHP-ERROR-001",
+      "name": "Missing Semicolon",
+      "description": "Point-virgule manquant",
+      "severity": "error",
+      "pattern": "[^;{}\\s]\\s*\\n\\s*[^/]",
+      "language": "php",
+      "category": "error",
+      "recommendation": "Ajoutez un point-virgule"
+    },
+    {
+      "id": "PHP-ERROR-002",
+      "name": "Undefined Variable",
+      "description": "Utilisation possible de variable non définie",
+      "severity": "warning",
+      "pattern": "echo\\s+\\$(\\w+)(?!.*\\$\\1\\s*=)",
+      "language": "php",
+      "category": "error",
+      "recommendation": "Définissez la variable avant utilisation"
+    },
+    {
+      "id": "PHP-ERROR-003",
+      "name": "SQL Injection Risk",
+      "description": "Requête SQL avec concaténation",
+      "severity": "critical",
+      "pattern": "(mysql_query|mysqli_query)\\([^)]*\\$",
+      "language": "php",
+      "category": "security",
+      "recommendation": "Utilisez des requêtes préparées"
+    },
+    {
+      "id": "PHP-PERF-001",
+      "name": "Inefficient Array Search",
+      "description": "Utilisation de in_array dans une boucle",
+      "severity": "info",
+      "pattern": "for.*\\{[^}]*in_array\\(",
+      "language": "php",
+      "category": "performance",
+      "recommendation": "Utilisez array_flip() et isset() pour de meilleures performances"
+    },
+    {
+      "id": "PHP-STYLE-001",
+      "name": "Short PHP Tag",
+      "description": "Utilisation de <? au lieu de <?php",
+      "severity": "warning",
+      "pattern": "<\\?[^p]",
+      "language": "php",
+      "category": "style",
+      "recommendation": "Utilisez <?php pour la compatibilité"
+    },
+    {
+      "id": "HTML-ERROR-001",
+      "name": "Unclosed Tag",
+      "description": "Balise HTML non fermée",
+      "severity": "error",
+      "pattern": "<(div|span|p|a|ul|ol|li|table|tr|td|form)(?![^>]*/>)(?!.*</\\1>)",
+      "language": "html",
+      "category": "error",
+      "recommendation": "Fermez la balise HTML"
+    },
+    {
+      "id": "HTML-ERROR-002",
+      "name": "Missing Alt Attribute",
+      "description": "Attribut alt manquant sur image",
+      "severity": "warning",
+      "pattern": "<img(?![^>]*alt=)",
+      "language": "html",
+      "category": "accessibility",
+      "recommendation": "Ajoutez un attribut alt pour l'accessibilité"
+    },
+    {
+      "id": "HTML-ERROR-003",
+      "name": "Inline Style",
+      "description": "Style inline détecté",
+      "severity": "info",
+      "pattern": "<[^>]+style=['\\\"]",
+      "language": "html",
+      "category": "style",
+      "recommendation": "Utilisez une feuille de style CSS externe"
+    },
+    {
+      "id": "HTML-ERROR-004",
+      "name": "Deprecated Tag",
+      "description": "Balise HTML obsolète",
+      "severity": "warning",
+      "pattern": "<(font|center|marquee|blink|big|strike|tt)",
+      "language": "html",
+      "category": "deprecated",
+      "recommendation": "Utilisez CSS pour le style"
+    },
+    {
+      "id": "HTML-ACCESS-001",
+      "name": "Missing Label for Input",
+      "description": "Input sans label associé",
+      "severity": "warning",
+      "pattern": "<input(?![^>]*id=)(?![^>]*aria-label)",
+      "language": "html",
+      "category": "accessibility",
+      "recommendation": "Ajoutez un label ou aria-label"
+    },
+    {
+      "id": "HTML-SEO-001",
+      "name": "Missing Meta Description",
+      "description": "Meta description manquante",
+      "severity": "info",
+      "pattern": "<head>(?!.*<meta[^>]*name=['\\\"]description)",
+      "language": "html",
+      "category": "seo",
+      "recommendation": "Ajoutez une meta description pour le SEO"
+    },
+    {
+      "id": "CSS-UNUSED-001",
+      "name": "Unused CSS Rule",
+      "description": "Règle CSS potentiellement inutilisée",
+      "severity": "info",
+      "pattern": "\\.[a-z-]+\\s*\\{(?!.*used)",
+      "language": "css",
+      "category": "unused",
+      "recommendation": "Vérifiez si cette classe est utilisée"
+    },
+    {
+      "id": "CSS-ERROR-001",
+      "name": "Missing Semicolon",
+      "description": "Point-virgule manquant",
+      "severity": "error",
+      "pattern": ":\\s*[^;{}]+\\s*\\n\\s*[a-z-]+:",
+      "language": "css",
+      "category": "error",
+      "recommendation": "Ajoutez un point-virgule"
+    },
+    {
+      "id": "CSS-ERROR-002",
+      "name": "Invalid Color Value",
+      "description": "Valeur de couleur invalide",
+      "severity": "error",
+      "pattern": "color:\\s*#[0-9a-fA-F]{1,2}[^0-9a-fA-F;]",
+      "language": "css",
+      "category": "error",
+      "recommendation": "Utilisez un format de couleur valide (#RGB ou #RRGGBB)"
+    },
+    {
+      "id": "CSS-PERF-001",
+      "name": "Universal Selector",
+      "description": "Sélecteur universel (*) utilisé",
+      "severity": "info",
+      "pattern": "\\*\\s*\\{",
+      "language": "css",
+      "category": "performance",
+      "recommendation": "Évitez le sélecteur universel pour de meilleures performances"
+    },
+    {
+      "id": "CSS-PERF-002",
+      "name": "Too Many Font Imports",
+      "description": "Trop d'imports de polices",
+      "severity": "info",
+      "pattern": "@import.*font.*\\n.*@import.*font.*\\n.*@import.*font",
+      "language": "css",
+      "category": "performance",
+      "recommendation": "Limitez le nombre de polices importées"
+    },
+    {
+      "id": "CSS-STYLE-001",
+      "name": "Important Overuse",
+      "description": "Utilisation excessive de !important",
+      "severity": "warning",
+      "pattern": "!important",
+      "language": "css",
+      "category": "style",
+      "recommendation": "Évitez !important, améliorez la spécificité"
+    },
+    {
+      "id": "BASH-ERROR-001",
+      "name": "Unquoted Variable",
+      "description": "Variable non quotée",
+      "severity": "warning",
+      "pattern": "\\$\\{?\\w+\\}?(?!['\\\"])",
+      "language": "bash",
+      "category": "error",
+      "recommendation": "Quotez les variables: \"$var\""
+    },
+    {
+      "id": "BASH-ERROR-002",
+      "name": "Missing Shebang",
+      "description": "Shebang manquant",
+      "severity": "warning",
+      "pattern": "^(?!#!)",
+      "language": "bash",
+      "category": "error",
+      "recommendation": "Ajoutez #!/bin/bash au début du fichier"
+    },
+    {
+      "id": "BASH-ERROR-003",
+      "name": "Command Not Checked",
+      "description": "Code de retour de commande non vérifié",
+      "severity": "warning",
+      "pattern": "(rm|mv|cp)\\s+[^;]*\\n(?!\\s*if|\\s*\\|\\|)",
+      "language": "bash",
+      "category": "error",
+      "recommendation": "Vérifiez le code de retour: command || exit 1"
+    },
+    {
+      "id": "BASH-PERF-001",
+      "name": "Useless Cat",
+      "description": "Utilisation inutile de cat",
+      "severity": "info",
+      "pattern": "cat\\s+\\S+\\s*\\|\\s*(grep|awk|sed)",
+      "language": "bash",
+      "category": "performance",
+      "recommendation": "Utilisez directement: grep pattern file"
+    },
+    {
+      "id": "BASH-STYLE-001",
+      "name": "Deprecated Backticks",
+      "description": "Backticks obsolètes",
+      "severity": "info",
+      "pattern": "`[^`]+`",
+      "language": "bash",
+      "category": "style",
+      "recommendation": "Utilisez $() au lieu de backticks"
+    },
+    {
+      "id": "GEN-SMELL-001",
+      "name": "Magic Number",
+      "description": "Nombre magique détecté",
+      "severity": "info",
+      "pattern": "[^a-zA-Z_]\\d{3,}[^a-zA-Z_]",
+      "language": "all",
+      "category": "smell",
+      "recommendation": "Utilisez une constante nommée"
+    },
+    {
+      "id": "GEN-SMELL-002",
+      "name": "Commented Code",
+      "description": "Code commenté détecté",
+      "severity": "info",
+      "pattern": "#\\s*(def|function|class|var|let|const)\\s+",
+      "language": "all",
+      "category": "smell",
+      "recommendation": "Supprimez le code commenté ou utilisez le contrôle de version"
+    },
+    {
+      "id": "GEN-SMELL-003",
+      "name": "TODO Comment",
+      "description": "Commentaire TODO détecté",
+      "severity": "info",
+      "pattern": "(#|//|/\\*)\\s*TODO",
+      "language": "all",
+      "category": "smell",
+      "recommendation": "Créez une tâche ou corrigez le problème"
+    },
+    {
+      "id": "GEN-SMELL-004",
+      "name": "FIXME Comment",
+      "description": "Commentaire FIXME détecté",
+      "severity": "warning",
+      "pattern": "(#|//|/\\*)\\s*FIXME",
+      "language": "all",
+      "category": "smell",
+      "recommendation": "Corrigez le problème identifié"
+    },
+    {
+      "id": "GEN-SMELL-005",
+      "name": "Duplicate Code",
+      "description": "Code dupliqué possible",
+      "severity": "info",
+      "pattern": "(.{50,})\\n.*\\1",
+      "language": "all",
+      "category": "smell",
+      "recommendation": "Extrayez le code dupliqué dans une fonction"
+    }
+  ],
+  "total": 133,
+  "last_updated": "2025-11-22T22:38:02.693991",
+  "standards": [
+    "PEP8",
+    "PEP257",
+    "Google Style Guide",
+    "Code Quality",
+    "Critical Errors"
+  ]
+}

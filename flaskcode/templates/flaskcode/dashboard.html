@@ -1,0 +1,823 @@
+{% extends 'flaskcode/_base.html' %}
+
+{% block page_title %}{{ app_title }} - Dashboard Monitoring{% endblock %}
+
+{% block page_styles %}
+<link rel="stylesheet" type="text/css" href="{{ url_for('flaskcode.static', filename='vendor/font-awesome/css/font-awesome.min.css') }}" />
+<style>
+:root {
+    --color-teal: #14b8a6;
+    --color-emerald: #10b981;
+    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    --text-secondary: #6b7280;
+}
+.metric-card {
+    background: white;
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    border-left: 4px solid #14b8a6;
+}
+.chart-container {
+    position: relative;
+    height: 80px;
+    width: 100%;
+}
+.chart-container-large {
+    position: relative;
+    height: 300px;
+    width: 100%;
+}
+.chart-container-medium {
+    position: relative;
+    height: 150px;
+    width: 100%;
+}
+.metric-value {
+    font-size: 36px;
+    font-weight: 700;
+    color: #10b981;
+}
+.metric-label {
+    color: #6b7280;
+    font-size: 14px;
+    text-transform: uppercase;
+}
+.progress {
+    height: 25px;
+    margin-top: 10px;
+}
+.alert-item {
+    background: white;
+    border-left: 4px solid #f59e0b;
+    padding: 15px;
+    margin-bottom: 10px;
+    border-radius: 6px;
+}
+.alert-item.warning {
+    border-left-color: #f59e0b;
+}
+.alert-item.error {
+    border-left-color: #ef4444;
+}
+.alert-item.info {
+    border-left-color: #3b82f6;
+}
+</style>
+{% endblock %}
+
+{% block page_content %}
+<div class="row">
+    <!-- Métriques Système en temps réel -->
+    <div class="col-md-4">
+        <div class="metric-card">
+            <div class="metric-label">
+                <i class="fa fa-microchip"></i> CPU
+            </div>
+            <div class="metric-value" id="cpu-value">--</div>
+            <div class="progress">
+                <div class="progress-bar progress-bar-success" id="cpu-bar" style="width: 0%"></div>
+            </div>
+            <div class="chart-container">
+                <canvas id="cpu-chart"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="metric-card">
+            <div class="metric-label">
+                <i class="fa fa-memory"></i> Mémoire
+            </div>
+            <div class="metric-value" id="memory-value">--</div>
+            <div class="progress">
+                <div class="progress-bar progress-bar-info" id="memory-bar" style="width: 0%"></div>
+            </div>
+            <div class="chart-container">
+                <canvas id="memory-chart"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="metric-card">
+            <div class="metric-label">
+                <i class="fa fa-hdd-o"></i> Disque
+            </div>
+            <div class="metric-value" id="disk-value">--</div>
+            <div class="progress">
+                <div class="progress-bar progress-bar-warning" id="disk-bar" style="width: 0%"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Statistiques de connexion et requêtes -->
+    <div class="col-md-6">
+        <div class="panel panel-default">
+            <div class="panel-heading">
+                <i class="fa fa-line-chart"></i> <strong>Activité Réseau</strong>
+            </div>
+            <div class="panel-body">
+                <div class="row">
+                    <div class="col-xs-6">
+                        <div style="text-align: center; padding: 20px;">
+                            <div style="font-size: 32px; font-weight: bold; color: var(--color-emerald);" id="request-count">0</div>
+                            <div style="color: #6b7280; font-size: 14px;">Requêtes (24h)</div>
+                        </div>
+                    </div>
+                    <div class="col-xs-6">
+                        <div style="text-align: center; padding: 20px;">
+                            <div style="font-size: 32px; font-weight: bold; color: var(--color-teal);" id="connection-count">0</div>
+                            <div style="color: #6b7280; font-size: 14px;">Connexions actives</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="chart-container-medium">
+                    <canvas id="requests-chart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Applications actives -->
+    <div class="col-md-6">
+        <div class="panel panel-default">
+            <div class="panel-heading">
+                <i class="fa fa-rocket"></i> <strong>Applications Actives</strong>
+            </div>
+            <div class="panel-body">
+                <div id="active-apps-container">
+                    <p class="text-center text-muted">
+                        <i class="fa fa-spinner fa-spin"></i> Chargement...
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Historique des métriques -->
+    <div class="col-md-12">
+        <div class="panel panel-default">
+            <div class="panel-heading">
+                <i class="fa fa-history"></i> <strong>Historique des Métriques Système</strong>
+                <div class="btn-group btn-group-xs pull-right" style="margin-left: 10px;">
+                    <button class="btn btn-default history-period" data-hours="1">1h</button>
+                    <button class="btn btn-default history-period active" data-hours="6">6h</button>
+                    <button class="btn btn-default history-period" data-hours="24">24h</button>
+                    <button class="btn btn-default history-period" data-days="7">7j</button>
+                    <button class="btn btn-default history-period" data-days="30">30j</button>
+                    <button class="btn btn-default history-period" data-days="365">1an</button>
+                    <button class="btn btn-default" id="custom-period-btn">
+                        <i class="fa fa-calendar"></i> Personnalisé
+                    </button>
+                </div>
+            </div>
+            <div class="panel-body">
+                <div class="chart-container-large">
+                    <canvas id="history-chart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Période Personnalisée -->
+<div class="modal fade" id="customPeriodModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
+                <h4 class="modal-title"><i class="fa fa-calendar"></i> Période Personnalisée</h4>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Date de début</label>
+                    <input type="datetime-local" class="form-control" id="custom-start-date">
+                </div>
+                <div class="form-group">
+                    <label>Date de fin</label>
+                    <input type="datetime-local" class="form-control" id="custom-end-date">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Annuler</button>
+                <button type="button" class="btn btn-primary" id="apply-custom-period">
+                    <i class="fa fa-check"></i> Appliquer
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Mise à jour des Règles de Sécurité -->
+    <div class="col-md-12">
+        <div class="panel panel-default">
+            <div class="panel-heading" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+                <i class="fa fa-shield"></i> <strong>Règles de Sécurité & Analyse</strong>
+                <span class="pull-right" id="rules-last-update" style="font-size: 12px;">
+                    <i class="fa fa-clock-o"></i> Dernière mise à jour : --
+                </span>
+            </div>
+            <div class="panel-body">
+                <div class="row">
+                    <div class="col-md-8">
+                        <p style="color: #6b7280; margin-bottom: 15px;">
+                            <i class="fa fa-info-circle"></i> 
+                            Les règles de sécurité et d'analyse sont essentielles pour détecter les vulnérabilités et les erreurs dans votre code.
+                            Il est recommandé de les mettre à jour régulièrement pour bénéficier des dernières protections.
+                        </p>
+                        <div id="rules-status" style="margin-bottom: 15px;">
+                            <div class="alert alert-info" style="margin-bottom: 10px;">
+                                <strong><i class="fa fa-database"></i> Règles de Sécurité :</strong> 
+                                <span id="security-rules-count">--</span> règles chargées
+                            </div>
+                            <div class="alert alert-info" style="margin-bottom: 0;">
+                                <strong><i class="fa fa-bug"></i> Règles d'Analyse :</strong> 
+                                <span id="analysis-rules-count">--</span> patterns chargés
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 text-center">
+                        <div style="padding: 20px; background: #f9fafb; border-radius: 8px;">
+                            <button class="btn btn-lg btn-success" id="update-rules-btn" style="width: 100%; margin-bottom: 10px;">
+                                <i class="fa fa-download"></i> Mettre à Jour les Règles
+                            </button>
+                            <button class="btn btn-default" id="check-rules-btn" style="width: 100%;">
+                                <i class="fa fa-check-circle"></i> Vérifier l'État
+                            </button>
+                            <p style="font-size: 12px; color: #6b7280; margin-top: 10px; margin-bottom: 0;">
+                                <i class="fa fa-calendar"></i> Mise à jour recommandée : quotidienne
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                <div id="update-progress" style="display: none; margin-top: 15px;">
+                    <div class="progress" style="height: 30px;">
+                        <div class="progress-bar progress-bar-striped active" id="update-progress-bar" style="width: 0%">
+                            <span id="update-progress-text">0%</span>
+                        </div>
+                    </div>
+                    <p class="text-center" id="update-status-text">
+                        <i class="fa fa-spinner fa-spin"></i> Mise à jour en cours...
+                    </p>
+                </div>
+                <div id="update-result" style="display: none; margin-top: 15px;"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Alertes -->
+    <div class="col-md-12">
+        <div class="panel panel-default">
+            <div class="panel-heading">
+                <i class="fa fa-bell"></i> <strong>Alertes Récentes</strong>
+                <button class="btn btn-xs btn-primary pull-right" id="refresh-dashboard">
+                    <i class="fa fa-refresh"></i> Actualiser
+                </button>
+            </div>
+            <div class="panel-body">
+                <div id="alerts-container">
+                    <p class="text-center text-muted">
+                        <i class="fa fa-spinner fa-spin"></i> Chargement...
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block page_scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+<script type="text/javascript">
+(function($) {
+    // Historique des données pour les graphiques
+    var cpuHistory = [];
+    var memoryHistory = [];
+    var requestHistory = [];
+    var timeLabels = [];
+    var maxHistoryPoints = 60;
+    
+    // Graphiques
+    var cpuChart, memoryChart, requestsChart, historyChart;
+    
+    function initCharts() {
+        // Mini graphique CPU
+        var cpuCtx = document.getElementById('cpu-chart').getContext('2d');
+        cpuChart = new Chart(cpuCtx, {
+            type: 'line',
+            data: {
+                labels: [],
+                datasets: [{
+                    data: [],
+                    borderColor: '#10b981',
+                    backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                    borderWidth: 2,
+                    tension: 0.4,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { min: 0, max: 100, display: false },
+                    x: { display: false }
+                }
+            }
+        });
+        
+        // Mini graphique Mémoire
+        var memCtx = document.getElementById('memory-chart').getContext('2d');
+        memoryChart = new Chart(memCtx, {
+            type: 'line',
+            data: {
+                labels: [],
+                datasets: [{
+                    data: [],
+                    borderColor: '#3b82f6',
+                    backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                    borderWidth: 2,
+                    tension: 0.4,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { min: 0, max: 100, display: false },
+                    x: { display: false }
+                }
+            }
+        });
+        
+        // Graphique des requêtes
+        var reqCtx = document.getElementById('requests-chart').getContext('2d');
+        requestsChart = new Chart(reqCtx, {
+            type: 'bar',
+            data: {
+                labels: [],
+                datasets: [{
+                    label: 'Requêtes',
+                    data: [],
+                    backgroundColor: 'rgba(16, 185, 129, 0.6)',
+                    borderColor: '#10b981',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { beginAtZero: true }
+                }
+            }
+        });
+        
+        // Graphique historique
+        var histCtx = document.getElementById('history-chart').getContext('2d');
+        historyChart = new Chart(histCtx, {
+            type: 'line',
+            data: {
+                labels: [],
+                datasets: [
+                    {
+                        label: 'CPU %',
+                        data: [],
+                        borderColor: '#10b981',
+                        backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                        borderWidth: 2,
+                        tension: 0.4,
+                        yAxisID: 'y'
+                    },
+                    {
+                        label: 'Mémoire %',
+                        data: [],
+                        borderColor: '#3b82f6',
+                        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                        borderWidth: 2,
+                        tension: 0.4,
+                        yAxisID: 'y'
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: { mode: 'index', intersect: false },
+                plugins: {
+                    legend: { display: true, position: 'top' }
+                },
+                scales: {
+                    y: { type: 'linear', display: true, position: 'left', min: 0, max: 100 }
+                }
+            }
+        });
+    }
+    
+    function updateChartData(chart, newValue) {
+        if (chart.data.labels.length >= 20) {
+            chart.data.labels.shift();
+            chart.data.datasets[0].data.shift();
+        }
+        chart.data.labels.push('');
+        chart.data.datasets[0].data.push(newValue);
+        chart.update('none');
+    }
+    
+    function loadSystemMetrics() {
+        $.get('{{ url_for("flaskcode.current_system_stats") }}')
+            .done(function(resp) {
+                if (resp.success && resp.stats) {
+                    var stats = resp.stats;
+                    
+                    // CPU
+                    $('#cpu-value').text(stats.cpu_percent.toFixed(1) + '%');
+                    $('#cpu-bar').css('width', stats.cpu_percent + '%');
+                    if (stats.cpu_percent > 80) {
+                        $('#cpu-bar').removeClass('progress-bar-success').addClass('progress-bar-danger');
+                    } else {
+                        $('#cpu-bar').removeClass('progress-bar-danger').addClass('progress-bar-success');
+                    }
+                    updateChartData(cpuChart, stats.cpu_percent);
+                    
+                    // Mémoire
+                    $('#memory-value').text(stats.memory_percent.toFixed(1) + '%');
+                    $('#memory-bar').css('width', stats.memory_percent + '%');
+                    if (stats.memory_percent > 80) {
+                        $('#memory-bar').removeClass('progress-bar-info').addClass('progress-bar-danger');
+                    } else {
+                        $('#memory-bar').removeClass('progress-bar-danger').addClass('progress-bar-info');
+                    }
+                    updateChartData(memoryChart, stats.memory_percent);
+                    
+                    // Disque
+                    $('#disk-value').text(stats.disk_percent.toFixed(1) + '%');
+                    $('#disk-bar').css('width', stats.disk_percent + '%');
+                    if (stats.disk_percent > 80) {
+                        $('#disk-bar').removeClass('progress-bar-warning').addClass('progress-bar-danger');
+                    } else {
+                        $('#disk-bar').removeClass('progress-bar-danger').addClass('progress-bar-warning');
+                    }
+                    
+                    // Historique
+                    cpuHistory.push(stats.cpu_percent);
+                    memoryHistory.push(stats.memory_percent);
+                    if (cpuHistory.length > maxHistoryPoints) {
+                        cpuHistory.shift();
+                        memoryHistory.shift();
+                    }
+                    
+                    // Charger les statistiques de requêtes
+                    loadRequestStats();
+                }
+            })
+            .fail(function() {
+                console.error('Erreur lors du chargement des métriques');
+            });
+    }
+    
+    function loadRequestStats() {
+        $.get('{{ url_for("flaskcode.request_stats") }}?hours=24')
+            .done(function(resp) {
+                if (resp.success) {
+                    $('#request-count').text(resp.total_requests || 0);
+                    $('#connection-count').text(resp.active_connections || 0);
+                    
+                    // Mettre à jour le graphique des requêtes
+                    if (resp.requests_by_hour && resp.requests_by_hour.length > 0) {
+                        var labels = [];
+                        var data = [];
+                        resp.requests_by_hour.forEach(function(item) {
+                            labels.push(item.hour);
+                            data.push(item.count);
+                        });
+                        requestsChart.data.labels = labels;
+                        requestsChart.data.datasets[0].data = data;
+                        requestsChart.update();
+                    }
+                }
+            })
+            .fail(function() {
+                console.error('Erreur chargement stats requêtes');
+            });
+    }
+    
+    function loadHistoricalMetrics(hours) {
+        $.get('{{ url_for("flaskcode.system_monitoring") }}?hours=' + hours)
+            .done(function(resp) {
+                if (resp.success && resp.metrics) {
+                    updateHistoryChart(resp.metrics, false);
+                }
+            });
+    }
+    
+    function loadActiveApps() {
+        $.get('{{ url_for("flaskcode.list_apps") }}')
+            .done(function(resp) {
+                if (resp && resp.apps) {
+                    var html = '';
+                    var activeCount = 0;
+                    
+                    resp.apps.forEach(function(appName) {
+                        // Vérifier le statut (simplifié)
+                        html += '<div style="padding: 8px; border-bottom: 1px solid #e5e7eb;">';
+                        html += '<i class="fa fa-circle" style="color: #10b981;"></i> ';
+                        html += '<strong>' + appName + '</strong>';
+                        html += '</div>';
+                        activeCount++;
+                    });
+                    
+                    if (activeCount === 0) {
+                        html = '<p class="text-center text-muted">Aucune application active</p>';
+                    }
+                    
+                    $('#active-apps-container').html(html);
+                }
+            });
+    }
+    
+    function loadAlerts() {
+        $.get('{{ url_for("flaskcode.list_alerts") }}?limit=10')
+            .done(function(resp) {
+                if (resp.success && resp.alerts) {
+                    if (resp.alerts.length === 0) {
+                        $('#alerts-container').html('<div class="alert alert-success"><i class="fa fa-check"></i> Aucune alerte active</div>');
+                    } else {
+                        var html = '';
+                        resp.alerts.forEach(function(alert) {
+                            html += '<div class="alert-item ' + alert.severity + '">';
+                            html += '<strong>' + (alert.app_name || 'Système') + '</strong> - ';
+                            html += alert.message;
+                            html += '<br><small class="text-muted">' + alert.timestamp + '</small>';
+                            html += '<button class="btn btn-xs btn-default pull-right resolve-alert" data-id="' + alert.id + '">';
+                            html += '<i class="fa fa-check"></i> Résoudre';
+                            html += '</button>';
+                            html += '</div>';
+                        });
+                        $('#alerts-container').html(html);
+                        
+                        $('.resolve-alert').on('click', function() {
+                            var alertId = $(this).data('id');
+                            resolveAlert(alertId);
+                        });
+                    }
+                }
+            })
+            .fail(function() {
+                $('#alerts-container').html('<div class="alert alert-danger">Erreur lors du chargement des alertes</div>');
+            });
+    }
+    
+    function resolveAlert(alertId) {
+        $.post('{{ url_for("flaskcode.resolve_alert_route", alert_id=0) }}'.replace('/0/', '/' + alertId + '/'))
+            .done(function(resp) {
+                if (resp.success) {
+                    loadAlerts();
+                }
+            });
+    }
+    
+    function refreshDashboard() {
+        loadSystemMetrics();
+        loadAlerts();
+        loadActiveApps();
+    }
+    
+    // Initialiser les graphiques
+    initCharts();
+    
+    // Charger au démarrage
+    refreshDashboard();
+    loadHistoricalMetrics(6);
+    
+    // Actualiser toutes les 5 secondes
+    setInterval(refreshDashboard, 5000);
+    
+    // Bouton actualiser
+    $('#refresh-dashboard').on('click', function() {
+        refreshDashboard();
+    });
+    
+    // Boutons de période historique
+    $('.history-period').on('click', function() {
+        $('.history-period').removeClass('active');
+        $(this).addClass('active');
+        
+        var hours = $(this).data('hours');
+        var days = $(this).data('days');
+        
+        if (hours) {
+            loadHistoricalMetrics(hours);
+        } else if (days) {
+            loadHistoricalMetricsByDays(days);
+        }
+    });
+    
+    // Période personnalisée
+    $('#custom-period-btn').on('click', function() {
+        // Définir les valeurs par défaut
+        var now = new Date();
+        var yesterday = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+        
+        $('#custom-end-date').val(formatDateTimeLocal(now));
+        $('#custom-start-date').val(formatDateTimeLocal(yesterday));
+        
+        $('#customPeriodModal').modal('show');
+    });
+    
+    $('#apply-custom-period').on('click', function() {
+        var startDate = $('#custom-start-date').val();
+        var endDate = $('#custom-end-date').val();
+        
+        if (!startDate || !endDate) {
+            alert('Veuillez sélectionner les deux dates');
+            return;
+        }
+        
+        loadHistoricalMetricsCustom(startDate, endDate);
+        $('#customPeriodModal').modal('hide');
+        $('.history-period').removeClass('active');
+    });
+    
+    function formatDateTimeLocal(date) {
+        var year = date.getFullYear();
+        var month = ('0' + (date.getMonth() + 1)).slice(-2);
+        var day = ('0' + date.getDate()).slice(-2);
+        var hours = ('0' + date.getHours()).slice(-2);
+        var minutes = ('0' + date.getMinutes()).slice(-2);
+        return year + '-' + month + '-' + day + 'T' + hours + ':' + minutes;
+    }
+    
+    function loadHistoricalMetricsByDays(days) {
+        var hours = days * 24;
+        $.get('{{ url_for("flaskcode.system_monitoring") }}?hours=' + hours)
+            .done(function(resp) {
+                if (resp.success && resp.metrics) {
+                    updateHistoryChart(resp.metrics, days > 1);
+                }
+            });
+    }
+    
+    function loadHistoricalMetricsCustom(startDate, endDate) {
+        $.get('{{ url_for("flaskcode.system_monitoring") }}?start=' + startDate + '&end=' + endDate)
+            .done(function(resp) {
+                if (resp.success && resp.metrics) {
+                    updateHistoryChart(resp.metrics, true);
+                }
+            });
+    }
+    
+    function updateHistoryChart(metrics, showDates) {
+        var labels = [];
+        var cpuData = [];
+        var memData = [];
+        
+        metrics.reverse().forEach(function(m) {
+            var time = new Date(m.timestamp);
+            if (showDates) {
+                labels.push(time.getDate() + '/' + (time.getMonth() + 1) + ' ' + time.getHours() + 'h');
+            } else {
+                labels.push(time.getHours() + ':' + ('0' + time.getMinutes()).slice(-2));
+            }
+            cpuData.push(m.cpu_percent);
+            memData.push(m.memory_percent);
+        });
+        
+        historyChart.data.labels = labels;
+        historyChart.data.datasets[0].data = cpuData;
+        historyChart.data.datasets[1].data = memData;
+        historyChart.update('none');
+    }
+    
+    // ========================================
+    // Gestion de la mise à jour des règles
+    // ========================================
+    
+    // Charger l'état des règles au démarrage
+    function loadRulesStatus() {
+        $.get('/security/rules-status')
+            .done(function(resp) {
+                if (resp.success) {
+                    $('#security-rules-count').text(resp.security_rules_count || 0);
+                    $('#analysis-rules-count').text(resp.analysis_patterns_count || 0);
+                    
+                    if (resp.last_update) {
+                        var date = new Date(resp.last_update);
+                        $('#rules-last-update').html(
+                            '<i class="fa fa-clock-o"></i> Dernière mise à jour : ' + 
+                            date.toLocaleDateString() + ' ' + date.toLocaleTimeString()
+                        );
+                    }
+                }
+            })
+            .fail(function() {
+                $('#security-rules-count').text('Erreur');
+                $('#analysis-rules-count').text('Erreur');
+            });
+    }
+    
+    // Bouton "Vérifier l'État"
+    $('#check-rules-btn').on('click', function() {
+        var $btn = $(this);
+        $btn.prop('disabled', true).html('<i class="fa fa-spinner fa-spin"></i> Vérification...');
+        
+        loadRulesStatus();
+        
+        setTimeout(function() {
+            $btn.prop('disabled', false).html('<i class="fa fa-check-circle"></i> Vérifier l\'État');
+        }, 1000);
+    });
+    
+    // Bouton "Mettre à Jour les Règles"
+    $('#update-rules-btn').on('click', function() {
+        if (!confirm('Voulez-vous mettre à jour les règles de sécurité et d\'analyse ?\n\nCela peut prendre quelques secondes.')) {
+            return;
+        }
+        
+        var $btn = $(this);
+        $btn.prop('disabled', true).html('<i class="fa fa-spinner fa-spin"></i> Mise à jour...');
+        $('#check-rules-btn').prop('disabled', true);
+        
+        // Afficher la barre de progression
+        $('#update-progress').show();
+        $('#update-result').hide();
+        $('#update-progress-bar').css('width', '0%');
+        $('#update-progress-text').text('0%');
+        $('#update-status-text').html('<i class="fa fa-spinner fa-spin"></i> Initialisation...');
+        
+        // Simuler la progression
+        var progress = 0;
+        var progressInterval = setInterval(function() {
+            progress += Math.random() * 15;
+            if (progress > 90) progress = 90;
+            $('#update-progress-bar').css('width', progress + '%');
+            $('#update-progress-text').text(Math.round(progress) + '%');
+        }, 200);
+        
+        // Lancer la mise à jour
+        $.post('/security/update-rules')
+            .done(function(resp) {
+                clearInterval(progressInterval);
+                $('#update-progress-bar').css('width', '100%');
+                $('#update-progress-text').text('100%');
+                
+                setTimeout(function() {
+                    $('#update-progress').hide();
+                    
+                    if (resp.success) {
+                        $('#update-status-text').html('<i class="fa fa-check-circle"></i> Mise à jour terminée');
+                        $('#update-result').html(
+                            '<div class="alert alert-success">' +
+                            '<h4><i class="fa fa-check-circle"></i> Mise à jour réussie !</h4>' +
+                            '<p><strong>Règles de sécurité :</strong> ' + (resp.security_rules_updated || 0) + ' règles mises à jour</p>' +
+                            '<p><strong>Règles d\'analyse :</strong> ' + (resp.analysis_patterns_updated || 0) + ' patterns mis à jour</p>' +
+                            '<p><strong>Durée :</strong> ' + (resp.duration || 0) + ' secondes</p>' +
+                            '<p style="margin-bottom: 0;"><i class="fa fa-info-circle"></i> ' + (resp.message || 'Les règles ont été mises à jour avec succès.') + '</p>' +
+                            '</div>'
+                        ).show();
+                        
+                        // Recharger l'état
+                        loadRulesStatus();
+                    } else {
+                        $('#update-result').html(
+                            '<div class="alert alert-danger">' +
+                            '<h4><i class="fa fa-exclamation-triangle"></i> Erreur</h4>' +
+                            '<p>' + (resp.message || 'Une erreur est survenue lors de la mise à jour.') + '</p>' +
+                            '</div>'
+                        ).show();
+                    }
+                }, 500);
+            })
+            .fail(function(xhr) {
+                clearInterval(progressInterval);
+                $('#update-progress').hide();
+                $('#update-result').html(
+                    '<div class="alert alert-danger">' +
+                    '<h4><i class="fa fa-exclamation-triangle"></i> Erreur de connexion</h4>' +
+                    '<p>Impossible de contacter le serveur. Vérifiez votre connexion.</p>' +
+                    '</div>'
+                ).show();
+            })
+            .always(function() {
+                $btn.prop('disabled', false).html('<i class="fa fa-download"></i> Mettre à Jour les Règles');
+                $('#check-rules-btn').prop('disabled', false);
+            });
+    });
+    
+    // Charger l'état au démarrage
+    loadRulesStatus();
+    
+})(jQuery);
+</script>
+{% endblock %}

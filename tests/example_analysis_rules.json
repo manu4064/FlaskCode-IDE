@@ -1,0 +1,25 @@
+{
+  "patterns": [
+    {
+      "id": "ANAL-WEB-001",
+      "name": "Fonction trop complexe",
+      "severity": "warning",
+      "pattern": "def.*:(?:\\n(?!def).*){100,}",
+      "category": "complexity"
+    },
+    {
+      "id": "ANAL-WEB-002",
+      "name": "Import circulaire détecté",
+      "severity": "error",
+      "pattern": "from\\s+(\\w+)\\s+import.*\\n.*from\\s+.*\\s+import\\s+\\1",
+      "category": "architecture"
+    },
+    {
+      "id": "ANAL-WEB-003",
+      "name": "Variable non utilisée",
+      "severity": "info",
+      "pattern": "^\\s*(\\w+)\\s*=\\s*[^=].*$(?!.*\\1)",
+      "category": "code_quality"
+    }
+  ]
+}

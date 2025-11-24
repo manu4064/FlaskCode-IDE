@@ -1,0 +1,263 @@
+/**
+ * Styles pour les panneaux d'analyse (erreurs et sécurité)
+ */
+
+/* Scrollbar personnalisée */
+#errors-list::-webkit-scrollbar,
+#security-issues::-webkit-scrollbar {
+    width: 8px;
+}
+
+#errors-list::-webkit-scrollbar-track,
+#security-issues::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 4px;
+}
+
+#errors-list::-webkit-scrollbar-thumb,
+#security-issues::-webkit-scrollbar-thumb {
+    background: #888;
+    border-radius: 4px;
+}
+
+#errors-list::-webkit-scrollbar-thumb:hover,
+#security-issues::-webkit-scrollbar-thumb:hover {
+    background: #555;
+}
+
+/* Animations */
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.error-file-group,
+.security-file-group {
+    animation: slideIn 0.3s ease-out;
+}
+
+/* Hover effects */
+.error-file-group > div:first-child:hover,
+.security-file-group > div:first-child:hover {
+    background: #f8f9fa !important;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+/* Badge styles */
+.badge {
+    font-weight: 600;
+    padding: 4px 8px;
+    border-radius: 12px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    #errors-stats .col-xs-3,
+    #security-stats .col-xs-3 {
+        margin-bottom: 10px;
+    }
+    
+    #errors-filters .btn-group,
+    #security-filters .btn-group {
+        display: flex;
+        flex-wrap: wrap;
+    }
+    
+    #errors-filters .pull-right,
+    #security-filters .pull-right {
+        float: none !important;
+        margin-top: 10px;
+    }
+}
+
+/* Loading state */
+.panel-body.loading {
+    opacity: 0.6;
+    pointer-events: none;
+}
+
+/* Empty state */
+.empty-state {
+    padding: 60px 20px;
+    text-align: center;
+}
+
+.empty-state i {
+    font-size: 4em;
+    opacity: 0.3;
+    margin-bottom: 20px;
+}
+
+/* Code blocks */
+.issue-code,
+.error-details {
+    max-height: 200px;
+    overflow-y: auto;
+}
+
+.issue-code::-webkit-scrollbar,
+.error-details::-webkit-scrollbar {
+    height: 6px;
+}
+
+.issue-code::-webkit-scrollbar-track,
+.error-details::-webkit-scrollbar-track {
+    background: #2d2d2d;
+}
+
+.issue-code::-webkit-scrollbar-thumb,
+.error-details::-webkit-scrollbar-thumb {
+    background: #555;
+    border-radius: 3px;
+}
+
+/* Tooltips */
+[data-toggle="tooltip"] {
+    cursor: help;
+}
+
+/* Print styles */
+@media print {
+    #errors-panel,
+    #security-panel {
+        page-break-inside: avoid;
+    }
+    
+    .panel-heading button {
+        display: none;
+    }
+    
+    #errors-filters,
+    #security-filters {
+        display: none;
+    }
+}
+
+/* Dark mode support */
+@media (prefers-color-scheme: dark) {
+    .panel-body {
+        background: #1e1e1e !important;
+    }
+    
+    .error-file-group > div:first-child,
+    .security-file-group > div:first-child {
+        background: #2d2d2d !important;
+        border-color: #444 !important;
+    }
+    
+    #errors-stats > div > div,
+    #security-stats > div > div {
+        background: #2d2d2d !important;
+    }
+}
+
+/* Accessibility */
+.error-item:focus,
+.security-issue:focus {
+    outline: 2px solid #667eea;
+    outline-offset: 2px;
+}
+
+/* Transitions */
+.error-file-content,
+.security-file-content {
+    transition: all 0.3s ease;
+}
+
+/* Status indicators */
+.status-indicator {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin-right: 5px;
+}
+
+.status-indicator.error {
+    background: #ef4444;
+}
+
+.status-indicator.warning {
+    background: #f59e0b;
+}
+
+.status-indicator.success {
+    background: #10b981;
+}
+
+.status-indicator.info {
+    background: #3b82f6;
+}
+
+/* Severity colors */
+.severity-critical {
+    color: #dc2626;
+}
+
+.severity-high {
+    color: #f59e0b;
+}
+
+.severity-medium {
+    color: #3b82f6;
+}
+
+.severity-low {
+    color: #6b7280;
+}
+
+/* Interactive elements */
+.clickable {
+    cursor: pointer;
+    user-select: none;
+}
+
+.clickable:active {
+    transform: scale(0.98);
+}
+
+/* Loading spinner */
+@keyframes spin {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.fa-spin {
+    animation: spin 1s linear infinite;
+}
+
+/* Highlight on hover */
+.error-item:hover,
+.security-issue:hover {
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    transform: translateX(5px);
+    transition: all 0.2s ease;
+}
+
+/* File icons */
+.fa-file-code-o {
+    margin-right: 5px;
+}
+
+/* Collapsible indicators */
+.folder-toggle {
+    transition: transform 0.2s ease;
+}
+
+.folder-toggle.fa-minus-square-o {
+    transform: rotate(0deg);
+}
+
+.folder-toggle.fa-plus-square-o {
+    transform: rotate(-90deg);
+}

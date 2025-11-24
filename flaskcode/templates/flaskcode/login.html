@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FlaskCode - Connexion</title>
+    <link rel="stylesheet" href="{{ url_for('flaskcode.static', filename='vendor/bootstrap/css/bootstrap.min.css') }}">
+    <link rel="stylesheet" href="{{ url_for('flaskcode.static', filename='vendor/font-awesome/css/font-awesome.min.css') }}">
+    <link rel="stylesheet" href="{{ url_for('flaskcode.static', filename='css/modern-theme.css') }}">
+    <style>
+        body {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background: var(--gradient-primary);
+        }
+        .login-container {
+            width: 100%;
+            max-width: 400px;
+            padding: 15px;
+        }
+        .login-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 12px;
+            box-shadow: var(--shadow-lg);
+            padding: 40px;
+        }
+        .login-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .login-header h2 {
+            color: var(--text-primary);
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+        .login-header p {
+            color: var(--text-secondary);
+        }
+        .login-icon {
+            font-size: 60px;
+            color: var(--color-teal);
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-card">
+            <div class="login-header">
+                <div class="login-icon">
+                    <i class="fa fa-code"></i>
+                </div>
+                <h2>FlaskCode IDE</h2>
+                <p>Connectez-vous pour continuer</p>
+            </div>
+            
+            {% if error %}
+            <div class="alert alert-danger">
+                <i class="fa fa-exclamation-triangle"></i> {{ error }}
+            </div>
+            {% endif %}
+            
+            <form method="POST" action="{{ url_for('flaskcode.login') }}">
+                <div class="form-group">
+                    <label for="username">
+                        <i class="fa fa-user"></i> Nom d'utilisateur
+                    </label>
+                    <input type="text" class="form-control" id="username" name="username" required autofocus>
+                </div>
+                
+                <div class="form-group">
+                    <label for="password">
+                        <i class="fa fa-lock"></i> Mot de passe
+                    </label>
+                    <input type="password" class="form-control" id="password" name="password" required>
+                </div>
+                
+                <div class="checkbox">
+                    <label>
+                        <input type="checkbox" name="remember" checked> Se souvenir de moi (7 jours)
+                    </label>
+                </div>
+                
+                <button type="submit" class="btn btn-primary btn-block btn-lg">
+                    <i class="fa fa-sign-in"></i> Se connecter
+                </button>
+            </form>
+            
+            <div style="margin-top: 20px; text-align: center; color: var(--text-muted); font-size: 12px;">
+                <p>Identifiants par défaut:<br>
+                <strong>admin</strong> / <strong>admin</strong></p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,68 @@
+═══════════════════════════════════════════════════════════════
+  🔧 FIX IFRAME - RÉSUMÉ RAPIDE
+═══════════════════════════════════════════════════════════════
+
+🐛 PROBLÈME
+───────────────────────────────────────────────────────────────
+L'iframe ne charge pas l'application (page blanche)
+
+🔍 CAUSE PROBABLE
+───────────────────────────────────────────────────────────────
+• Restrictions CORS
+• Header X-Frame-Options: DENY
+• Content-Security-Policy
+
+✅ MODIFICATIONS DÉJÀ FAITES
+───────────────────────────────────────────────────────────────
+1. Ajout de logs de débogage dans app-controls.js
+2. Amélioration de la gestion des erreurs
+3. Timeout de sécurité (10 secondes)
+4. Messages d'erreur explicites
+
+🧪 DIAGNOSTIC À FAIRE
+───────────────────────────────────────────────────────────────
+1. Ouvrir la console (F12)
+2. Cliquer sur [Run]
+3. Vérifier les logs :
+   • "✅ Application démarrée sur: http://..."
+   • "🔍 Chargement du preview: http://..."
+   • "✅ Preview chargé avec succès" OU erreur
+
+4. Copier l'URL de l'application
+5. Ouvrir l'URL dans un nouvel onglet
+6. Est-ce que l'application s'affiche ?
+
+🎯 SOLUTIONS POSSIBLES
+───────────────────────────────────────────────────────────────
+
+SOLUTION 1 : Proxy Flask (Recommandé)
+  • Créer une route /apps/<app_name>/proxy
+  • Supprimer les headers restrictifs
+  • Charger via le proxy au lieu de l'URL directe
+  → Voir : SOLUTION_ALTERNATIVE_PREVIEW.md
+
+SOLUTION 2 : Modifier les Headers Flask
+  • Ajouter response.headers.pop('X-Frame-Options', None)
+  • Ajouter Access-Control-Allow-Origin: *
+  → Simple mais nécessite modification de l'app
+
+SOLUTION 3 : Popup Window
+  • Ouvrir dans une fenêtre séparée
+  • Pas d'iframe
+  → Solution de secours
+
+📋 PROCHAINES ÉTAPES
+───────────────────────────────────────────────────────────────
+1. Faire le diagnostic (console F12)
+2. Noter les logs et l'URL
+3. Tester l'URL dans un nouvel onglet
+4. Choisir la solution appropriée
+
+📄 DOCUMENTATION
+───────────────────────────────────────────────────────────────
+• DEBUG_PREVIEW.md → Diagnostic complet
+• SOLUTION_ALTERNATIVE_PREVIEW.md → Solutions détaillées
+
+═══════════════════════════════════════════════════════════════
+  🔍 COMMENCER PAR LE DIAGNOSTIC !
+═══════════════════════════════════════════════════════════════

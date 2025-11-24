@@ -1,0 +1,164 @@
+{
+  "patterns": [
+    {
+      "id": "E0001",
+      "name": "Syntax error",
+      "severity": "error",
+      "pattern": "(def\\s+\\w+\\s*\\([^)]*\\)\\s*(?!:)|if\\s+[^:]+(?!:))",
+      "category": "syntax",
+      "source": "pylint"
+    },
+    {
+      "id": "E0011",
+      "name": "Unrecognized file option",
+      "severity": "error",
+      "pattern": "#\\s*pylint:\\s*\\w+",
+      "category": "configuration",
+      "source": "pylint"
+    },
+    {
+      "id": "E0012",
+      "name": "Bad option value",
+      "severity": "error",
+      "pattern": "#\\s*pylint:\\s*disable=\\w+",
+      "category": "configuration",
+      "source": "pylint"
+    },
+    {
+      "id": "E0101",
+      "name": "Return in __init__",
+      "severity": "error",
+      "pattern": "def\\s+__init__.*:\\s*.*return\\s+\\w+",
+      "category": "bugs",
+      "source": "pylint"
+    },
+    {
+      "id": "E0102",
+      "name": "Function redefined",
+      "severity": "error",
+      "pattern": "def\\s+(\\w+).*:\\s*.*def\\s+\\1",
+      "category": "bugs",
+      "source": "pylint"
+    },
+    {
+      "id": "E0103",
+      "name": "Not in loop",
+      "severity": "error",
+      "pattern": "^\\s*(break|continue)\\s*$",
+      "category": "syntax",
+      "source": "pylint"
+    },
+    {
+      "id": "E0104",
+      "name": "Return outside function",
+      "severity": "error",
+      "pattern": "^return\\s+",
+      "category": "syntax",
+      "source": "pylint"
+    },
+    {
+      "id": "E0105",
+      "name": "Yield outside function",
+      "severity": "error",
+      "pattern": "^yield\\s+",
+      "category": "syntax",
+      "source": "pylint"
+    },
+    {
+      "id": "E0106",
+      "name": "Return arg in generator",
+      "severity": "error",
+      "pattern": "yield.*return\\s+\\w+",
+      "category": "bugs",
+      "source": "pylint"
+    },
+    {
+      "id": "E0107",
+      "name": "Nonexistent operator",
+      "severity": "error",
+      "pattern": "\\+{3,}|\\-{3,}|\\*{3,}",
+      "category": "syntax",
+      "source": "pylint"
+    },
+    {
+      "id": "W0101",
+      "name": "Unreachable code",
+      "severity": "warning",
+      "pattern": "return\\s+[^;]+\\n\\s+\\S",
+      "category": "code_quality",
+      "source": "pylint"
+    },
+    {
+      "id": "W0102",
+      "name": "Dangerous default value",
+      "severity": "warning",
+      "pattern": "def\\s+\\w+\\([^)]*=\\s*(\\[\\]|\\{\\})",
+      "category": "bugs",
+      "source": "pylint"
+    },
+    {
+      "id": "W0104",
+      "name": "Pointless statement",
+      "severity": "warning",
+      "pattern": "^\\s*\\w+\\s*$",
+      "category": "code_quality",
+      "source": "pylint"
+    },
+    {
+      "id": "W0105",
+      "name": "String statement",
+      "severity": "info",
+      "pattern": "^\\s*['\"].*['\"]\\s*$",
+      "category": "code_quality",
+      "source": "pylint"
+    },
+    {
+      "id": "W0106",
+      "name": "Expression not assigned",
+      "severity": "warning",
+      "pattern": "^\\s*\\w+\\([^)]*\\)\\s*$",
+      "category": "code_quality",
+      "source": "pylint"
+    },
+    {
+      "id": "W0107",
+      "name": "Unnecessary pass",
+      "severity": "info",
+      "pattern": ":\\s*pass\\s*\\n\\s+\\w+",
+      "category": "style",
+      "source": "pylint"
+    },
+    {
+      "id": "W0108",
+      "name": "Unnecessary lambda",
+      "severity": "info",
+      "pattern": "lambda\\s+\\w+:\\s*\\w+\\(\\w+\\)",
+      "category": "style",
+      "source": "pylint"
+    },
+    {
+      "id": "W0109",
+      "name": "Duplicate key",
+      "severity": "warning",
+      "pattern": "\\{[^}]*(['\"])(\\w+)\\1\\s*:[^,}]+,.*\\1\\2\\1\\s*:",
+      "category": "bugs",
+      "source": "pylint"
+    },
+    {
+      "id": "W0120",
+      "name": "Useless else on loop",
+      "severity": "warning",
+      "pattern": "(for|while).*:\\s*.*\\n\\s*else:",
+      "category": "code_quality",
+      "source": "pylint"
+    },
+    {
+      "id": "W0122",
+      "name": "Exec used",
+      "severity": "warning",
+      "pattern": "\\bexec\\s*\\(",
+      "category": "security",
+      "source": "pylint"
+    }
+  ]
+}

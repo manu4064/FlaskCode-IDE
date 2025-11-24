@@ -1,0 +1,1169 @@
+{% extends "flaskcode/_base.html" %}
+
+{% block page_title %}Scripts - FlaskCode{% endblock %}
+
+{% block page_styles %}
+<link rel="stylesheet" href="{{ url_for('flaskcode.static', filename='css/security-styles.css') }}">
+<style>
+    .script-item {
+        cursor: pointer;
+    }
+
+    .script-item.active {
+        background-color: #f5f5f5;
+        border-color: #ddd;
+    }
+
+    .script-editor-container {
+        height: 500px;
+        border: 1px solid #ddd;
+    }
+
+    .execution-card {
+        border: 1px solid #eee;
+        padding: 10px;
+        margin-bottom: 10px;
+        border-radius: 4px;
+        background: #fff;
+    }
+
+    .execution-card.scheduled {
+        border-left: 3px solid #5bc0de;
+    }
+
+    .history-table td {
+        vertical-align: middle !important;
+    }
+
+    /* Analysis Modal Styles */
+    .stat-card {
+        background: #fff;
+        border-radius: 8px;
+        padding: 15px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        text-align: center;
+        border: 1px solid #e5e7eb;
+    }
+
+    .stat-card .count {
+        font-size: 24px;
+        font-weight: 700;
+        margin: 5px 0;
+    }
+
+    .stat-card .label {
+        font-size: 12px;
+        text-transform: uppercase;
+        color: #6b7280;
+        font-weight: 600;
+    }
+</style>
+{% endblock %}
+
+{% block page_content %}
+<div class="row">
+    <div class="col-md-3">
+        <div class="panel panel-default">
+            <div class="panel-heading">
+                <i class="fa fa-file-code-o"></i> <strong>Scripts</strong>
+                <div class="pull-right">
+                    <button class="btn btn-xs btn-primary" onclick="window.UnifiedAnalysisModal.open(); return false;" title="Configuration d'Analyse">
+                        <i class="fa fa-sliders"></i>
+                    </button>
+                    <button class="btn btn-xs btn-success" id="new-script-btn">
+                        <i class="fa fa-plus"></i> Nouveau
+                    </button>
+                </div>
+            </div>
+            <div class="panel-body" style="padding: 0;">
+                <div id="scripts-list" style="max-height: 600px; overflow-y: auto;">
+                    <p class="text-center" style="padding: 20px;">
+                        <i class="fa fa-spinner fa-spin"></i> Chargement...
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-9">
+        <div class="panel panel-default">
+            <div class="panel-heading">
+                <div class="row">
+                    <div class="col-md-8">
+                        <h3 class="panel-title" style="line-height: 30px;">
+                            <i class="fa fa-code"></i> <span id="current-script-name">Sélectionnez un script</span>
+                        </h3>
+                    </div>
+                    <div class="col-md-4 text-right">
+                        <div id="script-actions" style="display:none;">
+                            <div class="btn-group">
+                                <button class="btn btn-sm btn-default dropdown-toggle" data-toggle="dropdown">
+                                    <i class="fa fa-bug"></i> Debug <span class="caret"></span>
+                                </button>
+                                <ul class="dropdown-menu">
+                                    <li><a href="#" onclick="event.stopPropagation();"><label><input type="checkbox"
+                                                    id="debug-verbose"> Verbose</label></a></li>
+                                </ul>
+                            </div>
+                            <div class="btn-group">
+                                <button class="btn btn-sm btn-warning dropdown-toggle" data-toggle="dropdown">
+                                    <i class="fa fa-stethoscope"></i> Analyser <span class="caret"></span>
+                                </button>
+                                <ul class="dropdown-menu">
+                                    <li><a href="#" id="analyze-errors"><i class="fa fa-bug"></i> Erreurs
+                                            Potentielles</a></li>
+                                    <li><a href="#" id="analyze-security"><i class="fa fa-shield"></i> Sécurité</a></li>
+                                </ul>
+                            </div>
+                            <button class="btn btn-sm btn-primary" id="save-script-btn">
+                                <i class="fa fa-save"></i> Sauvegarder
+                            </button>
+                            <button class="btn btn-sm btn-success" id="execute-script-btn">
+                                <i class="fa fa-play"></i> Exécuter
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="panel-body">
+                <div id="script-content-area" style="display:none;">
+                    <!-- Script Info Header -->
+                    <div class="well well-sm">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <strong>Environnement Python:</strong>
+                                <select class="form-control input-sm" id="python-env-select"
+                                    style="display:inline-block; width:200px;">
+                                    <option value="">Python système</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 text-right">
+                                <span class="text-muted" id="script-description-display"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tabs -->
+                    <ul class="nav nav-tabs" role="tablist">
+                        <li role="presentation" class="active">
+                            <a href="#tab-editor" aria-controls="tab-editor" role="tab" data-toggle="tab">
+                                <i class="fa fa-edit"></i> Éditeur
+                            </a>
+                        </li>
+                        <li role="presentation">
+                            <a href="#tab-schedules" aria-controls="tab-schedules" role="tab" data-toggle="tab"
+                                id="tab-link-schedules">
+                                <i class="fa fa-clock-o"></i> Planifications
+                            </a>
+                        </li>
+                        <li role="presentation">
+                            <a href="#tab-history" aria-controls="tab-history" role="tab" data-toggle="tab"
+                                id="tab-link-history">
+                                <i class="fa fa-history"></i> Historique
+                            </a>
+                        </li>
+                        <li role="presentation">
+                            <a href="#tab-versions" aria-controls="tab-versions" role="tab" data-toggle="tab"
+                                id="tab-link-versions">
+                                <i class="fa fa-code-fork"></i> Versions
+                            </a>
+                        </li>
+                    </ul>
+
+                    <!-- Tab Panes -->
+                    <div class="tab-content">
+                        <!-- Editor Tab -->
+                        <div role="tabpanel" class="tab-pane active" id="tab-editor">
+                            <div id="script-editor" class="script-editor-container"></div>
+                            <div id="execution-result" style="margin-top: 15px;"></div>
+                        </div>
+
+                        <!-- Schedules Tab -->
+                        <div role="tabpanel" class="tab-pane" id="tab-schedules">
+                            <div style="margin-bottom: 15px;">
+                                <button class="btn btn-sm btn-info" id="add-schedule-btn">
+                                    <i class="fa fa-plus"></i> Nouvelle Planification
+                                </button>
+                            </div>
+                            <div id="schedules-list">
+                                <p class="text-center text-muted">Chargement...</p>
+                            </div>
+                        </div>
+
+                        <!-- History Tab -->
+                        <div role="tabpanel" class="tab-pane" id="tab-history">
+                            <div class="table-responsive">
+                                <table class="table table-striped table-hover history-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Date</th>
+                                            <th>Statut</th>
+                                            <th>Durée</th>
+                                            <th>Déclencheur</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="history-list">
+                                        <tr>
+                                            <td colspan="5" class="text-center">Chargement...</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <button class="btn btn-default btn-sm btn-block" id="load-more-history">Charger
+                                plus</button>
+                        </div>
+
+                        <!-- Versions Tab -->
+                        <div role="tabpanel" class="tab-pane" id="tab-versions">
+                            <div class="table-responsive">
+                                <table class="table table-striped table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Version</th>
+                                            <th>Date</th>
+                                            <th>Commentaire</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="versions-list">
+                                        <tr>
+                                            <td colspan="4" class="text-center">Chargement...</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="no-script-selected" class="text-center text-muted" style="padding: 50px;">
+                    <i class="fa fa-arrow-left fa-2x"></i><br>
+                    <h4>Sélectionnez un script dans la liste pour commencer</h4>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6">
+                <div class="panel panel-default">
+                    <div class="panel-heading">
+                        <i class="fa fa-calendar"></i> <strong>Prochaines Exécutions</strong>
+                    </div>
+                    <div class="panel-body">
+                        <div id="upcoming-executions">
+                            <p class="text-center text-muted">
+                                <i class="fa fa-spinner fa-spin"></i> Chargement...
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="panel panel-default">
+                    <div class="panel-heading">
+                        <i class="fa fa-list"></i> <strong>Dernières Exécutions (Global)</strong>
+                    </div>
+                    <div class="panel-body">
+                        <div id="global-history">
+                            <p class="text-center text-muted">
+                                <i class="fa fa-spinner fa-spin"></i> Chargement...
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Nouveau Script -->
+<div class="modal fade" id="newScriptModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
+                <h4 class="modal-title"><i class="fa fa-plus"></i> Nouveau Script</h4>
+            </div>
+            <form id="new-script-form">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label>Nom du script</label>
+                        <input type="text" class="form-control" id="new-script-name" required placeholder="mon_script">
+                        <p class="help-block">Le fichier sera créé avec l'extension .py</p>
+                    </div>
+                    <div class="form-group">
+                        <label>Description</label>
+                        <textarea class="form-control" id="new-script-description" rows="2"></textarea>
+                    </div>
+                    <div class="new-script-msg"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Annuler</button>
+                    <button type="submit" class="btn btn-success">
+                        <i class="fa fa-plus"></i> Créer
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Planifier -->
+<div class="modal fade" id="scheduleModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
+                <h4 class="modal-title"><i class="fa fa-clock-o"></i> Planifier l'Exécution</h4>
+            </div>
+            <form id="schedule-form">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label>Type de planification</label>
+                        <select class="form-control" id="schedule-type-select">
+                            <option value="interval">Intervalle (minutes)</option>
+                            <option value="daily">Quotidien (HH:MM)</option>
+                            <option value="weekly">Hebdomadaire (jour:HH:MM)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Valeur</label>
+                        <input type="text" class="form-control" id="schedule-value-input" required>
+                        <p class="help-block">
+                            <strong>Intervalle:</strong> nombre de minutes (ex: 30)<br>
+                            <strong>Quotidien:</strong> HH:MM (ex: 14:30)<br>
+                            <strong>Hebdomadaire:</strong> jour:HH:MM où 0=lundi (ex: 1:09:00)
+                        </p>
+                    </div>
+                    <div class="schedule-msg"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Annuler</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fa fa-clock-o"></i> Planifier
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Analyse -->
+<div class="modal fade" id="analysisModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
+                <h4 class="modal-title" id="analysis-modal-title">
+                    <i class="fa fa-stethoscope"></i> Analyse du Script
+                </h4>
+            </div>
+            <div class="modal-body" style="padding: 0;">
+                <!-- Analysis Tabs -->
+                <ul class="nav nav-tabs" role="tablist"
+                    style="padding: 10px 10px 0 10px; background: #f9fafb; border-bottom: 1px solid #e5e7eb;">
+                    <li role="presentation" class="active">
+                        <a href="#tab-analysis-summary" aria-controls="tab-analysis-summary" role="tab"
+                            data-toggle="tab">
+                            <i class="fa fa-dashboard"></i> Résumé
+                        </a>
+                    </li>
+                    <li role="presentation">
+                        <a href="#tab-analysis-code" aria-controls="tab-analysis-code" role="tab" data-toggle="tab">
+                            <i class="fa fa-bug"></i> Qualité du Code <span class="badge"
+                                id="badge-code-issues">0</span>
+                        </a>
+                    </li>
+                    <li role="presentation">
+                        <a href="#tab-analysis-security" aria-controls="tab-analysis-security" role="tab"
+                            data-toggle="tab">
+                            <i class="fa fa-shield"></i> Sécurité <span class="badge"
+                                id="badge-security-issues">0</span>
+                        </a>
+                    </li>
+                </ul>
+
+                <div class="tab-content" style="padding: 20px;">
+                    <!-- Summary Tab -->
+                    <div role="tabpanel" class="tab-pane active" id="tab-analysis-summary">
+                        <div class="row">
+                            <div class="col-md-8">
+                                <h4 style="margin-top: 0;">État de Santé</h4>
+                                <div style="display: flex; align-items: center; margin-bottom: 20px;">
+                                    <div id="health-score"
+                                        style="font-size: 48px; font-weight: bold; color: #10b981; margin-right: 20px;">
+                                        -</div>
+                                    <div id="health-message" style="font-size: 16px; color: #6b7280;">Analyse en
+                                        cours...</div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-xs-3">
+                                        <div class="stat-card">
+                                            <div class="count" id="summary-critical" style="color: #dc2626;">0</div>
+                                            <div class="label">Critique</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-xs-3">
+                                        <div class="stat-card">
+                                            <div class="count" id="summary-high" style="color: #ea580c;">0</div>
+                                            <div class="label">Élevé</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-xs-3">
+                                        <div class="stat-card">
+                                            <div class="count" id="summary-medium" style="color: #d97706;">0</div>
+                                            <div class="label">Moyen</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-xs-3">
+                                        <div class="stat-card">
+                                            <div class="count" id="summary-low" style="color: #2563eb;">0</div>
+                                            <div class="label">Faible</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="alert alert-info">
+                                    <i class="fa fa-info-circle"></i> <strong>Note:</strong>
+                                    <p class="small" style="margin-top: 5px;">
+                                        L'analyse combine la détection d'erreurs de syntaxe, de problèmes de style
+                                        (PEP8) et de vulnérabilités de sécurité connues.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Code Quality Tab -->
+                    <div role="tabpanel" class="tab-pane" id="tab-analysis-code">
+                        <div id="code-analysis-results">
+                            <p class="text-center text-muted"><i class="fa fa-spinner fa-spin"></i> Analyse en cours...
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Security Tab -->
+                    <div role="tabpanel" class="tab-pane" id="tab-analysis-security">
+                        <div id="security-analysis-results">
+                            <p class="text-center text-muted"><i class="fa fa-spinner fa-spin"></i> Analyse en cours...
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Fermer</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Logs -->
+<div class="modal fade" id="logsModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
+                <h4 class="modal-title"><i class="fa fa-file-text-o"></i> Logs d'exécution</h4>
+            </div>
+            <div class="modal-body">
+                <ul class="nav nav-tabs" role="tablist">
+                    <li role="presentation" class="active"><a href="#log-stdout" aria-controls="log-stdout" role="tab"
+                            data-toggle="tab">Sortie Standard</a></li>
+                    <li role="presentation"><a href="#log-stderr" aria-controls="log-stderr" role="tab"
+                            data-toggle="tab">Erreurs</a></li>
+                </ul>
+                <div class="tab-content" style="margin-top: 10px;">
+                    <div role="tabpanel" class="tab-pane active" id="log-stdout">
+                        <pre id="log-stdout-content"
+                            style="max-height: 400px; overflow: auto; background: #f8f9fa;"></pre>
+                    </div>
+                    <div role="tabpanel" class="tab-pane" id="log-stderr">
+                        <pre id="log-stderr-content"
+                            style="max-height: 400px; overflow: auto; background: #fff3cd; color: #856404;"></pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de configuration d'analyse unifié -->
+{% include 'flaskcode/_analysis_config_modal.html' %}
+
+{% endblock %}
+
+{% block page_scripts %}
+<!-- Configuration d'analyse unifiée -->
+<script src="{{ url_for('flaskcode.static', filename='js/unified-analysis-config.js') }}"></script>
+<script src="{{ url_for('flaskcode.static', filename='js/unified-analysis-modal.js') }}"></script>
+
+<script type="text/javascript"
+    src="{{ url_for('flaskcode.static', filename='vendor/monaco-editor/min/vs/loader.js') }}"></script>
+<script type="text/javascript">
+    var currentScriptId = null;
+    var editor = null;
+    var currentScript = null;
+
+    require.config({
+        paths: { 'vs': "{{ url_for('flaskcode.static', filename='vendor/monaco-editor/min/vs') }}" }
+    });
+
+    require(['vs/editor/editor.main'], function () {
+        editor = monaco.editor.create(document.getElementById('script-editor'), {
+            value: '#!/usr/bin/env python3\n# -*- coding: utf-8 -*-\n\n',
+            language: 'python',
+            theme: 'vs-light',
+            minimap: { enabled: false },
+            fontSize: 14
+        });
+
+        // Resize editor when tab is shown
+        $('a[href="#tab-editor"]').on('shown.bs.tab', function (e) {
+            editor.layout();
+        });
+
+        loadPythonEnvironments();
+        loadScripts();
+        loadUpcomingExecutions();
+        loadGlobalHistory();
+    });
+
+    function loadPythonEnvironments() {
+        $.get('/python-envs')
+            .done(function (resp) {
+                if (resp.success && resp.envs) {
+                    var $select = $('#python-env-select');
+                    $select.find('option:not(:first)').remove();
+
+                    resp.envs.forEach(function (env) {
+                        $select.append(
+                            $('<option></option>')
+                                .val(env.id)
+                                .text(env.name + ' (' + (env.python_version || 'Python') + ')')
+                                .data('path', env.path)
+                        );
+                    });
+                }
+            });
+    }
+
+    function loadScripts() {
+        $.get('/scripts/all')
+            .done(function (resp) {
+                if (resp.success && resp.scripts) {
+                    var html = '<div class="list-group" style="margin: 0;">';
+
+                    resp.scripts.forEach(function (script) {
+                        html += '<a href="javascript:void(0);" class="list-group-item script-item" data-script-id="' + script.id + '">';
+                        html += '<h5 class="list-group-item-heading">' + script.script_name + '</h5>';
+                        if (script.description) {
+                            html += '<p class="list-group-item-text"><small>' + script.description + '</small></p>';
+                        }
+                        html += '</a>';
+                    });
+
+                    html += '</div>';
+                    $('#scripts-list').html(html);
+
+                    $('.script-item').on('click', function () {
+                        var scriptId = $(this).data('script-id');
+                        loadScript(scriptId);
+                        $('.script-item').removeClass('active');
+                        $(this).addClass('active');
+                    });
+                } else {
+                    $('#scripts-list').html('<p class="text-center" style="padding: 20px;">Aucun script</p>');
+                }
+            });
+    }
+
+    function loadScript(scriptId) {
+        currentScriptId = scriptId;
+
+        $.get('/scripts/' + scriptId)
+            .done(function (resp) {
+                if (resp.success && resp.script) {
+                    var script = resp.script;
+                    currentScript = script;
+
+                    $('#current-script-name').text(script.script_name);
+                    $('#script-description-display').text(script.description || '');
+                    $('#python-env-select').val(script.python_env_id || '');
+
+                    $('#no-script-selected').hide();
+                    $('#script-content-area').show();
+                    $('#script-actions').show();
+
+                    // Reset tabs
+                    $('.nav-tabs a[href="#tab-editor"]').tab('show');
+
+                    // Charger le contenu du fichier
+                    $.get('/scripts/' + scriptId + '/content')
+                        .done(function (resp) {
+                            if (resp.success) {
+                                editor.setValue(resp.content);
+                                // Fix editor layout
+                                setTimeout(function () { editor.layout(); }, 100);
+                            }
+                        });
+
+                    // Charger les données des autres onglets
+                    loadSchedules(scriptId);
+                    loadHistory(scriptId);
+                    loadVersions(scriptId);
+                }
+            });
+    }
+
+    function loadSchedules(scriptId) {
+        $('#schedules-list').html('<p class="text-center text-muted"><i class="fa fa-spinner fa-spin"></i> Chargement...</p>');
+
+        $.get('/scripts/' + scriptId + '/schedules?active_only=false')
+            .done(function (resp) {
+                if (resp.success && resp.schedules) {
+                    if (resp.schedules.length === 0) {
+                        $('#schedules-list').html('<div class="alert alert-info">Aucune planification pour ce script.</div>');
+                    } else {
+                        var html = '';
+                        resp.schedules.forEach(function (sch) {
+                            var activeClass = sch.is_active ? '' : 'inactive';
+                            var statusBtn = sch.is_active ?
+                                '<button class="btn btn-xs btn-warning toggle-schedule" data-id="' + sch.id + '" data-active="false" title="Mettre en pause"><i class="fa fa-pause"></i></button>' :
+                                '<button class="btn btn-xs btn-success toggle-schedule" data-id="' + sch.id + '" data-active="true" title="Activer"><i class="fa fa-play"></i></button>';
+
+                            html += '<div class="schedule-item ' + activeClass + '">';
+                            html += '<div>';
+                            html += '<strong>' + getScheduleLabel(sch.schedule_type, sch.schedule_value) + '</strong><br>';
+                            html += '<small class="text-muted">Prochaine: ' + (sch.next_run ? formatDateTime(sch.next_run) : 'N/A') + '</small>';
+                            html += '</div>';
+                            html += '<div>';
+                            html += statusBtn + ' ';
+                            html += '<button class="btn btn-xs btn-danger delete-schedule" data-id="' + sch.id + '" title="Supprimer"><i class="fa fa-trash"></i></button>';
+                            html += '</div>';
+                            html += '</div>';
+                        });
+                        $('#schedules-list').html(html);
+
+                        // Bind events
+                        $('.toggle-schedule').on('click', function () {
+                            var id = $(this).data('id');
+                            var active = $(this).data('active');
+                            toggleSchedule(id, active);
+                        });
+
+                        $('.delete-schedule').on('click', function () {
+                            if (confirm('Êtes-vous sûr de vouloir supprimer cette planification ?')) {
+                                deleteSchedule($(this).data('id'));
+                            }
+                        });
+                    }
+                }
+            });
+    }
+
+    function toggleSchedule(id, isActive) {
+        $.post('/schedules/' + id, { is_active: isActive })
+            .done(function () {
+                loadSchedules(currentScriptId);
+                loadUpcomingExecutions();
+            });
+    }
+
+    function deleteSchedule(id) {
+        $.ajax({
+            url: '/schedules/' + id,
+            type: 'DELETE',
+            success: function () {
+                loadSchedules(currentScriptId);
+                loadUpcomingExecutions();
+            }
+        });
+    }
+
+    function loadHistory(scriptId) {
+        $('#history-list').html('<tr><td colspan="5" class="text-center"><i class="fa fa-spinner fa-spin"></i> Chargement...</td></tr>');
+
+        $.get('/scripts/' + scriptId + '/executions?limit=20')
+            .done(function (resp) {
+                if (resp.success && resp.executions) {
+                    if (resp.executions.length === 0) {
+                        $('#history-list').html('<tr><td colspan="5" class="text-center">Aucune exécution récente</td></tr>');
+                    } else {
+                        var html = '';
+                        resp.executions.forEach(function (exec) {
+                            html += renderExecutionRow(exec);
+                        });
+                        $('#history-list').html(html);
+                        bindLogButtons();
+                    }
+                }
+            });
+    }
+
+    function loadGlobalHistory() {
+        $.get('/scripts/executions?limit=10')
+            .done(function (resp) {
+                if (resp.success && resp.executions) {
+                    var html = '<div class="list-group">';
+                    resp.executions.forEach(function (exec) {
+                        var statusClass = exec.status === 'success' ? 'list-group-item-success' : (exec.status === 'running' ? 'list-group-item-warning' : 'list-group-item-danger');
+                        var icon = exec.status === 'success' ? 'check' : (exec.status === 'running' ? 'spinner fa-spin' : 'times');
+
+                        html += '<div class="list-group-item ' + statusClass + '">';
+                        html += '<h5 class="list-group-item-heading"><i class="fa fa-' + icon + '"></i> ' + exec.script_name + '</h5>';
+                        html += '<p class="list-group-item-text"><small>' + formatDateTime(exec.started_at) + ' (' + (exec.duration_seconds ? exec.duration_seconds.toFixed(2) + 's' : '...') + ')</small></p>';
+                        html += '</div>';
+                    });
+                    html += '</div>';
+                    $('#global-history').html(html);
+                }
+            });
+    }
+
+    function renderExecutionRow(exec) {
+        var statusLabel = '';
+        if (exec.status === 'success') statusLabel = '<span class="label label-success">Succès</span>';
+        else if (exec.status === 'running') statusLabel = '<span class="label label-warning">En cours</span>';
+        else statusLabel = '<span class="label label-danger">Erreur</span>';
+
+        return '<tr>' +
+            '<td>' + formatDateTime(exec.started_at) + '</td>' +
+            '<td>' + statusLabel + '</td>' +
+            '<td>' + (exec.duration_seconds ? exec.duration_seconds.toFixed(2) + 's' : '-') + '</td>' +
+            '<td>' + exec.triggered_by + '</td>' +
+            '<td><button class="btn btn-xs btn-default view-logs" data-stdout="' + encodeURIComponent(exec.stdout || '') + '" data-stderr="' + encodeURIComponent(exec.stderr || '') + '"><i class="fa fa-eye"></i> Logs</button></td>' +
+            '</tr>';
+    }
+
+    function bindLogButtons() {
+        $('.view-logs').on('click', function () {
+            var stdout = decodeURIComponent($(this).data('stdout'));
+            var stderr = decodeURIComponent($(this).data('stderr'));
+
+            $('#log-stdout-content').text(stdout || '(Vide)');
+            $('#log-stderr-content').text(stderr || '(Vide)');
+
+            $('#logsModal').modal('show');
+        });
+    }
+
+    function getScheduleLabel(type, value) {
+        if (type === 'interval') return 'Toutes les ' + value + ' minutes';
+        if (type === 'daily') return 'Tous les jours à ' + value;
+        if (type === 'weekly') {
+            var days = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
+            var parts = value.split(':');
+            var day = days[parseInt(parts[0])] || 'Jour ' + parts[0];
+            return 'Hebdo: ' + day + ' à ' + parts[1] + ':' + parts[2];
+        }
+        return type + ' ' + value;
+    }
+
+    function formatDateTime(isoStr) {
+        if (!isoStr) return '';
+        var d = new Date(isoStr);
+        return d.toLocaleString();
+    }
+
+    function saveScript(callback) {
+        if (!currentScriptId) return;
+
+        var content = editor.getValue();
+        var pythonEnvId = $('#python-env-select').val();
+
+        $.post('/scripts/' + currentScriptId + '/save', {
+            content: content,
+            python_env_id: pythonEnvId
+        })
+            .done(function (resp) {
+                if (resp.success) {
+                    if (typeof callback === 'function') {
+                        callback();
+                    } else {
+                        alert('✓ Script sauvegardé');
+                    }
+                    // Reload versions
+                    loadVersions(currentScriptId);
+                } else {
+                    alert('✗ Erreur: ' + resp.message);
+                }
+            });
+    }
+
+    function executeScript() {
+        if (!currentScriptId) return;
+
+        var debugVerbose = $('#debug-verbose').is(':checked');
+
+        // Switch to editor tab to see result
+        $('.nav-tabs a[href="#tab-editor"]').tab('show');
+        $('#execution-result').html('<div class="alert alert-info"><i class="fa fa-spinner fa-spin"></i> Exécution en cours...</div>');
+
+        $.post('/scripts/' + currentScriptId + '/execute', { verbose: debugVerbose })
+            .done(function (resp) {
+                // Refresh history
+                loadHistory(currentScriptId);
+                loadGlobalHistory();
+
+                var html = '';
+                if (resp.success) {
+                    html += '<div class="alert alert-success">';
+                    html += '<strong>✓ Exécution réussie</strong><br>';
+                    html += 'Durée: ' + resp.duration.toFixed(2) + 's | Code: ' + resp.exit_code;
+                    html += '</div>';
+                    if (resp.stdout) {
+                        html += '<h5>Sortie:</h5><pre style="max-height: 300px; overflow: auto; background: #f8f9fa;">' + resp.stdout + '</pre>';
+                    }
+                } else {
+                    html += '<div class="alert alert-danger"><strong>✗ Erreur</strong><br>' + (resp.message || 'Erreur inconnue') + '</div>';
+                    if (resp.stderr) {
+                        html += '<h5>Erreur:</h5><pre style="max-height: 300px; overflow: auto; background: #fee;">' + resp.stderr + '</pre>';
+                    }
+                }
+                $('#execution-result').html(html);
+            })
+            .fail(function () {
+                $('#execution-result').html('<div class="alert alert-danger">Erreur de communication</div>');
+            });
+    }
+
+    function loadUpcomingExecutions() {
+        $.get('/scripts/upcoming')
+            .done(function (resp) {
+                if (resp.success && resp.schedules) {
+                    if (resp.schedules.length === 0) {
+                        $('#upcoming-executions').html('<p class="text-muted text-center">Aucune exécution planifiée</p>');
+                    } else {
+                        var html = '';
+                        resp.schedules.forEach(function (schedule) {
+                            html += '<div class="execution-card scheduled">';
+                            html += '<strong>' + schedule.script_name + '</strong><br>';
+                            html += '<small>Prochaine: ' + formatDateTime(schedule.next_run) + '</small><br>';
+                            html += '<small class="text-muted">' + getScheduleLabel(schedule.schedule_type, schedule.schedule_value) + '</small>';
+                            html += '</div>';
+                        });
+                        $('#upcoming-executions').html(html);
+                    }
+                }
+            });
+    }
+
+    // Versions Management
+    function loadVersions(scriptId) {
+        $('#versions-list').html('<tr><td colspan="4" class="text-center">Chargement...</td></tr>');
+        $.get('/scripts/' + scriptId + '/versions', function (data) {
+            if (data.success) {
+                var html = '';
+                if (data.versions.length === 0) {
+                    html = '<tr><td colspan="4" class="text-center">Aucune version enregistrée</td></tr>';
+                } else {
+                    data.versions.forEach(function (v) {
+                        html += '<tr>' +
+                            '<td>' + v.version_number + '</td>' +
+                            '<td>' + formatDateTime(v.created_at) + '</td>' +
+                            '<td>' + (v.comment || '-') + '</td>' +
+                            '<td>' +
+                            '<button class="btn btn-xs btn-warning" onclick="revertVersion(' + v.id + ')"><i class="fa fa-undo"></i> Restaurer</button>' +
+                            '</td>' +
+                            '</tr>';
+                    });
+                }
+                $('#versions-list').html(html);
+            } else {
+                $('#versions-list').html('<tr><td colspan="4" class="text-center text-danger">Erreur: ' + data.message + '</td></tr>');
+            }
+        });
+    }
+
+    window.revertVersion = function (versionId) {
+        if (!confirm('Êtes-vous sûr de vouloir restaurer cette version ? Le contenu actuel sera écrasé.')) return;
+
+        $.post('/scripts/' + currentScriptId + '/versions/' + versionId + '/revert', function (data) {
+            if (data.success) {
+                alert(data.message);
+                loadScript(currentScriptId); // Reload everything
+            } else {
+                alert(data.message);
+            }
+        });
+    };
+
+    // Analysis
+    $('#analyze-errors').click(function (e) {
+        e.preventDefault();
+        analyzeScript();
+    });
+
+    $('#analyze-security').click(function (e) {
+        e.preventDefault();
+        analyzeScript();
+    });
+
+    function analyzeScript() {
+        if (!currentScriptId) return;
+
+        // Auto-save first
+        saveScript(function () {
+            var code = editor.getValue();
+            var filename = currentScript ? currentScript.script_name : 'script.py';
+
+            // Reset UI
+            $('#analysisModal').modal('show');
+            $('#code-analysis-results').html('<p class="text-center text-muted"><i class="fa fa-spinner fa-spin"></i> Analyse de la qualité du code...</p>');
+            $('#security-analysis-results').html('<p class="text-center text-muted"><i class="fa fa-spinner fa-spin"></i> Analyse de sécurité...</p>');
+            $('#badge-code-issues').text('0');
+            $('#badge-security-issues').text('0');
+            resetStats();
+
+            // Parallel requests
+            var errorRequest = $.post('/python/errors/analyze', { code: code, filename: filename });
+            var securityRequest = $.post('/security/analyze', { code: code, filename: filename });
+
+            $.when(errorRequest, securityRequest).done(function (errorResp, securityResp) {
+                var errorData = errorResp[0];
+                var securityData = securityResp[0];
+
+                // Process Error Data
+                var codeIssues = [];
+                if (errorData.success) {
+                    if (errorData.errors) codeIssues = codeIssues.concat(errorData.errors.map(e => ({ ...e, severity: 'error', category: 'Syntaxe/Runtime' })));
+                    if (errorData.warnings) codeIssues = codeIssues.concat(errorData.warnings.map(w => ({ ...w, severity: 'warning', category: 'Qualité' })));
+                }
+                renderCodeAnalysis(codeIssues);
+                $('#badge-code-issues').text(codeIssues.length);
+
+                // Process Security Data
+                var securityIssues = [];
+                var securityStats = { critical: 0, high: 0, medium: 0, low: 0, total: 0 };
+                if (securityData.success) {
+                    securityIssues = securityData.issues || [];
+                    securityStats = securityData.stats || securityStats;
+                }
+                renderSecurityAnalysis(securityIssues);
+                $('#badge-security-issues').text(securityIssues.length);
+
+                // Update Summary Stats
+                updateAnalysisStats(codeIssues, securityIssues, securityStats);
+
+            }).fail(function () {
+                $('#code-analysis-results').html('<div class="alert alert-danger">Erreur lors de l\'analyse</div>');
+                $('#security-analysis-results').html('<div class="alert alert-danger">Erreur lors de l\'analyse</div>');
+            });
+        });
+    }
+
+    function resetStats() {
+        ['critical', 'high', 'medium', 'low'].forEach(function (level) {
+            $('#summary-' + level).text('0');
+        });
+        $('#health-score').text('-');
+        $('#health-message').text('Analyse en cours...');
+    }
+
+    function updateAnalysisStats(codeIssues, securityIssues, securityStats) {
+        // Calculate totals
+        var totalCritical = securityStats.critical;
+        var totalHigh = securityStats.high;
+        var totalMedium = securityStats.medium;
+        var totalLow = securityStats.low;
+
+        // Map code issues to stats
+        codeIssues.forEach(function (issue) {
+            if (issue.severity === 'error') totalHigh++;
+            else if (issue.severity === 'warning') totalMedium++;
+        });
+
+        // Update UI
+        $('#summary-critical').text(totalCritical);
+        $('#summary-high').text(totalHigh);
+        $('#summary-medium').text(totalMedium);
+        $('#summary-low').text(totalLow);
+
+        // Calculate Health Score
+        var score = 100;
+        score -= (totalCritical * 40);
+        score -= (totalHigh * 20);
+        score -= (totalMedium * 10);
+        score -= (totalLow * 2);
+        if (score < 0) score = 0;
+
+        var grade = 'A';
+        var color = '#10b981';
+        var message = 'Excellent travail !';
+
+        if (score < 90) { grade = 'B'; color = '#10b981'; message = 'Bon code, quelques améliorations possibles.'; }
+        if (score < 75) { grade = 'C'; color = '#f59e0b'; message = 'Attention, plusieurs problèmes détectés.'; }
+        if (score < 50) { grade = 'D'; color = '#f97316'; message = 'Code risqué, révision nécessaire.'; }
+        if (score < 30) { grade = 'F'; color = '#ef4444'; message = 'Critique : Ne pas déployer en l\'état !'; }
+
+        $('#health-score').text(grade).css('color', color);
+        $('#health-message').text(message);
+    }
+
+    function renderCodeAnalysis(issues) {
+        if (issues.length === 0) {
+            $('#code-analysis-results').html('<div class="alert alert-success"><i class="fa fa-check-circle"></i> Aucun problème de qualité détecté.</div>');
+            return;
+        }
+
+        var html = '';
+        issues.forEach(function (issue) {
+            var colorClass = issue.severity === 'error' ? 'danger' : 'warning';
+
+            html += '<div class="rule-item ' + issue.severity + '">';
+            html += '<div class="row">';
+            html += '<div class="col-xs-12">';
+            html += '<h5 style="margin-top: 0;">';
+            html += '<span class="label label-' + colorClass + '">' + issue.severity.toUpperCase() + '</span> ';
+            html += escapeHtml(issue.message || issue.type);
+            html += '</h5>';
+
+            if (issue.line) {
+                html += '<p style="margin-bottom: 5px;"><strong>Ligne ' + issue.line + ':</strong> <code>' + escapeHtml(issue.text || '') + '</code></p>';
+            }
+
+            html += '</div></div></div>';
+        });
+        $('#code-analysis-results').html(html);
+    }
+
+    function renderSecurityAnalysis(issues) {
+        if (issues.length === 0) {
+            $('#security-analysis-results').html('<div class="alert alert-success"><i class="fa fa-shield"></i> Aucun problème de sécurité détecté.</div>');
+            return;
+        }
+
+        var html = '';
+        issues.forEach(function (issue) {
+            html += '<div class="rule-item ' + issue.severity + '">';
+            html += '<div class="row">';
+            html += '<div class="col-xs-12">';
+            html += '<h5 style="margin-top: 0;">';
+            html += '<span class="severity-badge severity-' + issue.severity + '">' + issue.severity + '</span> ';
+            html += escapeHtml(issue.rule_name || issue.message);
+            html += '</h5>';
+
+            if (issue.description) {
+                html += '<p style="margin-bottom: 5px;">' + escapeHtml(issue.description) + '</p>';
+            }
+
+            if (issue.line) {
+                html += '<p style="margin-bottom: 5px;"><strong>Ligne ' + issue.line + '</strong></p>';
+            }
+
+            if (issue.code) {
+                html += '<pre style="background: #1f2937; color: #f3f4f6; padding: 8px; border-radius: 4px; font-size: 12px; margin: 5px 0;">' + escapeHtml(issue.code) + '</pre>';
+            }
+
+            if (issue.recommendation) {
+                html += '<div style="background: #f0fdf4; border-left: 3px solid #10b981; padding: 8px 12px; border-radius: 4px; margin-top: 8px; font-size: 13px;"><strong style="color: #059669;">💡 Recommandation:</strong> ' + escapeHtml(issue.recommendation) + '</div>';
+            }
+
+            html += '</div></div></div>';
+        });
+        $('#security-analysis-results').html(html);
+    }
+
+    function escapeHtml(text) {
+        var div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    $('#new-script-btn').on('click', function () {
+        $('#newScriptModal').modal('show');
+    });
+
+    $('#new-script-form').on('submit', function (e) {
+        e.preventDefault();
+        var name = $('#new-script-name').val();
+        var description = $('#new-script-description').val();
+
+        $.post('/scripts/create', {
+            script_name: name,
+            description: description
+        })
+            .done(function (resp) {
+                if (resp.success) {
+                    $('#newScriptModal').modal('hide');
+                    $('#new-script-form')[0].reset();
+                    loadScripts();
+                    if (resp.script_id) {
+                        setTimeout(function () {
+                            loadScript(resp.script_id);
+                        }, 500);
+                    }
+                } else {
+                    $('.new-script-msg').html('<div class="alert alert-danger">' + resp.message + '</div>');
+                }
+            });
+    });
+
+    $('#save-script-btn').on('click', function () { saveScript(); });
+    $('#execute-script-btn').on('click', executeScript);
+
+    $('#add-schedule-btn').on('click', function () {
+        if (currentScriptId) {
+            $('#scheduleModal').modal('show');
+        }
+    });
+
+    $('#schedule-form').on('submit', function (e) {
+        e.preventDefault();
+        if (!currentScriptId) return;
+
+        var type = $('#schedule-type-select').val();
+        var value = $('#schedule-value-input').val();
+
+        $.post('/scripts/' + currentScriptId + '/schedule', {
+            schedule_type: type,
+            schedule_value: value
+        })
+            .done(function (resp) {
+                if (resp.success) {
+                    $('#scheduleModal').modal('hide');
+                    $('#schedule-form')[0].reset();
+                    loadSchedules(currentScriptId);
+                    loadUpcomingExecutions();
+                } else {
+                    $('.schedule-msg').html('<div class="alert alert-danger">' + resp.message + '</div>');
+                }
+            });
+    });
+
+    // Auto-refresh
+    setInterval(loadUpcomingExecutions, 30000);
+    setInterval(loadGlobalHistory, 30000);
+</script>
+
+<script src="{{ url_for('flaskcode.static', filename='js/security-stats-panel.js') }}"></script>
+<script>
+    // Initialiser le panneau de statistiques de sécurité pour les scripts
+    $(function () {
+        // Pour les scripts, on utilise un nom spécial
+        window.APP_NAME = 'scripts';
+        console.log('✅ Panneau de sécurité initialisé pour les scripts');
+
+        // Adapter l'analyse pour les scripts
+        if (window.SecurityStatsPanel) {
+            const originalAnalyze = window.SecurityStatsPanel.analyze;
+            window.SecurityStatsPanel.analyze = function () {
+                // Pour les scripts, on analyse le dossier scripts
+                $.post('/scripts/analyze-scripts')
+                    .done(function (resp) {
+                        if (resp.success && resp.stats) {
+                            window.SecurityStatsPanel.updateStats(resp.stats);
+                        }
+                    })
+                    .fail(function () {
+                        console.error('Erreur d\'analyse des scripts');
+                    });
+            };
+        }
+    });
+</script>
+{% endblock %}

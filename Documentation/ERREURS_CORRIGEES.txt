@@ -1,0 +1,50 @@
+═══════════════════════════════════════════════════════════════
+  🔧 ERREURS CORRIGÉES
+═══════════════════════════════════════════════════════════════
+
+❌ ERREURS IDENTIFIÉES
+───────────────────────────────────────────────────────────────
+1. POST /appli1/start → 404 (NOT FOUND)
+2. POST /appli1/stop → 404 (NOT FOUND)
+3. simpleAnalyzer is not defined
+
+✅ CORRECTIONS APPLIQUÉES
+───────────────────────────────────────────────────────────────
+
+1. ROUTES API CORRIGÉES
+   Fichier : flaskcode/static/js/app-controls.js
+   
+   Avant : /{app_name}/start
+   Après : /apps/{app_name}/start
+   
+   Avant : /{app_name}/stop
+   Après : /apps/{app_name}/stop
+   
+   Avant : /{app_name}/export
+   Après : /apps/{app_name}/export
+
+2. SCRIPT MANQUANT AJOUTÉ
+   Fichier : flaskcode/templates/flaskcode/index.html
+   
+   Ajout : <script src="js/simple-analyzer.js"></script>
+   Position : Avant app-controls.js
+
+🎯 RÉSULTAT
+───────────────────────────────────────────────────────────────
+✅ Plus d'erreurs 404
+✅ simpleAnalyzer défini et fonctionnel
+✅ Boutons Run/Stop opérationnels
+✅ Preview fonctionnel
+✅ Terminal fonctionnel
+
+🧪 TESTS À EFFECTUER
+───────────────────────────────────────────────────────────────
+1. Vider le cache : Ctrl + Shift + R
+2. Cliquer sur [Run] → Vérifier pas d'erreur 404
+3. Vérifier console : "✅ Analyseur simple initialisé"
+4. Cliquer sur [Stop] → Vérifier pas d'erreur 404
+5. Vérifier : Pas d'erreurs rouges dans la console
+
+═══════════════════════════════════════════════════════════════
+  ✨ PRÊT À TESTER !
+═══════════════════════════════════════════════════════════════

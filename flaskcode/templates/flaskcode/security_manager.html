@@ -1,0 +1,1076 @@
+{% extends 'flaskcode/_base.html' %}
+
+{% block page_title %}{{ app_title }} - Gestionnaire de Sécurité{% endblock %}
+
+{% block page_styles %}
+<link rel="stylesheet" type="text/css" href="{{ url_for('flaskcode.static', filename='vendor/font-awesome/css/font-awesome.min.css') }}" />
+<style>
+.security-section {
+    background: white;
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+.security-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 15px 20px;
+    border-radius: 8px 8px 0 0;
+    margin: -20px -20px 20px -20px;
+}
+.rule-item {
+    background: #f9fafb;
+    border-left: 4px solid #667eea;
+    padding: 15px;
+    margin-bottom: 10px;
+    border-radius: 6px;
+    transition: all 0.2s;
+}
+.rule-item:hover {
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    transform: translateX(5px);
+}
+.rule-item.critical {
+    border-left-color: #ef4444;
+}
+.rule-item.high {
+    border-left-color: #f59e0b;
+}
+.rule-item.medium {
+    border-left-color: #3b82f6;
+}
+.rule-item.low {
+    border-left-color: #10b981;
+}
+.severity-badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: bold;
+    text-transform: uppercase;
+}
+.severity-critical {
+    background: #fee2e2;
+    color: #991b1b;
+}
+.severity-high {
+    background: #fef3c7;
+    color: #92400e;
+}
+.severity-medium {
+    background: #dbeafe;
+    color: #1e40af;
+}
+.severity-low {
+    background: #d1fae5;
+    color: #065f46;
+}
+.config-item {
+    background: white;
+    border: 1px solid #e5e7eb;
+    padding: 15px;
+    margin-bottom: 10px;
+    border-radius: 6px;
+}
+.python-version-item {
+    background: #f0fdf4;
+    border: 2px solid #10b981;
+    padding: 15px;
+    margin-bottom: 10px;
+    border-radius: 6px;
+}
+.python-version-item.deprecated {
+    background: #fef2f2;
+    border-color: #ef4444;
+}
+</style>
+{% endblock %}
+
+{% block page_content %}
+<div class="row">
+    <div class="col-md-12">
+        <ul class="nav nav-tabs" role="tablist">
+            <li role="presentation" class="active">
+                <a href="#security-rules-tab" role="tab" data-toggle="tab">
+                    <i class="fa fa-shield"></i> Règles de Sécurité
+                </a>
+            </li>
+            <li role="presentation">
+                <a href="#analysis-rules-tab" role="tab" data-toggle="tab">
+                    <i class="fa fa-bug"></i> Règles d'Analyse
+                </a>
+            </li>
+            <li role="presentation">
+                <a href="#security-config-tab" role="tab" data-toggle="tab">
+                    <i class="fa fa-cog"></i> Configuration Sécurité
+                </a>
+            </li>
+            <li role="presentation">
+                <a href="#python-versions-tab" role="tab" data-toggle="tab">
+                    <i class="fa fa-code"></i> Versions Python
+                </a>
+            </li>
+            <li role="presentation">
+                <a href="#sources-tab" role="tab" data-toggle="tab">
+                    <i class="fa fa-cloud-download"></i> Sources Web
+                </a>
+            </li>
+        </ul>
+
+        <div class="tab-content" style="margin-top: 20px;">
+            <!-- Onglet Règles de Sécurité -->
+            <div role="tabpanel" class="tab-pane active" id="security-rules-tab">
+                <div class="security-section">
+                    <div class="security-header">
+                        <h4 style="margin: 0;">
+                            <i class="fa fa-shield"></i> Gestion des Règles de Sécurité
+                        </h4>
+                    </div>
+                    
+                    <div class="row" style="margin-bottom: 20px;">
+                        <div class="col-md-12">
+                            <button class="btn btn-lg btn-success" id="update-rules-btn" style="width: 100%; margin-bottom: 10px;">
+                                <i class="fa fa-download"></i> Mettre à Jour les Règles depuis Standards (CWE, CERT, OWASP, SANS)
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="row" style="margin-bottom: 20px;">
+                        <div class="col-md-8">
+                            <p style="color: #6b7280;">
+                                Gérez les règles de détection des vulnérabilités de sécurité dans votre code.
+                            </p>
+                        </div>
+                        <div class="col-md-4 text-right">
+                            <button class="btn btn-success" id="add-security-rule-btn">
+                                <i class="fa fa-plus"></i> Ajouter une Règle
+                            </button>
+                            <button class="btn btn-primary" id="import-security-rules-btn">
+                                <i class="fa fa-upload"></i> Importer
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="security-rules-list">
+                        <p class="text-center text-muted">
+                            <i class="fa fa-spinner fa-spin"></i> Chargement...
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Onglet Règles d'Analyse -->
+            <div role="tabpanel" class="tab-pane" id="analysis-rules-tab">
+                <div class="security-section">
+                    <div class="security-header">
+                        <h4 style="margin: 0;">
+                            <i class="fa fa-bug"></i> Gestion des Règles d'Analyse
+                        </h4>
+                    </div>
+                    
+                    <div class="row" style="margin-bottom: 20px;">
+                        <div class="col-md-8">
+                            <p style="color: #6b7280;">
+                                Gérez les patterns de détection d'erreurs et de problèmes de code.
+                            </p>
+                        </div>
+                        <div class="col-md-4 text-right">
+                            <button class="btn btn-success" id="add-analysis-rule-btn">
+                                <i class="fa fa-plus"></i> Ajouter un Pattern
+                            </button>
+                            <button class="btn btn-primary" id="import-analysis-rules-btn">
+                                <i class="fa fa-upload"></i> Importer
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="analysis-rules-list">
+                        <p class="text-center text-muted">
+                            <i class="fa fa-spinner fa-spin"></i> Chargement...
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Onglet Configuration Sécurité -->
+            <div role="tabpanel" class="tab-pane" id="security-config-tab">
+                <div class="security-section">
+                    <div class="security-header">
+                        <h4 style="margin: 0;">
+                            <i class="fa fa-cog"></i> Configuration d'Analyse Complète
+                        </h4>
+                    </div>
+                    
+                    <!-- Bouton Configurateur Unifié -->
+                    <div class="row" style="margin: 40px 0;">
+                        <div class="col-md-12 text-center">
+                            <button class="btn btn-lg btn-primary" 
+                                    onclick="window.UnifiedAnalysisModal.open(); return false;"
+                                    style="padding: 25px 50px; font-size: 20px; box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);">
+                                <i class="fa fa-sliders"></i> Ouvrir le Configurateur d'Analyse
+                            </button>
+                            <p class="help-block" style="margin-top: 20px; font-size: 15px;">
+                                <strong>Configuration unifiée pour :</strong><br>
+                                <i class="fa fa-shield"></i> Sécurité • 
+                                <i class="fa fa-exclamation-triangle"></i> Erreurs • 
+                                <i class="fa fa-check-circle"></i> Qualité de Code
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <!-- Affichage de la configuration actuelle -->
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="panel panel-default">
+                                <div class="panel-heading">
+                                    <h5><i class="fa fa-info-circle"></i> Configuration Actuelle</h5>
+                                </div>
+                                <div class="panel-body" id="current-unified-config-display">
+                                    <div class="row">
+                                        <div class="col-md-4">
+                                            <h6><i class="fa fa-shield"></i> Sécurité</h6>
+                                            <p id="security-config-summary">Chargement...</p>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <h6><i class="fa fa-exclamation-triangle"></i> Erreurs</h6>
+                                            <p id="errors-config-summary">Chargement...</p>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <h6><i class="fa fa-check-circle"></i> Qualité</h6>
+                                            <p id="quality-config-summary">Chargement...</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Onglet Versions Python -->
+            <div role="tabpanel" class="tab-pane" id="python-versions-tab">
+                <div class="security-section">
+                    <div class="security-header">
+                        <h4 style="margin: 0;">
+                            <i class="fa fa-code"></i> Gestion des Versions Python
+                        </h4>
+                    </div>
+                    
+                    <div class="alert alert-info">
+                        <i class="fa fa-info-circle"></i> 
+                        <strong>Sécurité des versions Python :</strong> 
+                        Certaines versions de Python contiennent des vulnérabilités connues. 
+                        Il est recommandé d'utiliser les versions les plus récentes et supportées.
+                    </div>
+
+                    <div id="python-versions-list">
+                        <p class="text-center text-muted">
+                            <i class="fa fa-spinner fa-spin"></i> Chargement...
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Onglet Sources Web -->
+            <div role="tabpanel" class="tab-pane" id="sources-tab">
+                <div class="security-section">
+                    <div class="security-header">
+                        <h4 style="margin: 0;">
+                            <i class="fa fa-cloud-download"></i> Sources Web de Règles
+                        </h4>
+                    </div>
+                    
+                    <div class="alert alert-info">
+                        <i class="fa fa-info-circle"></i> 
+                        <strong>Mise à jour depuis le web :</strong> 
+                        Configurez des sources externes pour mettre à jour automatiquement vos règles de sécurité et d'analyse.
+                    </div>
+
+                    <div class="row" style="margin-bottom: 20px;">
+                        <div class="col-md-12">
+                            <div class="panel panel-default">
+                                <div class="panel-heading">
+                                    <strong><i class="fa fa-link"></i> Mise à Jour Rapide depuis URL</strong>
+                                </div>
+                                <div class="panel-body">
+                                    <form id="quick-update-form">
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <div class="form-group">
+                                                    <label>URL du fichier JSON</label>
+                                                    <input type="url" class="form-control" id="quick-update-url" placeholder="https://example.com/rules.json" required>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <div class="form-group">
+                                                    <label>Type de règles</label>
+                                                    <select class="form-control" id="quick-update-type">
+                                                        <option value="security">Sécurité</option>
+                                                        <option value="analysis">Analyse</option>
+                                                    </select>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <div class="form-group">
+                                                    <label>&nbsp;</label>
+                                                    <button type="submit" class="btn btn-primary btn-block">
+                                                        <i class="fa fa-download"></i> Télécharger
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </form>
+                                    <div id="quick-update-result" style="display: none; margin-top: 10px;"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="row" style="margin-bottom: 15px;">
+                                <div class="col-md-6">
+                                    <h5><i class="fa fa-list"></i> Sources Configurées</h5>
+                                </div>
+                                <div class="col-md-6 text-right">
+                                    <button class="btn btn-success" id="add-source-btn">
+                                        <i class="fa fa-plus"></i> Ajouter une Source
+                                    </button>
+                                </div>
+                            </div>
+                            <div id="sources-list">
+                                <p class="text-center text-muted">
+                                    <i class="fa fa-spinner fa-spin"></i> Chargement...
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Ajouter/Éditer Règle de Sécurité -->
+<div class="modal fade" id="securityRuleModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+                <h4 class="modal-title">
+                    <i class="fa fa-shield"></i> <span id="security-modal-title">Ajouter une Règle de Sécurité</span>
+                </h4>
+            </div>
+            <form id="security-rule-form">
+                <input type="hidden" id="security-rule-index" value="">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label>ID de la règle *</label>
+                        <input type="text" class="form-control" id="security-rule-id" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Nom *</label>
+                        <input type="text" class="form-control" id="security-rule-name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Sévérité *</label>
+                        <select class="form-control" id="security-rule-severity" required>
+                            <option value="critical">Critique</option>
+                            <option value="high">Élevé</option>
+                            <option value="medium">Moyen</option>
+                            <option value="low">Bas</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Pattern (regex) *</label>
+                        <input type="text" class="form-control" id="security-rule-pattern" required>
+                        <p class="help-block">Expression régulière pour détecter la vulnérabilité</p>
+                    </div>
+                    <div class="form-group">
+                        <label>Description *</label>
+                        <textarea class="form-control" id="security-rule-description" rows="2" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Recommandation *</label>
+                        <textarea class="form-control" id="security-rule-recommendation" rows="2" required></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Annuler</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fa fa-save"></i> Sauvegarder
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Ajouter/Éditer Source -->
+<div class="modal fade" id="sourceModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+                <h4 class="modal-title">
+                    <i class="fa fa-cloud"></i> <span id="source-modal-title">Ajouter une Source</span>
+                </h4>
+            </div>
+            <form id="source-form">
+                <input type="hidden" id="source-index" value="">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label>Nom de la source *</label>
+                        <input type="text" class="form-control" id="source-name" required placeholder="Ex: OWASP Top 10">
+                    </div>
+                    <div class="form-group">
+                        <label>Type *</label>
+                        <select class="form-control" id="source-type" required>
+                            <option value="security">Sécurité</option>
+                            <option value="analysis">Analyse</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>URL (optionnel)</label>
+                        <input type="url" class="form-control" id="source-url" placeholder="https://example.com/rules.json">
+                        <p class="help-block">URL pour télécharger automatiquement les règles</p>
+                    </div>
+                    <div class="form-group">
+                        <label>Description *</label>
+                        <textarea class="form-control" id="source-description" rows="2" required placeholder="Description de la source"></textarea>
+                    </div>
+                    <div class="checkbox">
+                        <label>
+                            <input type="checkbox" id="source-enabled" checked> Source activée
+                        </label>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Annuler</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fa fa-save"></i> Sauvegarder
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Ajouter/Éditer Règle d'Analyse -->
+<div class="modal fade" id="analysisRuleModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+                <h4 class="modal-title">
+                    <i class="fa fa-bug"></i> <span id="analysis-modal-title">Ajouter un Pattern d'Analyse</span>
+                </h4>
+            </div>
+            <form id="analysis-rule-form">
+                <input type="hidden" id="analysis-rule-index" value="">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label>ID du pattern *</label>
+                        <input type="text" class="form-control" id="analysis-rule-id" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Nom *</label>
+                        <input type="text" class="form-control" id="analysis-rule-name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Sévérité *</label>
+                        <select class="form-control" id="analysis-rule-severity" required>
+                            <option value="error">Erreur</option>
+                            <option value="warning">Avertissement</option>
+                            <option value="info">Information</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Pattern (regex) *</label>
+                        <input type="text" class="form-control" id="analysis-rule-pattern" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Catégorie *</label>
+                        <select class="form-control" id="analysis-rule-category" required>
+                            <option value="syntax">Syntaxe</option>
+                            <option value="runtime">Runtime</option>
+                            <option value="import">Import</option>
+                            <option value="style">Style</option>
+                            <option value="documentation">Documentation</option>
+                            <option value="maintenance">Maintenance</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Annuler</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fa fa-save"></i> Sauvegarder
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Configurateur d'Analyse de Sécurité -->
+<div class="modal fade" id="analysisConfiguratorModal" tabindex="-1">
+    <div class="modal-dialog modal-xl" style="width: 95%; max-width: 1400px;">
+        <div class="modal-content">
+            <div class="modal-header" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+                <button type="button" class="close" data-dismiss="modal" style="color: white; opacity: 1;">&times;</button>
+                <h4 class="modal-title">
+                    <i class="fa fa-sliders"></i> Configurateur d'Analyse de Sécurité
+                </h4>
+            </div>
+            <div class="modal-body" style="max-height: 75vh; overflow-y: auto;">
+                <!-- Tabs de configuration -->
+                <ul class="nav nav-tabs" role="tablist" id="config-tabs">
+                    <li role="presentation" class="active">
+                        <a href="#config-filters" aria-controls="config-filters" role="tab" data-toggle="tab">
+                            <i class="fa fa-filter"></i> Filtres d'Analyse
+                        </a>
+                    </li>
+                    <li role="presentation">
+                        <a href="#config-rules" aria-controls="config-rules" role="tab" data-toggle="tab">
+                            <i class="fa fa-list-ul"></i> Sélection des Règles
+                        </a>
+                    </li>
+                    <li role="presentation">
+                        <a href="#config-advanced" aria-controls="config-advanced" role="tab" data-toggle="tab">
+                            <i class="fa fa-wrench"></i> Options Avancées
+                        </a>
+                    </li>
+                    <li role="presentation">
+                        <a href="#config-presets" aria-controls="config-presets" role="tab" data-toggle="tab">
+                            <i class="fa fa-bookmark"></i> Profils Prédéfinis
+                        </a>
+                    </li>
+                </ul>
+
+                <div class="tab-content" style="margin-top: 20px;">
+                    <!-- Tab: Filtres d'Analyse -->
+                    <div role="tabpanel" class="tab-pane active" id="config-filters">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="panel panel-default">
+                                    <div class="panel-heading">
+                                        <h5><i class="fa fa-exclamation-triangle"></i> Filtres par Sévérité</h5>
+                                    </div>
+                                    <div class="panel-body">
+                                        <div class="checkbox">
+                                            <label>
+                                                <input type="checkbox" class="filter-severity" data-severity="critical" checked>
+                                                <span class="severity-badge severity-critical">CRITICAL</span>
+                                                Alertes critiques (sécurité maximale)
+                                            </label>
+                                        </div>
+                                        <div class="checkbox">
+                                            <label>
+                                                <input type="checkbox" class="filter-severity" data-severity="high" checked>
+                                                <span class="severity-badge severity-high">HIGH</span>
+                                                Alertes haute priorité
+                                            </label>
+                                        </div>
+                                        <div class="checkbox">
+                                            <label>
+                                                <input type="checkbox" class="filter-severity" data-severity="medium" checked>
+                                                <span class="severity-badge severity-medium">MEDIUM</span>
+                                                Alertes moyenne priorité
+                                            </label>
+                                        </div>
+                                        <div class="checkbox">
+                                            <label>
+                                                <input type="checkbox" class="filter-severity" data-severity="low">
+                                                <span class="severity-badge severity-low">LOW</span>
+                                                Alertes basse priorité
+                                            </label>
+                                        </div>
+                                        <div class="checkbox">
+                                            <label>
+                                                <input type="checkbox" class="filter-severity" data-severity="info">
+                                                <span class="severity-badge severity-info">INFO</span>
+                                                Alertes informatives
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="panel panel-default">
+                                    <div class="panel-heading">
+                                        <h5><i class="fa fa-tags"></i> Filtres par Catégorie</h5>
+                                    </div>
+                                    <div class="panel-body">
+                                        <div class="checkbox">
+                                            <label>
+                                                <input type="checkbox" class="filter-category" data-category="injection" checked>
+                                                <i class="fa fa-database"></i> Injection (SQL, NoSQL, LDAP)
+                                            </label>
+                                        </div>
+                                        <div class="checkbox">
+                                            <label>
+                                                <input type="checkbox" class="filter-category" data-category="authentication" checked>
+                                                <i class="fa fa-key"></i> Authentification
+                                            </label>
+                                        </div>
+                                        <div class="checkbox">
+                                            <label>
+                                                <input type="checkbox" class="filter-category" data-category="cryptography" checked>
+                                                <i class="fa fa-lock"></i> Cryptographie
+                                            </label>
+                                        </div>
+                                        <div class="checkbox">
+                                            <label>
+                                                <input type="checkbox" class="filter-category" data-category="xss" checked>
+                                                <i class="fa fa-code"></i> XSS et Injection de Code
+                                            </label>
+                                        </div>
+                                        <div class="checkbox">
+                                            <label>
+                                                <input type="checkbox" class="filter-category" data-category="access-control" checked>
+                                                <i class="fa fa-users"></i> Contrôle d'Accès
+                                            </label>
+                                        </div>
+                                        <div class="checkbox">
+                                            <label>
+                                                <input type="checkbox" class="filter-category" data-category="configuration">
+                                                <i class="fa fa-cog"></i> Configuration
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="panel panel-default">
+                                    <div class="panel-heading">
+                                        <h5><i class="fa fa-bookmark"></i> Filtres par Standard</h5>
+                                    </div>
+                                    <div class="panel-body">
+                                        <div class="row">
+                                            <div class="col-md-3">
+                                                <div class="checkbox">
+                                                    <label>
+                                                        <input type="checkbox" class="filter-standard" data-standard="owasp" checked>
+                                                        <strong>OWASP Top 10</strong>
+                                                    </label>
+                                                </div>
+                                                <div class="checkbox">
+                                                    <label>
+                                                        <input type="checkbox" class="filter-standard" data-standard="owasp-complete" checked>
+                                                        OWASP Complete
+                                                    </label>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <div class="checkbox">
+                                                    <label>
+                                                        <input type="checkbox" class="filter-standard" data-standard="sans" checked>
+                                                        <strong>SANS Top 25</strong>
+                                                    </label>
+                                                </div>
+                                                <div class="checkbox">
+                                                    <label>
+                                                        <input type="checkbox" class="filter-standard" data-standard="sans-complete">
+                                                        SANS Complete
+                                                    </label>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <div class="checkbox">
+                                                    <label>
+                                                        <input type="checkbox" class="filter-standard" data-standard="cert" checked>
+                                                        <strong>CERT Secure Coding</strong>
+                                                    </label>
+                                                </div>
+                                                <div class="checkbox">
+                                                    <label>
+                                                        <input type="checkbox" class="filter-standard" data-standard="cert-complete">
+                                                        CERT Complete
+                                                    </label>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <div class="checkbox">
+                                                    <label>
+                                                        <input type="checkbox" class="filter-standard" data-standard="pci-dss">
+                                                        <strong>PCI-DSS</strong>
+                                                    </label>
+                                                </div>
+                                                <div class="checkbox">
+                                                    <label>
+                                                        <input type="checkbox" class="filter-standard" data-standard="cwe">
+                                                        <strong>CWE Top 25</strong>
+                                                    </label>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab: Sélection des Règles -->
+                    <div role="tabpanel" class="tab-pane" id="config-rules">
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="alert alert-info">
+                                    <i class="fa fa-info-circle"></i>
+                                    <strong>Sélection des règles</strong> - Cochez les règles que vous souhaitez activer pour l'analyse
+                                </div>
+                                <div class="panel panel-default">
+                                    <div class="panel-heading">
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <h5><i class="fa fa-list"></i> Règles Disponibles</h5>
+                                            </div>
+                                            <div class="col-md-6 text-right">
+                                                <span id="selected-rules-count" class="badge badge-primary">0</span> règles sélectionnées
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="panel-body">
+                                        <div class="form-group">
+                                            <div class="input-group">
+                                                <span class="input-group-addon"><i class="fa fa-search"></i></span>
+                                                <input type="text" class="form-control" id="rules-search" placeholder="Rechercher une règle par nom, ID ou description...">
+                                            </div>
+                                        </div>
+                                        <div class="btn-group btn-group-sm" style="margin-bottom: 10px;">
+                                            <button type="button" class="btn btn-default" id="select-all-rules">
+                                                <i class="fa fa-check-square-o"></i> Tout sélectionner
+                                            </button>
+                                            <button type="button" class="btn btn-default" id="deselect-all-rules">
+                                                <i class="fa fa-square-o"></i> Tout désélectionner
+                                            </button>
+                                        </div>
+                                        <div id="rules-list" style="max-height: 400px; overflow-y: auto; border: 1px solid #ddd; padding: 10px; border-radius: 4px;">
+                                            <p class="text-center text-muted">
+                                                <i class="fa fa-spinner fa-spin"></i> Chargement des règles...
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab: Options Avancées -->
+                    <div role="tabpanel" class="tab-pane" id="config-advanced">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="panel panel-default">
+                                    <div class="panel-heading">
+                                        <h5><i class="fa fa-cogs"></i> Options d'Analyse</h5>
+                                    </div>
+                                    <div class="panel-body">
+                                        <div class="form-group">
+                                            <label>Profondeur d'analyse</label>
+                                            <select class="form-control" id="analysis-depth">
+                                                <option value="fast">Rapide (règles critiques uniquement)</option>
+                                                <option value="standard" selected>Standard (critical + high)</option>
+                                                <option value="thorough">Approfondie (toutes les règles)</option>
+                                                <option value="custom">Personnalisée</option>
+                                            </select>
+                                        </div>
+                                        
+                                        <div class="form-group">
+                                            <label>Types de fichiers à analyser</label>
+                                            <div class="checkbox">
+                                                <label><input type="checkbox" class="file-type-filter" data-type="python" checked> Python (.py)</label>
+                                            </div>
+                                            <div class="checkbox">
+                                                <label><input type="checkbox" class="file-type-filter" data-type="javascript" checked> JavaScript (.js)</label>
+                                            </div>
+                                            <div class="checkbox">
+                                                <label><input type="checkbox" class="file-type-filter" data-type="html"> HTML (.html)</label>
+                                            </div>
+                                            <div class="checkbox">
+                                                <label><input type="checkbox" class="file-type-filter" data-type="css"> CSS (.css)</label>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="checkbox">
+                                            <label>
+                                                <input type="checkbox" id="stop-on-critical" checked>
+                                                Arrêter l'analyse sur la première alerte critique
+                                            </label>
+                                        </div>
+                                        
+                                        <div class="checkbox">
+                                            <label>
+                                                <input type="checkbox" id="include-recommendations" checked>
+                                                Inclure les recommandations de correction
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="panel panel-default">
+                                    <div class="panel-heading">
+                                        <h5><i class="fa fa-file-text"></i> Rapport d'Analyse</h5>
+                                    </div>
+                                    <div class="panel-body">
+                                        <div class="form-group">
+                                            <label>Format de sortie</label>
+                                            <select class="form-control" id="output-format">
+                                                <option value="html" selected>HTML (interface web)</option>
+                                                <option value="json">JSON (API)</option>
+                                                <option value="csv">CSV (export)</option>
+                                                <option value="pdf">PDF (rapport)</option>
+                                            </select>
+                                        </div>
+                                        
+                                        <div class="checkbox">
+                                            <label>
+                                                <input type="checkbox" id="include-statistics" checked>
+                                                Inclure les statistiques
+                                            </label>
+                                        </div>
+                                        
+                                        <div class="checkbox">
+                                            <label>
+                                                <input type="checkbox" id="include-code-snippets">
+                                                Inclure les extraits de code
+                                            </label>
+                                        </div>
+                                        
+                                        <div class="checkbox">
+                                            <label>
+                                                <input type="checkbox" id="group-by-severity" checked>
+                                                Grouper par sévérité
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab: Profils Prédéfinis -->
+                    <div role="tabpanel" class="tab-pane" id="config-presets">
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="alert alert-info">
+                                    <i class="fa fa-info-circle"></i>
+                                    <strong>Profils Prédéfinis</strong> - Sélectionnez un profil d'analyse adapté à votre contexte
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="panel panel-default preset-panel" data-preset="development" style="cursor: pointer; transition: all 0.2s;">
+                                    <div class="panel-heading" style="background: #10b981; color: white;">
+                                        <h5 style="margin: 0;"><i class="fa fa-code"></i> Développement</h5>
+                                    </div>
+                                    <div class="panel-body">
+                                        <p><strong>Pour:</strong> Développement quotidien</p>
+                                        <p><strong>Inclut:</strong> Critical + High</p>
+                                        <p><strong>Standards:</strong> OWASP Top 10, SANS Top 25</p>
+                                        <p><strong>Vitesse:</strong> ⚡ Rapide</p>
+                                        <button class="btn btn-success btn-block apply-preset-btn" data-preset="development">
+                                            <i class="fa fa-check"></i> Appliquer ce profil
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="panel panel-default preset-panel" data-preset="security-audit" style="cursor: pointer; transition: all 0.2s;">
+                                    <div class="panel-heading" style="background: #f59e0b; color: white;">
+                                        <h5 style="margin: 0;"><i class="fa fa-shield"></i> Audit de Sécurité</h5>
+                                    </div>
+                                    <div class="panel-body">
+                                        <p><strong>Pour:</strong> Audit complet</p>
+                                        <p><strong>Inclut:</strong> Toutes les sévérités</p>
+                                        <p><strong>Standards:</strong> Tous les standards</p>
+                                        <p><strong>Vitesse:</strong> 🐢 Approfondie</p>
+                                        <button class="btn btn-warning btn-block apply-preset-btn" data-preset="security-audit">
+                                            <i class="fa fa-check"></i> Appliquer ce profil
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="panel panel-default preset-panel" data-preset="production" style="cursor: pointer; transition: all 0.2s;">
+                                    <div class="panel-heading" style="background: #dc2626; color: white;">
+                                        <h5 style="margin: 0;"><i class="fa fa-server"></i> Production</h5>
+                                    </div>
+                                    <div class="panel-body">
+                                        <p><strong>Pour:</strong> Déploiement production</p>
+                                        <p><strong>Inclut:</strong> Critical uniquement</p>
+                                        <p><strong>Standards:</strong> OWASP, PCI-DSS</p>
+                                        <p><strong>Vitesse:</strong> ⚡⚡ Très rapide</p>
+                                        <button class="btn btn-danger btn-block apply-preset-btn" data-preset="production">
+                                            <i class="fa fa-check"></i> Appliquer ce profil
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="panel panel-default preset-panel" data-preset="compliance" style="cursor: pointer; transition: all 0.2s;">
+                                    <div class="panel-heading" style="background: #3b82f6; color: white;">
+                                        <h5 style="margin: 0;"><i class="fa fa-certificate"></i> Conformité</h5>
+                                    </div>
+                                    <div class="panel-body">
+                                        <p><strong>Pour:</strong> Conformité réglementaire</p>
+                                        <p><strong>Inclut:</strong> Critical + High + Medium</p>
+                                        <p><strong>Standards:</strong> PCI-DSS, CERT, CWE</p>
+                                        <p><strong>Vitesse:</strong> 🚀 Standard</p>
+                                        <button class="btn btn-info btn-block apply-preset-btn" data-preset="compliance">
+                                            <i class="fa fa-check"></i> Appliquer ce profil
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="panel panel-default preset-panel" data-preset="learning" style="cursor: pointer; transition: all 0.2s;">
+                                    <div class="panel-heading" style="background: #8b5cf6; color: white;">
+                                        <h5 style="margin: 0;"><i class="fa fa-graduation-cap"></i> Apprentissage</h5>
+                                    </div>
+                                    <div class="panel-body">
+                                        <p><strong>Pour:</strong> Formation et apprentissage</p>
+                                        <p><strong>Inclut:</strong> Toutes les sévérités</p>
+                                        <p><strong>Standards:</strong> Tous avec explications</p>
+                                        <p><strong>Vitesse:</strong> 📚 Détaillée</p>
+                                        <button class="btn btn-primary btn-block apply-preset-btn" data-preset="learning">
+                                            <i class="fa fa-check"></i> Appliquer ce profil
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="panel panel-default preset-panel" data-preset="custom" style="cursor: pointer; transition: all 0.2s;">
+                                    <div class="panel-heading" style="background: #6b7280; color: white;">
+                                        <h5 style="margin: 0;"><i class="fa fa-wrench"></i> Personnalisé</h5>
+                                    </div>
+                                    <div class="panel-body">
+                                        <p><strong>Pour:</strong> Configuration sur mesure</p>
+                                        <p><strong>Inclut:</strong> Selon vos choix</p>
+                                        <p><strong>Standards:</strong> Sélection manuelle</p>
+                                        <p><strong>Vitesse:</strong> ⚙️ Variable</p>
+                                        <button class="btn btn-default btn-block apply-preset-btn" data-preset="custom">
+                                            <i class="fa fa-cog"></i> Configurer manuellement
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <div class="pull-left">
+                    <span id="config-summary" class="text-muted">
+                        <i class="fa fa-info-circle"></i> Configuration: Standard
+                    </span>
+                </div>
+                <button type="button" class="btn btn-default" data-dismiss="modal">
+                    <i class="fa fa-times"></i> Annuler
+                </button>
+                <button type="button" class="btn btn-info" id="preview-analysis-btn">
+                    <i class="fa fa-eye"></i> Aperçu
+                </button>
+                <button type="button" class="btn btn-success" id="save-analysis-config-btn">
+                    <i class="fa fa-save"></i> Sauvegarder Configuration
+                </button>
+                <button type="button" class="btn btn-primary" id="start-analysis-with-config-btn">
+                    <i class="fa fa-play"></i> Lancer l'Analyse
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.preset-panel:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+</style>
+            </div>
+            <div class="modal-footer">
+                <div class="pull-left">
+                    <span id="config-summary" class="text-muted">
+                        <i class="fa fa-info-circle"></i> Configuration: Standard
+                    </span>
+                </div>
+                <button type="button" class="btn btn-default" data-dismiss="modal">
+                    <i class="fa fa-times"></i> Annuler
+                </button>
+                <button type="button" class="btn btn-info" id="preview-analysis-btn">
+                    <i class="fa fa-eye"></i> Aperçu
+                </button>
+                <button type="button" class="btn btn-success" id="save-analysis-config-btn">
+                    <i class="fa fa-save"></i> Sauvegarder Configuration
+                </button>
+                <button type="button" class="btn btn-primary" id="start-analysis-with-config-btn">
+                    <i class="fa fa-play"></i> Lancer l'Analyse
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.preset-panel:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+</style>
+
+<!-- Modal de configuration d'analyse unifié -->
+{% include 'flaskcode/_analysis_config_modal.html' %}
+
+{% endblock %}
+
+{% block page_scripts %}
+<!-- Configuration d'analyse unifiée -->
+<script src="{{ url_for('flaskcode.static', filename='js/unified-analysis-config.js') }}"></script>
+<script src="{{ url_for('flaskcode.static', filename='js/unified-analysis-modal.js') }}"></script>
+
+<!-- Scripts existants -->
+<script src="{{ url_for('flaskcode.static', filename='js/security-manager.js') }}"></script>
+
+<script>
+// Afficher la configuration actuelle
+$(document).ready(function() {
+    function updateConfigDisplay() {
+        const summary = window.UnifiedAnalysisConfig.getSummary();
+        
+        // Sécurité
+        const securityText = summary.security.enabled ? 
+            `✅ Activée (${summary.security.severityCount} sévérités, ${summary.security.standardsCount} standards)` :
+            '❌ Désactivée';
+        $('#security-config-summary').html(securityText);
+        
+        // Erreurs
+        const errorsText = summary.errors.enabled ?
+            `✅ Activée (${summary.errors.typesCount} types)` :
+            '❌ Désactivée';
+        $('#errors-config-summary').html(errorsText);
+        
+        // Qualité
+        const qualityText = summary.quality.enabled ?
+            `✅ Activée (${summary.quality.checksCount} vérifications)` :
+            '❌ Désactivée';
+        $('#quality-config-summary').html(qualityText);
+    }
+    
+    // Mettre à jour au chargement
+    updateConfigDisplay();
+    
+    // Mettre à jour quand la config change
+    $(document).on('analysisConfigChanged', updateConfigDisplay);
+});
+</script>
+{% endblock %}

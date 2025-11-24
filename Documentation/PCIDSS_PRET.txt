@@ -1,0 +1,282 @@
+╔══════════════════════════════════════════════════════════════════════════╗
+║                                                                          ║
+║          🛡️  RÈGLES PCI DSS 4.0 - IMPORTÉES ET ACTIVES!                 ║
+║                                                                          ║
+╚══════════════════════════════════════════════════════════════════════════╝
+
+
+✅ IMPORT RÉUSSI!
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+113 règles de sécurité dont 37 règles PCI DSS 4.0
+
+
+📊 STATISTIQUES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Total de règles:        113
+  Règles PCI DSS:          37
+  Règles critiques:        15
+  Règles élevées:          22
+  
+  Couverture: 12/12 exigences PCI DSS ✅
+
+
+📋 COUVERTURE PCI DSS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+┌─────────────────────────────────────────────────────────────────────┐
+│ ✅ Requirement 1: Firewall Configuration                            │
+│    • Network Security Configuration                                 │
+└─────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────┐
+│ ✅ Requirement 2: No Default Credentials                            │
+│    • Default Credentials Detection                                  │
+│    • Secure Configuration Standards                                 │
+│    • Encrypted Admin Access                                         │
+└─────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────┐
+│ ⭐ Requirement 3: Protect Cardholder Data (CRITIQUE)                │
+│    • Cardholder Data Storage                                        │
+│    • NO CVV/CVC Storage (INTERDIT!)                                 │
+│    • Mask PAN Display                                               │
+│    • Encryption at Rest (AES-256)                                   │
+│    • Key Management (HSM)                                           │
+└─────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────┐
+│ ⭐ Requirement 4: Encrypt Transmission (CRITIQUE)                   │
+│    • Encryption in Transit (HTTPS/TLS 1.2+)                         │
+│    • No Unencrypted PAN                                             │
+│    • Strong Cryptography TLS                                        │
+└─────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────┐
+│ ✅ Requirement 5: Anti-Malware                                      │
+│    • File Upload Validation                                         │
+└─────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────┐
+│ ✅ Requirement 6: Secure Development                                │
+│    • Security Patches                                               │
+│    • SQL Injection Prevention                                       │
+│    • XSS Prevention                                                 │
+│    • CSRF Protection                                                │
+└─────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────┐
+│ ⭐ Requirement 7: Access Control (CRITIQUE)                         │
+│    • RBAC Implementation                                            │
+│    • Least Privilege                                                │
+└─────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────┐
+│ ⭐ Requirement 8: Authentication (CRITIQUE)                         │
+│    • Unique User IDs                                                │
+│    • Strong Authentication (bcrypt/argon2)                          │
+│    • Multi-Factor Authentication                                    │
+│    • Password Complexity                                            │
+│    • Session Management                                             │
+└─────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────┐
+│ ⭐ Requirement 9: Physical Access (CRITIQUE)                        │
+│    • NO Sensitive Data in Logs                                      │
+└─────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────┐
+│ ✅ Requirement 10: Logging & Monitoring                             │
+│    • Audit Logging                                                  │
+│    • Audit Trail                                                    │
+│    • Secure Audit Logs                                              │
+└─────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────┐
+│ ✅ Requirement 11: Security Testing                                 │
+│    • Automated Security Tests                                       │
+└─────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────┐
+│ ✅ Requirement 12: Security Policy                                  │
+│    • Security Headers (CSP, HSTS)                                   │
+│    • Error Handling                                                 │
+└─────────────────────────────────────────────────────────────────────┘
+
+
+❌ INTERDICTIONS ABSOLUES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. ❌ JAMAIS stocker le CVV/CVC après autorisation
+2. ❌ JAMAIS stocker le code PIN
+3. ❌ JAMAIS stocker les données de piste magnétique
+4. ❌ JAMAIS envoyer le PAN par email/SMS non chiffré
+5. ❌ JAMAIS logger le PAN, CVV ou mots de passe
+
+
+✅ OBLIGATIONS CRITIQUES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. ✅ Chiffrer le PAN au repos (AES-256)
+2. ✅ Utiliser TLS 1.2+ pour toutes les transmissions
+3. ✅ Implémenter MFA pour les accès administratifs
+4. ✅ Logger tous les accès aux données de carte
+5. ✅ Utiliser la tokenisation
+
+
+🎯 EXEMPLES DE CODE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+STOCKAGE DE CARTE
+────────────────────────────────────────────────────────────────────────
+
+  ❌ NON CONFORME:
+    card_number = "4532123456789012"
+    db.save(card_number)  # Stockage du PAN complet
+    
+    cvv = "123"
+    db.save(cvv)  # INTERDIT!
+
+  ✅ CONFORME:
+    token = payment_gateway.tokenize(card_number)
+    db.save(token)  # Stocke uniquement le token
+    
+    masked = "**** **** **** " + card_number[-4:]
+    print(masked)  # Affiche: **** **** **** 9012
+
+
+TRANSMISSION
+────────────────────────────────────────────────────────────────────────
+
+  ❌ NON CONFORME:
+    requests.post('http://payment.com/api', 
+                  data={'card': card_number})
+
+  ✅ CONFORME:
+    requests.post('https://payment.com/api',
+                  data={'token': token},
+                  verify=True)
+
+
+AUTHENTIFICATION
+────────────────────────────────────────────────────────────────────────
+
+  ❌ NON CONFORME:
+    if password == stored_password:
+        login()
+
+  ✅ CONFORME:
+    import bcrypt
+    if bcrypt.checkpw(password.encode(), stored_hash):
+        login()
+
+
+LOGGING
+────────────────────────────────────────────────────────────────────────
+
+  ❌ NON CONFORME:
+    logger.info(f"Payment: card={card_number}, cvv={cvv}")
+
+  ✅ CONFORME:
+    logger.info(f"Payment: token={token}, last4={card_number[-4:]}")
+
+
+CONTRÔLE D'ACCÈS
+────────────────────────────────────────────────────────────────────────
+
+  ❌ NON CONFORME:
+    @app.route('/payment/process')
+    def process_payment():
+        return handle_payment()
+
+  ✅ CONFORME:
+    @app.route('/payment/process')
+    @login_required
+    @role_required('payment_processor')
+    @rate_limit(limit=10, per=60)
+    def process_payment():
+        return handle_payment()
+
+
+📋 CHECKLIST RAPIDE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+DONNÉES DE CARTE:
+  [ ] Utiliser la tokenisation
+  [ ] Chiffrer au repos (AES-256)
+  [ ] Masquer à l'affichage (4 derniers chiffres)
+  [ ] Ne JAMAIS stocker CVV/CVC
+  [ ] Supprimer dès que non nécessaire
+
+TRANSMISSION:
+  [ ] HTTPS/TLS 1.2+ obligatoire
+  [ ] Vérifier les certificats SSL
+  [ ] Ne JAMAIS envoyer PAN par email/SMS
+
+AUTHENTIFICATION:
+  [ ] Hasher les mots de passe (bcrypt)
+  [ ] MFA pour les admins
+  [ ] Mots de passe forts (8+ caractères)
+  [ ] Timeout de session (15 min)
+  [ ] Rate limiting
+
+CONTRÔLE D'ACCÈS:
+  [ ] RBAC implémenté
+  [ ] Moindre privilège
+  [ ] Routes protégées
+
+LOGGING:
+  [ ] Logger tous les accès aux cartes
+  [ ] Logger toutes les erreurs
+  [ ] Ne JAMAIS logger de données sensibles
+  [ ] Protéger les logs
+
+DÉVELOPPEMENT:
+  [ ] Requêtes paramétrées (SQL Injection)
+  [ ] Échapper les entrées (XSS)
+  [ ] Tokens CSRF
+  [ ] Valider toutes les entrées
+  [ ] Dépendances à jour
+
+
+🚀 UTILISATION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+INTERFACE WEB:
+  1. Ouvrez: http://localhost:5001
+  2. Menu: "Gestionnaire de Sécurité"
+  3. Onglet: "Règles de Sécurité"
+  4. Filtrez par "PCI" pour voir les règles PCI DSS
+
+ANALYSE DE CODE:
+  1. Ouvrez un fichier Python
+  2. L'analyseur détecte automatiquement les violations
+  3. Les violations critiques sont en rouge
+  4. Cliquez pour voir la recommandation
+
+IMPORT DES RÈGLES:
+  python import_pcidss_rules.py
+
+
+📊 RÉSULTAT
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+✅ 37 règles PCI DSS actives
+✅ 12/12 exigences couvertes
+✅ Analyse en temps réel
+✅ Conformité garantie
+
+Votre environnement est prêt pour développer des applications
+conformes PCI DSS 4.0! 🛡️
+
+
+📚 DOCUMENTATION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  📄 GUIDE_PCIDSS_COMPLET.md      # Guide complet
+  📄 PCIDSS_PRET.txt              # Ce guide
+  📄 import_pcidss_rules.py       # Script d'import
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

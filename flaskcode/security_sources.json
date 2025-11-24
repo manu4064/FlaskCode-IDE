@@ -1,0 +1,50 @@
+{
+  "sources": [
+    {
+      "name": "MITRE CWE Top 25",
+      "type": "security",
+      "url": "",
+      "description": "Common Weakness Enumeration - Top 25 Most Dangerous Software Weaknesses",
+      "enabled": true,
+      "rules_count": 10
+    },
+    {
+      "name": "CERT Secure Coding Standards",
+      "type": "security",
+      "url": "",
+      "description": "CERT Secure Coding Standards for Python",
+      "enabled": true,
+      "rules_count": 8
+    },
+    {
+      "name": "OWASP Top 10 2021",
+      "type": "security",
+      "url": "",
+      "description": "OWASP Top 10 Web Application Security Risks",
+      "enabled": true,
+      "rules_count": 10
+    },
+    {
+      "name": "SANS Top 25",
+      "type": "security",
+      "url": "",
+      "description": "SANS Top 25 Most Dangerous Software Errors",
+      "enabled": true,
+      "rules_count": 3
+    },
+    {
+      "name": "Bandit Security Rules (Local)",
+      "type": "security",
+      "url": "",
+      "description": "Règles de sécurité Bandit pour Python",
+      "enabled": true
+    },
+    {
+      "name": "Pylint Analysis Patterns (Local)",
+      "type": "analysis",
+      "url": "",
+      "description": "Patterns d'analyse Pylint",
+      "enabled": true
+    }
+  ]
+}

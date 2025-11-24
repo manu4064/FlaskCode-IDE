@@ -1,0 +1,454 @@
+{% extends 'flaskcode/_base.html' %}
+
+{% block page_title %}{{ app_title }} - Environnements Python{% endblock %}
+
+{% block page_styles %}
+<link rel="stylesheet" type="text/css" href="{{ url_for('flaskcode.static', filename='vendor/font-awesome/css/font-awesome.min.css') }}" />
+<style>
+.env-card {
+    background: white;
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    border-left: 4px solid #14b8a6;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+.env-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 8px -1px rgba(0, 0, 0, 0.15);
+}
+.env-name {
+    font-size: 20px;
+    font-weight: bold;
+    color: #1f2937;
+    margin-bottom: 10px;
+}
+.env-info {
+    color: #6b7280;
+    font-size: 14px;
+    margin-bottom: 5px;
+}
+.package-badge {
+    display: inline-block;
+    padding: 4px 10px;
+    background: #dbeafe;
+    color: #1e40af;
+    border-radius: 12px;
+    font-size: 12px;
+    margin-right: 5px;
+    margin-bottom: 5px;
+}
+</style>
+{% endblock %}
+
+{% block page_content %}
+<div class="row">
+    <div class="col-md-12">
+        <div class="panel panel-default">
+            <div class="panel-heading">
+                <i class="fa fa-python"></i> <strong>Environnements Python</strong>
+                <div class="pull-right">
+                    <button class="btn btn-xs btn-info" id="test-python-btn" style="margin-right: 5px;">
+                        <i class="fa fa-flask"></i> Test Python
+                    </button>
+                    <button class="btn btn-xs btn-success" id="new-env-btn">
+                        <i class="fa fa-plus"></i> Nouvel Environnement
+                    </button>
+                </div>
+            </div>
+            <div class="panel-body">
+                <div id="envs-container">
+                    <p class="text-center text-muted">
+                        <i class="fa fa-spinner fa-spin"></i> Chargement des environnements...
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Nouvel Environnement -->
+<div class="modal fade" id="newEnvModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
+                <h4 class="modal-title"><i class="fa fa-plus"></i> Créer un Environnement Python</h4>
+            </div>
+            <form id="new-env-form">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label>Nom de l'environnement</label>
+                        <input type="text" class="form-control" id="env-name" required placeholder="mon_env">
+                        <p class="help-block">Utilisez uniquement des lettres, chiffres et underscores</p>
+                    </div>
+                    <div class="form-group">
+                        <label>Version Python</label>
+                        <select class="form-control" id="env-python-version">
+                            <option value="python3">python3 (par défaut)</option>
+                            <option value="python">python</option>
+                            <option value="python3.9">python3.9</option>
+                            <option value="python3.10">python3.10</option>
+                            <option value="python3.11">python3.11</option>
+                            <option value="python3.12">python3.12</option>
+                        </select>
+                    </div>
+                    <div class="new-env-msg"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Annuler</button>
+                    <button type="submit" class="btn btn-success">
+                        <i class="fa fa-plus"></i> Créer
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Gestion Packages -->
+<div class="modal fade" id="packagesModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
+                <h4 class="modal-title"><i class="fa fa-cube"></i> Packages - <span id="packages-env-name"></span></h4>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="form-group">
+                            <label>Installer un package</label>
+                            <div class="input-group">
+                                <input type="text" class="form-control" id="package-name" placeholder="flask, requests, numpy...">
+                                <span class="input-group-btn">
+                                    <button class="btn btn-primary" id="install-package-btn">
+                                        <i class="fa fa-download"></i> Installer
+                                    </button>
+                                </span>
+                            </div>
+                            <div class="install-package-msg" style="margin-top: 10px;"></div>
+                        </div>
+                    </div>
+                </div>
+                <hr>
+                <h5><i class="fa fa-list"></i> Packages installés</h5>
+                <div id="packages-list" style="max-height: 400px; overflow-y: auto;">
+                    <p class="text-center text-muted">
+                        <i class="fa fa-spinner fa-spin"></i> Chargement...
+                    </p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Fermer</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block page_scripts %}
+<script type="text/javascript">
+(function($) {
+    var currentEnvId = null;
+    
+    function loadEnvironments() {
+        $.get('/python-envs')
+            .done(function(resp) {
+                if (resp.success && resp.envs) {
+                    renderEnvironments(resp.envs);
+                } else {
+                    $('#envs-container').html('<div class="alert alert-danger">Erreur lors du chargement</div>');
+                }
+            })
+            .fail(function() {
+                $('#envs-container').html('<div class="alert alert-danger">Erreur de connexion</div>');
+            });
+    }
+    
+    function renderEnvironments(envs) {
+        if (envs.length === 0) {
+            $('#envs-container').html(
+                '<div class="alert alert-info">' +
+                '<i class="fa fa-info-circle"></i> Aucun environnement Python. Créez-en un pour commencer!' +
+                '</div>'
+            );
+            return;
+        }
+        
+        var html = '<div class="row">';
+        envs.forEach(function(env) {
+            html += '<div class="col-md-6">';
+            html += '<div class="env-card">';
+            html += '<div class="env-name"><i class="fa fa-python"></i> ' + env.name + '</div>';
+            html += '<div class="env-info"><i class="fa fa-code"></i> ' + (env.python_version || 'Python') + '</div>';
+            html += '<div class="env-info"><i class="fa fa-folder"></i> ' + env.path + '</div>';
+            html += '<div class="env-info"><i class="fa fa-calendar"></i> Créé le ' + new Date(env.created_at).toLocaleDateString() + '</div>';
+            html += '<div style="margin-top: 15px;">';
+            html += '<button class="btn btn-sm btn-primary manage-packages-btn" data-env-id="' + env.id + '" data-env-name="' + env.name + '">';
+            html += '<i class="fa fa-cube"></i> Gérer les Packages</button> ';
+            html += '<button class="btn btn-sm btn-danger delete-env-btn" data-env-id="' + env.id + '" data-env-name="' + env.name + '">';
+            html += '<i class="fa fa-trash"></i> Supprimer</button>';
+            html += '</div>';
+            html += '</div>';
+            html += '</div>';
+        });
+        html += '</div>';
+        
+        $('#envs-container').html(html);
+    }
+    
+    // Créer un environnement
+    $('#new-env-btn').on('click', function() {
+        $('#newEnvModal').modal('show');
+    });
+    
+    $('#new-env-form').on('submit', function(e) {
+        e.preventDefault();
+        var $form = $(this);
+        var $btn = $form.find('button[type="submit"]');
+        var $msg = $('.new-env-msg');
+        
+        var name = $('#env-name').val().trim();
+        var pythonVersion = $('#env-python-version').val();
+        
+        if (!name) {
+            $msg.html('<div class="alert alert-danger">Nom requis</div>');
+            return;
+        }
+        
+        $btn.prop('disabled', true).html('<i class="fa fa-spinner fa-spin"></i> Création...');
+        $msg.empty();
+        
+        $.post('/python-envs', {
+            name: name,
+            python_version: pythonVersion
+        })
+        .done(function(resp) {
+            if (resp.success) {
+                $msg.html('<div class="alert alert-success"><i class="fa fa-check"></i> Environnement créé!</div>');
+                setTimeout(function() {
+                    $('#newEnvModal').modal('hide');
+                    $form[0].reset();
+                    $msg.empty();
+                    loadEnvironments();
+                }, 1500);
+            } else {
+                $msg.html('<div class="alert alert-danger">' + resp.message + '</div>');
+            }
+        })
+        .fail(function(xhr) {
+            var msg = (xhr.responseJSON && xhr.responseJSON.message) || 'Erreur';
+            $msg.html('<div class="alert alert-danger">' + msg + '</div>');
+        })
+        .always(function() {
+            $btn.prop('disabled', false).html('<i class="fa fa-plus"></i> Créer');
+        });
+    });
+    
+    // Gérer les packages
+    $(document).on('click', '.manage-packages-btn', function() {
+        currentEnvId = $(this).data('env-id');
+        var envName = $(this).data('env-name');
+        
+        $('#packages-env-name').text(envName);
+        $('#packagesModal').modal('show');
+        loadPackages(currentEnvId);
+    });
+    
+    function loadPackages(envId) {
+        $('#packages-list').html('<p class="text-center text-muted"><i class="fa fa-spinner fa-spin"></i> Chargement...</p>');
+        
+        $.get('/python-envs/' + envId + '/packages')
+            .done(function(resp) {
+                if (resp.success && resp.packages) {
+                    renderPackages(resp.packages);
+                } else {
+                    $('#packages-list').html('<div class="alert alert-danger">Erreur</div>');
+                }
+            })
+            .fail(function() {
+                $('#packages-list').html('<div class="alert alert-danger">Erreur de connexion</div>');
+            });
+    }
+    
+    function renderPackages(packages) {
+        if (packages.length === 0) {
+            $('#packages-list').html('<div class="alert alert-info">Aucun package installé</div>');
+            return;
+        }
+        
+        var html = '<div style="margin-bottom: 15px;">';
+        html += '<button class="btn btn-sm btn-warning" id="upgrade-pip-btn">';
+        html += '<i class="fa fa-arrow-up"></i> Mettre à jour pip</button>';
+        html += '</div>';
+        
+        html += '<table class="table table-striped table-hover">';
+        html += '<thead><tr><th>Package</th><th>Version</th><th style="width: 100px;">Actions</th></tr></thead><tbody>';
+        
+        packages.forEach(function(pkg) {
+            var pkgName = pkg.name || pkg.package_name;
+            var pkgVersion = pkg.version || 'N/A';
+            
+            html += '<tr>';
+            html += '<td><strong>' + pkgName + '</strong></td>';
+            html += '<td><code>' + pkgVersion + '</code></td>';
+            html += '<td>';
+            html += '<button class="btn btn-xs btn-danger uninstall-package-btn" data-package="' + pkgName + '" title="Désinstaller">';
+            html += '<i class="fa fa-trash"></i></button>';
+            html += '</td>';
+            html += '</tr>';
+        });
+        html += '</tbody></table>';
+        
+        $('#packages-list').html(html);
+    }
+    
+    // Installer un package
+    $('#install-package-btn').on('click', function() {
+        if (!currentEnvId) return;
+        
+        var $btn = $(this);
+        var $msg = $('.install-package-msg');
+        var packageName = $('#package-name').val().trim();
+        
+        if (!packageName) {
+            $msg.html('<div class="alert alert-danger">Nom du package requis</div>');
+            return;
+        }
+        
+        $btn.prop('disabled', true).html('<i class="fa fa-spinner fa-spin"></i> Installation...');
+        $msg.empty();
+        
+        $.post('/python-envs/' + currentEnvId + '/packages', {
+            package_name: packageName
+        })
+        .done(function(resp) {
+            if (resp.success) {
+                $msg.html('<div class="alert alert-success"><i class="fa fa-check"></i> ' + resp.message + '</div>');
+                $('#package-name').val('');
+                loadPackages(currentEnvId);
+            } else {
+                $msg.html('<div class="alert alert-danger">' + resp.message + '</div>');
+            }
+        })
+        .fail(function(xhr) {
+            var msg = (xhr.responseJSON && xhr.responseJSON.message) || 'Erreur';
+            $msg.html('<div class="alert alert-danger">' + msg + '</div>');
+        })
+        .always(function() {
+            $btn.prop('disabled', false).html('<i class="fa fa-download"></i> Installer');
+        });
+    });
+    
+    // Désinstaller un package
+    $(document).on('click', '.uninstall-package-btn', function() {
+        if (!currentEnvId) return;
+        
+        var $btn = $(this);
+        var packageName = $btn.data('package');
+        
+        if (!confirm('Désinstaller le package "' + packageName + '" ?')) {
+            return;
+        }
+        
+        $btn.prop('disabled', true).html('<i class="fa fa-spinner fa-spin"></i>');
+        
+        $.ajax({
+            type: 'DELETE',
+            url: '/python-envs/' + currentEnvId + '/packages/' + packageName
+        })
+        .done(function(resp) {
+            if (resp.success) {
+                loadPackages(currentEnvId);
+            } else {
+                alert('Erreur: ' + resp.message);
+                $btn.prop('disabled', false).html('<i class="fa fa-trash"></i>');
+            }
+        })
+        .fail(function() {
+            alert('Erreur de connexion');
+            $btn.prop('disabled', false).html('<i class="fa fa-trash"></i>');
+        });
+    });
+    
+    // Mettre à jour pip
+    $(document).on('click', '#upgrade-pip-btn', function() {
+        if (!currentEnvId) return;
+        
+        var $btn = $(this);
+        $btn.prop('disabled', true).html('<i class="fa fa-spinner fa-spin"></i> Mise à jour...');
+        
+        $.post('/python-envs/' + currentEnvId + '/upgrade-pip')
+        .done(function(resp) {
+            if (resp.success) {
+                alert('✅ ' + resp.message);
+            } else {
+                alert('❌ Erreur: ' + resp.message);
+            }
+        })
+        .fail(function() {
+            alert('❌ Erreur de connexion');
+        })
+        .always(function() {
+            $btn.prop('disabled', false).html('<i class="fa fa-arrow-up"></i> Mettre à jour pip');
+        });
+    });
+    
+    // Supprimer un environnement
+    $(document).on('click', '.delete-env-btn', function() {
+        var envId = $(this).data('env-id');
+        var envName = $(this).data('env-name');
+        
+        if (!confirm('Êtes-vous sûr de vouloir supprimer l\'environnement "' + envName + '" ?\n\nCette action est irréversible!')) {
+            return;
+        }
+        
+        var $btn = $(this);
+        $btn.prop('disabled', true).html('<i class="fa fa-spinner fa-spin"></i>');
+        
+        $.ajax({
+            type: 'DELETE',
+            url: '/python-envs/' + envId
+        })
+        .done(function(resp) {
+            if (resp.success) {
+                loadEnvironments();
+            } else {
+                alert('Erreur: ' + resp.message);
+                $btn.prop('disabled', false).html('<i class="fa fa-trash"></i> Supprimer');
+            }
+        })
+        .fail(function() {
+            alert('Erreur de connexion');
+            $btn.prop('disabled', false).html('<i class="fa fa-trash"></i> Supprimer');
+        });
+    });
+    
+    // Test Python
+    $('#test-python-btn').on('click', function() {
+        var $btn = $(this);
+        $btn.prop('disabled', true).html('<i class="fa fa-spinner fa-spin"></i> Test...');
+        
+        $.post('/python-envs/test')
+            .done(function(resp) {
+                if (resp.success) {
+                    alert('✅ Test Python réussi!\n\nVersion: ' + resp.python_version + '\nChemin: ' + resp.path);
+                } else {
+                    alert('❌ Test Python échoué:\n\n' + resp.message);
+                }
+            })
+            .fail(function() {
+                alert('❌ Erreur de connexion lors du test');
+            })
+            .always(function() {
+                $btn.prop('disabled', false).html('<i class="fa fa-flask"></i> Test Python');
+            });
+    });
+    
+    // Charger au démarrage
+    loadEnvironments();
+})(jQuery);
+</script>
+{% endblock %}
